@@ -10,3 +10,5 @@ __pycache__/
 *.token
 *.keystore
 .DS_Store
+/demo-output/
+/demo-media/

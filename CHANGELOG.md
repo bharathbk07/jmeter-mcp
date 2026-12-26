@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5 documentation update (2026-12-26)
+
+- Added reproducible standalone `demo.py` and capture/render script `demo_media.py`.
+- Added genuine native HTML report screenshots, recorded MCP transcript cards, and a 49-second silent replay video with actual results.
+
+
 ## 0.5.0 — development checkpoint (2026-12-26)
 
 - Bound external MCP destructive confirmations with a default 30-second deadline and fail-closed original subscriber checks. Reject expired/late decisions; keep in-app agent workflow separate.
