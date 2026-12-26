@@ -81,7 +81,7 @@ with tempfile.TemporaryDirectory(prefix='jmeter-mcp-fixture-') as t:
                 assert expected in outcome,outcome
                 print(mode,expected,flush=True)
                 if mode=='good':
-                    assert set(info['revisionGuardedTools'])=={'update_element_property','save_plan','add_element','set_property_list','set_structured_property_list','delete_element','toggle_element','move_element','duplicate_element','rename_element','reorder_element','open_plan','import_plan_content'}
+                    assert set(info['revisionGuardedTools'])=={'update_element_property','save_plan','add_element','set_property_list','set_structured_property_list','delete_element','toggle_element','move_element','duplicate_element','rename_element','reorder_element','open_plan','import_plan_content','apply_correlation','parameterize_values'}
                     base_args={'element_id':'Advanced API order lifecycle/API users','property':'ThreadGroup.num_threads'}
                     guard={'expected_instance_id':info['instanceId'],'expected_revision':info['planRevision']}
                     def raw(name,args):return rpc(h['mcpUrl'],h['token'],'tools/call',{'name':name,'arguments':args})

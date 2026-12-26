@@ -596,28 +596,37 @@ public final class HeadlessPlanSession {
         ToolRegistry guarded = new ToolRegistry();
         for (Tool tool : ordinary.getAll()) {
             String name = tool.getSpec().getName();
+            Tool selected = switch (name) {
+                case "find_correlation_candidates" -> mcpCorrelationScan(tool);
+                case "apply_correlation" -> mcpCorrelationApply(tool);
+                default -> tool;
+            };
             guarded.register(org.qainsights.jmeter.ai.mcpserver.RuntimeInfoTool.STANDALONE_GUARDED_TOOLS.contains(name)
-                    ? guardMcpEdit(tool) : tool);
+                    ? guardMcpEdit(selected) : selected);
         }
         return guarded;
     }
 
     private Tool guardMcpEdit(Tool delegate) {
         var original = delegate.getSpec();
+        boolean conditional = "parameterize_values".equals(original.getName());
         var builder = org.qainsights.jmeter.ai.agent.tool.ToolSpec.builder(original.getName())
-                .description(original.getDescription() + " Requires the instance and plan revision from get_runtime_info; stale requests are rejected before mutation.");
+                .description(original.getDescription() + (conditional
+                    ? " Apply (nonempty values) requires expected_instance_id and expected_revision; a dry run remains read-only."
+                    : " Requires the instance and plan revision from get_runtime_info; stale requests are rejected before mutation."));
         original.getParameters().forEach(builder::addParameter);
         original.getPreconditions().forEach(builder::addPrecondition);
         builder.addParameter(org.qainsights.jmeter.ai.agent.tool.ToolParameter.builder("expected_instance_id", org.qainsights.jmeter.ai.agent.tool.ParamType.STRING)
-                .description("Instance ID selected with get_runtime_info").required(true).build());
+                .description("Instance ID selected with get_runtime_info; required for mutations").required(!conditional).build());
         builder.addParameter(org.qainsights.jmeter.ai.agent.tool.ToolParameter.builder("expected_revision", org.qainsights.jmeter.ai.agent.tool.ParamType.INTEGER)
-                .description("Exact plan revision observed before editing").required(true).build());
+                .description("Exact plan revision observed before editing; required for mutations").required(!conditional).build());
         var spec = builder.build();
         return new Tool() {
             @Override public org.qainsights.jmeter.ai.agent.tool.ToolSpec getSpec() { return spec; }
             @Override public org.qainsights.jmeter.ai.agent.tool.ToolResult execute(java.util.Map<String,Object> args) {
                 lock.writeLock().lock();
                 try {
+                    if (conditional && !ParameterizeValuesHandler.writesFile(args)) return delegate.execute(args);
                     if (!runtimeInstanceId.equals(args.get("expected_instance_id")))
                         return org.qainsights.jmeter.ai.agent.tool.ToolResult.error("instance_mismatch", "Select the intended JMeter instance again. No change made.");
                     Object supplied = args.get("expected_revision");
@@ -631,6 +640,86 @@ public final class HeadlessPlanSession {
                 } finally { lock.writeLock().unlock(); }
             }
         };
+    }
+
+    /** Use the native scan engine; return a revision-bound session scan ID, not the global agent store. */
+    private Tool mcpCorrelationScan(Tool original) {
+        var spec=org.qainsights.jmeter.ai.agent.tool.ToolSpec.builder(original.getSpec().getName())
+                .description(original.getSpec().getDescription()+" Returns a JSON scanId bound to this plan revision, and heuristic candidates without captured raw values. A fresh authorized business replay must validate applied correlations.");
+        original.getSpec().getParameters().forEach(spec::addParameter);
+        original.getSpec().getPreconditions().forEach(spec::addPrecondition);
+        var built=spec.build();
+        return new Tool() {
+            @Override public org.qainsights.jmeter.ai.agent.tool.ToolSpec getSpec() { return built; }
+            @Override public org.qainsights.jmeter.ai.agent.tool.ToolResult execute(java.util.Map<String,Object> args) {
+                lock.readLock().lock();
+                try {
+                    if (isRunning()) return org.qainsights.jmeter.ai.agent.tool.ToolResult.error("already_running", "A test is already running.");
+                    // A failed new scan must not leave an earlier selection usable.
+                    lastCorrelationScan = null;
+                    CorrelationScanResult scan = scanCorrelationCandidatesWithId();
+                    var output = new com.fasterxml.jackson.databind.ObjectMapper().createObjectNode();
+                    output.put("scanId", scan.scanId()); output.put("planRevision", version.get());
+                    output.put("classification", "heuristic_candidates_require_validation");
+                    var candidates = output.putArray("candidates");
+                    for (int i=0; i<scan.candidates().size(); i++) {
+                        CorrelationCandidate c=scan.candidates().get(i);
+                        var entry=candidates.addObject();entry.put("id",Integer.toString(i+1));
+                        entry.put("parameter",c.getParameterName());entry.put("variable",c.getVariableName());
+                        entry.put("sourceSampler",c.getSourceSamplerName());entry.put("sourceLocation",c.getSourceLocation());
+                        var targets=entry.putArray("targetSamplers");c.getTargetSamplerNames().forEach(targets::add);
+                    }
+                    return org.qainsights.jmeter.ai.agent.tool.ToolResult.ok(output.toString());
+                } catch (Exception e) { return org.qainsights.jmeter.ai.agent.tool.ToolResult.error("execution_failed", "Correlation probe failed; inspect local JMeter logs."); }
+                finally { lock.readLock().unlock(); }
+            }
+        };
+    }
+
+    private Tool mcpCorrelationApply(Tool original) {
+        var spec = org.qainsights.jmeter.ai.agent.tool.ToolSpec.builder(original.getSpec().getName())
+                .description("Apply reviewed candidates from the exact latest session scan; candidate evidence is heuristic until fresh replay passes business assertions.");
+        original.getSpec().getParameters().forEach(spec::addParameter);
+        spec.addParameter(org.qainsights.jmeter.ai.agent.tool.ToolParameter.builder("scan_id",org.qainsights.jmeter.ai.agent.tool.ParamType.STRING)
+                .description("Exact scanId from find_correlation_candidates").required(true).build());
+        var built=spec.build();
+        return new Tool() {
+            @Override public org.qainsights.jmeter.ai.agent.tool.ToolSpec getSpec(){return built;}
+            @Override public org.qainsights.jmeter.ai.agent.tool.ToolResult execute(java.util.Map<String,Object> args){
+                CorrelationScanCache cache=lastCorrelationScan;
+                if (cache==null || cache.planVersion()!=version.get() || !cache.scanId().equals(args.get("scan_id")))
+                    return org.qainsights.jmeter.ai.agent.tool.ToolResult.error("stale_scan", "Select candidates from a fresh, matching scan. No change made.");
+                try {
+                    List<CorrelationCandidate> selected=ApplyCorrelationHandler.selectCandidates(cache.candidates(), Boolean.TRUE.equals(args.get("apply_all")),args.get("candidate_ids"));
+                    if(selected.isEmpty()) return org.qainsights.jmeter.ai.agent.tool.ToolResult.error("no_selection","Select reviewed candidates.");
+                    var names = org.qainsights.jmeter.ai.param.ParameterNames.used(root());
+                    for(CorrelationCandidate c:selected){
+                        if(c.getVariableName()==null || c.getVariableName().isBlank() || !names.add(c.getVariableName()) || !uniqueCorrelationSampler(c.getSourceSamplerName()) || c.getTargetSamplerNames().stream().anyMatch(n -> !uniqueCorrelationSampler(n)))
+                            return org.qainsights.jmeter.ai.agent.tool.ToolResult.error("ambiguous_correlation","Duplicate variable or ambiguous sampler name. No change made.");
+                    }
+                    selected.forEach(c -> c.setStatus(CorrelationCandidate.Status.APPROVED));
+                    int applied=applyCorrelation(selected); lastCorrelationScan=null;
+                    var result=new com.fasterxml.jackson.databind.ObjectMapper().createObjectNode();
+                    result.put("requested",selected.size()); result.put("applied",applied); result.put("partial",applied!=selected.size());
+                    result.put("validationRequired",true);return org.qainsights.jmeter.ai.agent.tool.ToolResult.ok(result.toString());
+                } catch(IllegalArgumentException e){return org.qainsights.jmeter.ai.agent.tool.ToolResult.error("invalid_candidate_id",e.getMessage());}
+            }
+        };
+    }
+
+    /** Native injector resolves by sampler name; refuse ambiguous target names instead of guessing. */
+    private boolean uniqueCorrelationSampler(String name) {
+        if(name==null || name.isBlank() || name.contains("/")) return false;
+        int matches=0;
+        java.util.Enumeration<?> nodes=root().preorderEnumeration();
+        while(nodes.hasMoreElements()){
+            JMeterTreeNode node=(JMeterTreeNode)nodes.nextElement();
+            if(name.equals(node.getName())){
+                if(!(node.getTestElement() instanceof org.apache.jmeter.samplers.AbstractSampler))return false;
+                if(++matches>1)return false;
+            }
+        }
+        return matches==1;
     }
 
     /** Builds the full headless Agent/MCP tool registry bound directly to this session. */

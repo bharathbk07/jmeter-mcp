@@ -34,7 +34,7 @@ def rpc(url, token, method, params=None, notification=False, timeout=15):
 
 def validate_info(info, discovered, expected_mode, expected_instance=None, expected_inventory=None):
     required=REQUIRED
-    if info.get('bridgeVersion')!='0.5.0':raise CompatibilityError('Unsupported bridge protocol')
+    if info.get('bridgeVersion')!='0.6.0':raise CompatibilityError('Unsupported bridge protocol')
     if info.get('pluginVersion')!='4.1.1':raise CompatibilityError('Unverified backend release')
     if info.get('jmeterVersion')!='5.6.3':raise CompatibilityError('JMeter version has not passed compatibility qualification')
     if info.get('javaFeature')!=21:raise CompatibilityError('Java version has not passed compatibility qualification')
@@ -54,14 +54,16 @@ def validate_info(info, discovered, expected_mode, expected_instance=None, expec
     if inventory!=info.get('pluginInventorySha256') or (expected_inventory and inventory!=expected_inventory):raise CompatibilityError('Installed extension inventory mismatch')
     if expected_mode=='standalone' and (not info.get('planRevisionAvailable') or not isinstance(info.get('planRevision'), int) or not isinstance(info.get('planDirty'),bool)):
         raise CompatibilityError('Standalone plan state unavailable')
-    if expected_mode=='standalone' and set(info.get('revisionGuardedTools',[]))!={'update_element_property','save_plan','add_element','set_property_list','set_structured_property_list','delete_element','toggle_element','move_element','duplicate_element','rename_element','reorder_element','open_plan','import_plan_content'}:
+    if expected_mode=='standalone' and set(info.get('revisionGuardedTools',[]))!={'update_element_property','save_plan','add_element','set_property_list','set_structured_property_list','delete_element','toggle_element','move_element','duplicate_element','rename_element','reorder_element','open_plan','import_plan_content','apply_correlation','parameterize_values'}:
         raise CompatibilityError('Standalone guarded-edit capability missing')
     if expected_mode=='standalone' and (info.get('externalDestructiveApprovalRequired') is not True or not isinstance(info.get('approvalTimeoutSeconds'),int) or not 2<=info['approvalTimeoutSeconds']<=120):
         raise CompatibilityError('Standalone bounded approval capability missing')
+    if expected_mode=='standalone' and (info.get('correlationScanIdRequired') is not True or info.get('parameterizationPreviewNeedsRevision') is not False):
+        raise CompatibilityError('Standalone correlation/parameterization capability missing')
     return info
 
 def check(url, token, expected_mode, expected_instance=None, expected_inventory=None):
-    init=rpc(url,token,'initialize',{'protocolVersion':'2025-03-26','clientInfo':{'name':'jmeter-mcp-compatibility','version':'0.5.0'},'capabilities':{}})
+    init=rpc(url,token,'initialize',{'protocolVersion':'2025-03-26','clientInfo':{'name':'jmeter-mcp-compatibility','version':'0.6.0'},'capabilities':{}})
     if init.get('protocolVersion')!='2025-03-26' or init.get('serverInfo',{}).get('name')!='feather-wand':raise CompatibilityError('Unexpected MCP backend/protocol')
     rpc(url,token,'notifications/initialized',notification=True)
     listado=rpc(url,token,'tools/list')

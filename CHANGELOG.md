@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.0 — development checkpoint (2026-12-26)
+
+- Bind actual session correlation scan results to a unique scan ID and current plan revision, without exposing captured raw correlation values.
+- Reuse the native injector and parameterization APIs; guarded apply, read-only parameter preview and explicit approvals.
+- Reject stale scans (even same revision with a newer scan) and stale CSV apply without file creation.
+- Verify real dynamic session propagation and independent two-user CSV replays against business assertions on synthetic localhost fixtures.
+- The detector is still heuristic one-probe matching, not a general differential or automatic correctness proof.
+
+
 ## 0.5 documentation update (2026-12-26)
 
 - Added reproducible standalone `demo.py` and capture/render script `demo_media.py`.

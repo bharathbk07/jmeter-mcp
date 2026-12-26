@@ -1,0 +1,6 @@
+baseline stale recorded literal: 1/2 passed, business assertion failed despite HTTP 200
+first scan {'scanId': '<expired-fixture-scan>', 'planRevision': 2, 'classification': 'heuristic_candidates_require_validation', 'candidates': [{'id': '1', 'parameter': 'sessionid', 'variable': 'sessionid', 'sourceSampler': 'Start session', 'sourceLocation': 'Response Body (JSON)', 'targetSamplers': ['Validate session']}]}
+correlation: newer scan ID and edited revision reject old selections; native extractor applied; fresh session 2/2 passes
+fresh multi-user playback 1 : 4/4 passed, distinct CSV users, each token propagated and consumed
+fresh multi-user playback 2 : 4/4 passed, distinct CSV users, each token propagated and consumed
+parameterization: preview read-only, stale apply wrote no CSV, approved apply generated native CSV config and data; saved XML verified

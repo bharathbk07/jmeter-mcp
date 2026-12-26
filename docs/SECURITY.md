@@ -16,9 +16,11 @@ This repository is a development experiment. Do not deploy the overlay in a prod
 - External standalone destructive approvals are required even if the in-app assistant is in full-auto mode. They expire and are invalidated on detected disconnect, interruption or shutdown; late answers cannot resurrect them. A physical disconnect may not be observed immediately, so the configured deadline bounds the wait.
 - Native dirty-plan and XML import guards are retained; the bridge does not sandbox JMX or attest to the bytes of a changed external file.
 
+- Correlation apply requires a scan ID and current revision, disallows ambiguous sampler names/variable conflicts, and emits candidate metadata rather than raw token values. Parameterization applies require revision and approval; preview is read-only. Use synthetic or approved test data: preview can include literal values and the scan actually sends network requests.
+
 ## Outstanding controls
 
-Authentication does not by itself make destructive or arbitrary test actions safe. The compatibility tool does not authorize execution, and supports only the tested JMeter/Java/backend baseline. Atomic compare-and-mutate guards for correlation and parameterization, complete loaded-class/dependency inventory, approval handoff for headless mutations, runtime target allowlisting, recording transport isolation, and authenticated distributed-worker identification are still under development.
+Authentication does not by itself make destructive or arbitrary test actions safe. The compatibility tool does not authorize execution, and supports only the tested JMeter/Java/backend baseline. Complete loaded-class/dependency inventory, approval handoff for headless mutations, runtime target allowlisting, recording transport isolation, and authenticated distributed-worker identification are still under development.
 
 JMX may include passwords, authorization headers, proprietary URLs, executable Groovy/Java elements, and sensitive test data. Do not include real plans or data, token files, JTLs, keystores, user properties or logs containing secrets in commits. Confirm the upstream telemetry setting is disabled before running a private experiment. A 200 response or process exit code 0 does not guarantee business success.
 

@@ -20,7 +20,7 @@ def main():
         event={'elapsed_seconds':round(time.monotonic()-started,2),'title':title,'lines':list(lines)}
         events.append(event);(out/'demo-events.json').write_text(json.dumps(events,indent=2))
         print(title,*lines,sep='\n',flush=True)
-    stage('JMeter MCP v0.5 • real standalone demo','Synthetic localhost checkout API','No AI provider, telemetry or production requests')
+    stage('JMeter MCP • real standalone demo','Synthetic localhost checkout API','No AI provider, telemetry or production requests')
     with tempfile.TemporaryDirectory(prefix='jmeter-mcp-demo-') as t:
         folder=pathlib.Path(t);lab.P=folder;shutil.copyfile(BASE/'fixtures/good.csv',folder/'good.csv')
         server=lab.ThreadingHTTPServer(('127.0.0.1',0),lab.Handler);threading.Thread(target=server.serve_forever,daemon=True).start()
