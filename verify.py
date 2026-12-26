@@ -1,5 +1,5 @@
 """Reproduce the local-only MCP acceptance checkpoint, with a fresh dummy API."""
-import argparse, json, os, pathlib, queue, shutil, subprocess, tempfile, threading
+import argparse, concurrent.futures, json, os, pathlib, queue, shutil, subprocess, tempfile, threading
 import xml.etree.ElementTree as ET
 from compatibility import check, rpc, validate_info, CompatibilityError
 from fixtures import advanced_lab as lab
@@ -75,12 +75,36 @@ with tempfile.TemporaryDirectory(prefix='jmeter-mcp-fixture-') as t:
                 assert expected in outcome,outcome
                 print(mode,expected,flush=True)
                 if mode=='good':
-                    call(h,'update_element_property',{'element_id':'Advanced API order lifecycle/API users','property':'ThreadGroup.num_threads','value':'1'})
+                    assert set(info['revisionGuardedTools'])=={'update_element_property','save_plan'}
+                    base_args={'element_id':'Advanced API order lifecycle/API users','property':'ThreadGroup.num_threads'}
+                    guard={'expected_instance_id':info['instanceId'],'expected_revision':info['planRevision']}
+                    def raw(name,args):return rpc(h['mcpUrl'],h['token'],'tools/call',{'name':name,'arguments':args})
+                    missing=raw('update_element_property',{**base_args,'value':'9'})
+                    assert missing.get('isError') and 'expected_instance_id' in missing['content'][0]['text']
+                    wrong=raw('update_element_property',{**base_args,'value':'9',**guard,'expected_instance_id':'wrong'})
+                    assert wrong.get('isError') and 'instance_mismatch' in wrong['content'][0]['text']
+                    invalid=raw('update_element_property',{**base_args,'value':'9',**guard,'expected_revision':2.0})
+                    assert invalid.get('isError') and 'invalid_revision' in invalid['content'][0]['text']
+                    assert check(h['mcpUrl'],h['token'],'standalone',info['instanceId'])['planRevision']==info['planRevision']
+                    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+                        futures={pool.submit(raw,'update_element_property',{**base_args,'value':value,**guard}):value for value in ('1','3')}
+                        answers=[(futures[f],f.result()) for f in futures]
+                    accepted=[v for v,r in answers if not r['isError']]
+                    rejected=[r for v,r in answers if r['isError']]
+                    assert len(accepted)==1 and len(rejected)==1 and 'stale_revision' in rejected[0]['content'][0]['text'],answers
                     edited=check(h['mcpUrl'],h['token'],'standalone',info['instanceId'],info['pluginInventorySha256'])
-                    assert edited['planRevision']>info['planRevision'] and edited['planDirty']
-                    saved=folder/'modified.jmx';call(h,'save_plan',{'file_path':str(saved)})
+                    assert edited['planRevision']==info['planRevision']+1 and edited['planDirty']
+                    assert 'ThreadGroup.num_threads = '+accepted[0] in call(h,'get_element_config',{'element_id':base_args['element_id']})
+                    stale_file=folder/'stale-save.jmx'
+                    stale=raw('save_plan',{'file_path':str(stale_file),**guard})
+                    assert stale['isError'] and 'stale_revision' in stale['content'][0]['text'] and not stale_file.exists()
+                    if accepted[0]!='1':
+                        call(h,'update_element_property',{**base_args,'value':'1','expected_instance_id':info['instanceId'],'expected_revision':edited['planRevision']})
+                        edited=check(h['mcpUrl'],h['token'],'standalone',info['instanceId'])
+                    saved=folder/'modified.jmx';call(h,'save_plan',{'file_path':str(saved),'expected_instance_id':info['instanceId'],'expected_revision':edited['planRevision']})
                     savedInfo=check(h['mcpUrl'],h['token'],'standalone',info['instanceId'],info['pluginInventorySha256'])
                     assert savedInfo['planRevision']>edited['planRevision'] and not savedInfo['planDirty']
+                    print('guard checks: missing/wrong instance/invalid revision rejected; concurrent writes 1 accepted, 1 stale; stale save produced no file',flush=True)
                     print('plan state: revision/dirty', (info['planRevision'],info['planDirty']), (edited['planRevision'],edited['planDirty']), (savedInfo['planRevision'],savedInfo['planDirty']),flush=True)
                     before=ET.parse(plan).getroot();after=ET.parse(saved).getroot()
                     structure=lambda root:[(e.tag,e.get('testname')) for e in root.iter() if e.get('testname') and e.tag!='elementProp']

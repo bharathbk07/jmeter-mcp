@@ -20,12 +20,12 @@ import java.util.HexFormat;
 /** Read-only discovery for an explicitly selected, authenticated JMeter endpoint. */
 public final class RuntimeInfoTool implements Tool {
     public static final String NAME = "get_runtime_info";
-    public static final String BRIDGE_VERSION = "0.2.0";
+    public static final String BRIDGE_VERSION = "0.3.0";
     private final String mode;
     private final String version;
     private final String instanceId = UUID.randomUUID().toString();
     private final ToolRegistry registry;
-    public record PlanState(long revision, boolean dirty, boolean associatedFile) {}
+    public record PlanState(String instanceId, long revision, boolean dirty, boolean associatedFile) {}
     private final Supplier<PlanState> planState;
     public RuntimeInfoTool(String mode, String version, ToolRegistry registry, Supplier<PlanState> planState) {
         if (!"standalone".equals(mode) && !"embedded-gui".equals(mode)) {
@@ -44,7 +44,8 @@ public final class RuntimeInfoTool implements Tool {
         if (!args.isEmpty()) return ToolResult.error("invalid_arguments", "No arguments expected");
         ObjectNode result = new ObjectMapper().createObjectNode();
         result.put("bridgeVersion", BRIDGE_VERSION);
-        result.put("instanceId", instanceId);
+        PlanState state = planState == null ? null : planState.get();
+        result.put("instanceId", state == null ? instanceId : state.instanceId());
         result.put("ownerMode", mode);
         result.put("pluginVersion", version);
         result.put("jmeterVersion", JMeterUtils.getJMeterVersion());
@@ -52,8 +53,11 @@ public final class RuntimeInfoTool implements Tool {
         result.put("javaFeature", Runtime.version().feature());
         result.put("osName", System.getProperty("os.name"));
         result.put("osArch", System.getProperty("os.arch"));
-        PlanState state = planState == null ? null : planState.get();
         result.put("planRevisionAvailable", state != null);
+        var guarded = result.putArray("revisionGuardedTools");
+        if ("standalone".equals(mode) && state != null) {
+            guarded.add("update_element_property"); guarded.add("save_plan");
+        }
         if (state != null) {
             result.put("planRevision", state.revision());
             result.put("planDirty", state.dirty());

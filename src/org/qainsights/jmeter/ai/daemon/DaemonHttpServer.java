@@ -103,7 +103,7 @@ public final class DaemonHttpServer implements AutoCloseable {
                 !org.qainsights.jmeter.ai.agent.AgentReviewMode.configured().confirmsDestructive()
                         || agentRunner.confirmMcpTool(tool, args);
         this.mcpProtocol = new McpServerProtocol(
-                planSession.createToolRegistry(null, null, null),
+                planSession.createGuardedMcpRegistry(),
                 JMeterAgent.destructiveTools(),
                 mcpGate,
                 version, "standalone", planSession::runtimePlanState);

@@ -98,6 +98,7 @@ public final class HeadlessPlanSession {
     private final ElementIdResolver resolver = new ElementIdResolver();
     private final SchemaGrounding schema = new SchemaGrounding();
     private final AtomicLong version = new AtomicLong(1);
+    private final String runtimeInstanceId = java.util.UUID.randomUUID().toString();
     private final java.util.concurrent.atomic.AtomicReference<CorrelationEngine> activeCorrelation =
             new java.util.concurrent.atomic.AtomicReference<>();
 
@@ -277,7 +278,7 @@ public final class HeadlessPlanSession {
     public org.qainsights.jmeter.ai.mcpserver.RuntimeInfoTool.PlanState runtimePlanState() {
         lock.readLock().lock();
         try {
-            return new org.qainsights.jmeter.ai.mcpserver.RuntimeInfoTool.PlanState(version.get(), dirty, planFile != null);
+            return new org.qainsights.jmeter.ai.mcpserver.RuntimeInfoTool.PlanState(runtimeInstanceId, version.get(), dirty, planFile != null);
         } finally {
             lock.readLock().unlock();
         }
@@ -587,6 +588,49 @@ public final class HeadlessPlanSession {
                 collectThreadGroupInspections(child, plan, baseDir, cwd, out);
             }
         }
+    }
+
+    /** MCP-only wrapper: validates identity and revision under the native session write lock. */
+    public ToolRegistry createGuardedMcpRegistry() {
+        ToolRegistry ordinary = createToolRegistry(null, null, null);
+        ToolRegistry guarded = new ToolRegistry();
+        for (Tool tool : ordinary.getAll()) {
+            String name = tool.getSpec().getName();
+            guarded.register(java.util.Set.of("update_element_property", "save_plan").contains(name)
+                    ? guardMcpEdit(tool) : tool);
+        }
+        return guarded;
+    }
+
+    private Tool guardMcpEdit(Tool delegate) {
+        var original = delegate.getSpec();
+        var builder = org.qainsights.jmeter.ai.agent.tool.ToolSpec.builder(original.getName())
+                .description(original.getDescription() + " Requires the instance and plan revision from get_runtime_info; stale requests are rejected before mutation.");
+        original.getParameters().forEach(builder::addParameter);
+        original.getPreconditions().forEach(builder::addPrecondition);
+        builder.addParameter(org.qainsights.jmeter.ai.agent.tool.ToolParameter.builder("expected_instance_id", org.qainsights.jmeter.ai.agent.tool.ParamType.STRING)
+                .description("Instance ID selected with get_runtime_info").required(true).build());
+        builder.addParameter(org.qainsights.jmeter.ai.agent.tool.ToolParameter.builder("expected_revision", org.qainsights.jmeter.ai.agent.tool.ParamType.INTEGER)
+                .description("Exact plan revision observed before editing").required(true).build());
+        var spec = builder.build();
+        return new Tool() {
+            @Override public org.qainsights.jmeter.ai.agent.tool.ToolSpec getSpec() { return spec; }
+            @Override public org.qainsights.jmeter.ai.agent.tool.ToolResult execute(java.util.Map<String,Object> args) {
+                lock.writeLock().lock();
+                try {
+                    if (!runtimeInstanceId.equals(args.get("expected_instance_id")))
+                        return org.qainsights.jmeter.ai.agent.tool.ToolResult.error("instance_mismatch", "Select the intended JMeter instance again. No change made.");
+                    Object supplied = args.get("expected_revision");
+                    if (!(supplied instanceof Integer || supplied instanceof Long))
+                        return org.qainsights.jmeter.ai.agent.tool.ToolResult.error("invalid_revision", "Expected revision must be an integer.");
+                    if (((Number)supplied).longValue() != version.get())
+                        return org.qainsights.jmeter.ai.agent.tool.ToolResult.error("stale_revision", "Plan changed since inspection. Refresh tree and revision and review before another edit. No change made.");
+                    var nativeArgs = new java.util.HashMap<>(args);
+                    nativeArgs.remove("expected_instance_id"); nativeArgs.remove("expected_revision");
+                    return delegate.execute(nativeArgs);
+                } finally { lock.writeLock().unlock(); }
+            }
+        };
     }
 
     /** Builds the full headless Agent/MCP tool registry bound directly to this session. */

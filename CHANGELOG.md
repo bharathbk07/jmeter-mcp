@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 — development checkpoint (2026-12-26)
+
+- Require native session instance ID and expected revision for standalone MCP scalar property edits and saves.
+- Compare and mutate under the same native session lock; preserve existing confirmation behavior.
+- Verify competing clients, invalid/missing revisions, wrong instance, stale save, and positive/negative synthetic plan regression.
+- Remaining edits, GUI guards, and fully atomic file writes are pending.
+
+
 ## 0.2.0 — development checkpoint (2026-12-26)
 
 - Added atomic read-only standalone plan revision and dirty state.

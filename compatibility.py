@@ -34,7 +34,7 @@ def rpc(url, token, method, params=None, notification=False):
 
 def validate_info(info, discovered, expected_mode, expected_instance=None, expected_inventory=None):
     required=REQUIRED
-    if info.get('bridgeVersion')!='0.2.0':raise CompatibilityError('Unsupported bridge protocol')
+    if info.get('bridgeVersion')!='0.3.0':raise CompatibilityError('Unsupported bridge protocol')
     if info.get('pluginVersion')!='4.1.1':raise CompatibilityError('Unverified backend release')
     if info.get('jmeterVersion')!='5.6.3':raise CompatibilityError('JMeter version has not passed compatibility qualification')
     if info.get('javaFeature')!=21:raise CompatibilityError('Java version has not passed compatibility qualification')
@@ -54,10 +54,12 @@ def validate_info(info, discovered, expected_mode, expected_instance=None, expec
     if inventory!=info.get('pluginInventorySha256') or (expected_inventory and inventory!=expected_inventory):raise CompatibilityError('Installed extension inventory mismatch')
     if expected_mode=='standalone' and (not info.get('planRevisionAvailable') or not isinstance(info.get('planRevision'), int) or not isinstance(info.get('planDirty'),bool)):
         raise CompatibilityError('Standalone plan state unavailable')
+    if expected_mode=='standalone' and set(info.get('revisionGuardedTools',[]))!={'update_element_property','save_plan'}:
+        raise CompatibilityError('Standalone guarded-edit capability missing')
     return info
 
 def check(url, token, expected_mode, expected_instance=None, expected_inventory=None):
-    init=rpc(url,token,'initialize',{'protocolVersion':'2025-03-26','clientInfo':{'name':'jmeter-mcp-compatibility','version':'0.2.0'},'capabilities':{}})
+    init=rpc(url,token,'initialize',{'protocolVersion':'2025-03-26','clientInfo':{'name':'jmeter-mcp-compatibility','version':'0.3.0'},'capabilities':{}})
     if init.get('protocolVersion')!='2025-03-26' or init.get('serverInfo',{}).get('name')!='feather-wand':raise CompatibilityError('Unexpected MCP backend/protocol')
     rpc(url,token,'notifications/initialized',notification=True)
     listado=rpc(url,token,'tools/list')
