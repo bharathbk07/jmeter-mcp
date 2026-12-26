@@ -1,6 +1,6 @@
 # JMeter MCP
 
-**Local-first AI-assisted Apache JMeter integration · v0.1.0 development checkpoint**
+**Local-first AI-assisted Apache JMeter integration · v0.2.0 development checkpoint**
 
 [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) · [Tool reference](docs/TOOLS.md) · [Security](docs/SECURITY.md) · [Changelog](CHANGELOG.md)
 
@@ -10,6 +10,7 @@
 | Embedded GUI | Compiled, live test pending |
 | Live GUI attachment | Pending |
 | Advanced native script test | Verified locally |
+| Standalone revision & installed inventory | Verified, read-only |
 | Distributed run and native HTML reports via MCP | Pending |
 
 This is not a finished MCP release or a new load-testing engine. It is an experimentally compiled compatibility extension to Feather Wand 4.1.1, with a separate read-only compatibility client. It deliberately reuses JMeter's native test tree, sampler and engine functionality rather than cloning the 24 existing MCP tools.
@@ -20,6 +21,12 @@ This is not a finished MCP release or a new load-testing engine. It is an experi
 * Actual standalone HTTP MCP handshake; missing bearer token HTTP 401; foreign Origin HTTP 403; local endpoint and clean daemon exit on stdin EOF.
 * Existing 24 tools include native tree, schema, element changes, save/open, run/stop, results, parameterization and correlation. Actual advanced localhost test: 16/16 samples (10 HTTP + 6 transaction); negative business assertion 3/5 passed (3 HTTP + 2 transaction), including an HTTP 200 failure and stop-thread. Two users' complex CSV, Groovy, extraction and assertion logic exercised. Native save preserved 32 element names/types and changed 2 threads to 1. Headless `open_plan` required confirmation and was declined with no approving client; negative test was started fresh, not a retried declined action.
 * New `get_runtime_info` tool returns the actual JMeter and Java versions, explicit endpoint mode, bridge version, random instance identity, OS/architecture and capability list. Client insists on the tested baseline combo and the selected mode; rejects stale instance, wrong versions and mismatched capability lists. It bypasses network proxy settings only for its explicitly selected local MCP endpoint and rejects redirects. Source compiled with JDK 21 targeting Java 17; runtime tested with Java 21. See `evidence/`.
+
+## Checkpoint 0.2: standalone plan state and installed extension inventory
+
+- `HeadlessPlanSession.runtimePlanState()` captures revision, dirty flag and associated-file presence under its existing native read lock. The live MCP test observed clean revision 2, edited/dirty revision 3, saved/clean revision 4. No file path or plan contents are returned.
+- `get_runtime_info` now reports the sorted installed `lib/ext` JAR names and SHA-256 hashes, plus an aggregate fingerprint. The compatibility client recomputes the fingerprint and can reject a runtime that differs from an explicitly selected expected fingerprint (`--expect-inventory`). The stock JMeter copy had 15 JARs; a previously isolated copy with the Dummy Sampler installed had 16, with different verified fingerprints. Both ran the advanced native test successfully and correctly detected intentional business failures.
+- This is deliberately a conservative installed-directory snapshot, not proof of loaded classes, transitive dependencies, external classpaths, or a cryptographically authenticated build. A revision observation does not prevent a concurrent edit; compare-and-mutate guards are still pending. Embedded GUI runtime state is still reported unavailable.
 
 ## Reproduce locally (isolated test only)
 
@@ -32,7 +39,7 @@ bash build.sh
 python3 verify.py --jmeter-home "$JMETER_HOME" --feather-wand-jar "$FEATHER_WAND_JAR"
 ```
 
-`build.sh` compiles only the four changed/new Java source files against the pinned release JAR and actual JMeter libraries. `verify.py` uses the compiled classes before the pinned JAR, starts a localhost-only synthetic API, launches actual standalone MCP, verifies tool discovery and version guards, runs positive/negative plans and stops the authorized local processes. Do not distribute compiled override classes as a production JMeter plugin. The GUI server construction path is patched and compiled in the same source, but has not yet been started in a real GUI. A separate source build/package with proper artifact identity is required before deployment. The GUI lifecycle and compatible later JMeter versions are not qualified.
+`build.sh` compiles only the five changed/new Java source files against the pinned release JAR and actual JMeter libraries. `verify.py` uses the compiled classes before the pinned JAR, starts a localhost-only synthetic API, launches actual standalone MCP, verifies tool discovery and version guards, runs positive/negative plans and stops the authorized local processes. Do not distribute compiled override classes as a production JMeter plugin. The GUI server construction path is patched and compiled in the same source, but has not yet been started in a real GUI. A separate source build/package with proper artifact identity is required before deployment. The GUI lifecycle and compatible later JMeter versions are not qualified.
 
 The compatibility client itself is read-only:
 
@@ -45,7 +52,7 @@ That example requires a running endpoint built with this extension, not stock JM
 ## Open acceptance gates
 
 * Real GUI automatically starts/stops in-process endpoint; authenticated external connection and unsaved edits. Xvfb could not bind its Unix sockets in this isolated environment; Mac was offline. No actual live GUI test or installation.
-* Atomic plan revision, dirty state, loaded plugin inventory, compatibility matrix, and ownership guards. The discovery tool intentionally reports that plan revision and plugin inventory are not available yet.
+* Guarded edits with atomic compare-and-mutate, live GUI revision and dirty state, complete loaded-class and dependency inventory, compatibility matrix, and ownership guards. Standalone now exposes a lock-consistent read-only revision/dirty snapshot and distinct installed lib/ext fingerprints; these are not mutation enforcement or loaded-class attestation.
 * Approval handoff for destructive headless MCP calls, qualified local recording and reconnect (HTTP/HTTPS), correlation and parameterization preview/apply, plugin installation, async run lifecycle, native HTML reports with typed transaction/request metrics, and distributed controller/worker readiness and shard verification.
 * Upstream has REST recording and additional IDE functionality; absence from current 24 MCP tools does not mean absent from its product. Do not implement another tool if an existing tested one meets the requirement.
 

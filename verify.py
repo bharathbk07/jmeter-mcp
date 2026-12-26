@@ -58,6 +58,11 @@ with tempfile.TemporaryDirectory(prefix='jmeter-mcp-fixture-') as t:
             try:
                 info=check(h['mcpUrl'],h['token'],'standalone')
                 assert len(info['tools'])==25
+                assert info['planRevisionAvailable'] and not info['planDirty'] and info['associatedFile']
+                print('initial revision',info['planRevision'],'dirty',info['planDirty'],'extension count',len(info['installedExtensions']),'fingerprint',info['pluginInventorySha256'],flush=True)
+                try:check(h['mcpUrl'],h['token'],'standalone',info['instanceId'],'0'*64)
+                except CompatibilityError:pass
+                else:raise AssertionError('Unexpected inventory accepted')
                 instances.append(info['instanceId'])
                 assert check(h['mcpUrl'],h['token'],'standalone',info['instanceId'])==info
                 for field,value in [('ownerMode','embedded-gui'),('jmeterVersion','5.7.0'),('javaFeature',17),('bridgeVersion','9.0.0')]:
@@ -71,7 +76,12 @@ with tempfile.TemporaryDirectory(prefix='jmeter-mcp-fixture-') as t:
                 print(mode,expected,flush=True)
                 if mode=='good':
                     call(h,'update_element_property',{'element_id':'Advanced API order lifecycle/API users','property':'ThreadGroup.num_threads','value':'1'})
+                    edited=check(h['mcpUrl'],h['token'],'standalone',info['instanceId'],info['pluginInventorySha256'])
+                    assert edited['planRevision']>info['planRevision'] and edited['planDirty']
                     saved=folder/'modified.jmx';call(h,'save_plan',{'file_path':str(saved)})
+                    savedInfo=check(h['mcpUrl'],h['token'],'standalone',info['instanceId'],info['pluginInventorySha256'])
+                    assert savedInfo['planRevision']>edited['planRevision'] and not savedInfo['planDirty']
+                    print('plan state: revision/dirty', (info['planRevision'],info['planDirty']), (edited['planRevision'],edited['planDirty']), (savedInfo['planRevision'],savedInfo['planDirty']),flush=True)
                     before=ET.parse(plan).getroot();after=ET.parse(saved).getroot()
                     structure=lambda root:[(e.tag,e.get('testname')) for e in root.iter() if e.get('testname') and e.tag!='elementProp']
                     assert structure(before)==structure(after)

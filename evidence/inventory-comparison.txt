@@ -1,0 +1,3 @@
+Stock: 15 JARs, SHA-256 49731ae11146118ab2e05b66f5bd2c34f8df17c870945da4ee48a2909d37cc9d
+Plugin: 16 JARs, SHA-256 c0eab6ca69a07153519ff7b03ac5932240fdbb662fb2a24b24eb15d39c406821
+Both fixture runs passed expected positive and negative controls. The installed lib/ext inventories differ. Not a complete loaded-class inventory.

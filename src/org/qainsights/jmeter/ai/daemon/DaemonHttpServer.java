@@ -106,7 +106,7 @@ public final class DaemonHttpServer implements AutoCloseable {
                 planSession.createToolRegistry(null, null, null),
                 JMeterAgent.destructiveTools(),
                 mcpGate,
-                version, "standalone");
+                version, "standalone", planSession::runtimePlanState);
         this.shutdownHook = shutdownHook == null ? () -> { } : shutdownHook;
 
         this.server = HttpServer.create(

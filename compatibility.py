@@ -1,7 +1,7 @@
 """Read-only compatibility handshake for the JMeter MCP foundation.
 Never executes, edits, or starts a plan. Rejects unknown runtime combinations.
 """
-import argparse, json, os, pathlib, stat, urllib.request, urllib.parse
+import argparse, hashlib, json, os, pathlib, re, stat, urllib.request, urllib.parse
 from uuid import uuid4
 
 class CompatibilityError(RuntimeError): pass
@@ -32,9 +32,9 @@ def rpc(url, token, method, params=None, notification=False):
     if data.get('id')!=msg['id'] or data.get('jsonrpc')!='2.0' or 'error' in data:raise CompatibilityError('Unexpected JSON-RPC response')
     return data['result']
 
-def validate_info(info, discovered, expected_mode, expected_instance=None):
+def validate_info(info, discovered, expected_mode, expected_instance=None, expected_inventory=None):
     required=REQUIRED
-    if info.get('bridgeVersion')!='0.1.0':raise CompatibilityError('Unsupported bridge protocol')
+    if info.get('bridgeVersion')!='0.2.0':raise CompatibilityError('Unsupported bridge protocol')
     if info.get('pluginVersion')!='4.1.1':raise CompatibilityError('Unverified backend release')
     if info.get('jmeterVersion')!='5.6.3':raise CompatibilityError('JMeter version has not passed compatibility qualification')
     if info.get('javaFeature')!=21:raise CompatibilityError('Java version has not passed compatibility qualification')
@@ -43,10 +43,21 @@ def validate_info(info, discovered, expected_mode, expected_instance=None):
     if not instance or (expected_instance and instance!=expected_instance):raise CompatibilityError('JMeter endpoint changed; reselect explicitly')
     advertised=set(info.get('tools',[]))
     if advertised!=discovered or not required<=discovered:raise CompatibilityError('Capability mismatch')
+    if not info.get('pluginInventoryAvailable') or info.get('pluginInventoryScope')!='installed-lib-ext-only':raise CompatibilityError('Installed extension inventory unavailable')
+    entries=info.get('installedExtensions',[])
+    if len(entries)>512 or len({e['name'] for e in entries})!=len(entries):raise CompatibilityError('Invalid extension inventory')
+    digest=hashlib.sha256()
+    for e in entries:
+        if not re.fullmatch(r'[0-9a-f]{64}',e['sha256']):raise CompatibilityError('Invalid extension hash')
+        digest.update((e['name']+'\0'+e['sha256']+'\n').encode('utf-8'))
+    inventory=digest.hexdigest()
+    if inventory!=info.get('pluginInventorySha256') or (expected_inventory and inventory!=expected_inventory):raise CompatibilityError('Installed extension inventory mismatch')
+    if expected_mode=='standalone' and (not info.get('planRevisionAvailable') or not isinstance(info.get('planRevision'), int) or not isinstance(info.get('planDirty'),bool)):
+        raise CompatibilityError('Standalone plan state unavailable')
     return info
 
-def check(url, token, expected_mode, expected_instance=None):
-    init=rpc(url,token,'initialize',{'protocolVersion':'2025-03-26','clientInfo':{'name':'jmeter-mcp-compatibility','version':'0.1.0'},'capabilities':{}})
+def check(url, token, expected_mode, expected_instance=None, expected_inventory=None):
+    init=rpc(url,token,'initialize',{'protocolVersion':'2025-03-26','clientInfo':{'name':'jmeter-mcp-compatibility','version':'0.2.0'},'capabilities':{}})
     if init.get('protocolVersion')!='2025-03-26' or init.get('serverInfo',{}).get('name')!='feather-wand':raise CompatibilityError('Unexpected MCP backend/protocol')
     rpc(url,token,'notifications/initialized',notification=True)
     listado=rpc(url,token,'tools/list')
@@ -55,7 +66,7 @@ def check(url, token, expected_mode, expected_instance=None):
     result=rpc(url,token,'tools/call',{'name':'get_runtime_info','arguments':{}})
     if result.get('isError'):raise CompatibilityError('Runtime discovery failed')
     info=json.loads(result['content'][0]['text'])
-    return validate_info(info,discovered,expected_mode,expected_instance)
+    return validate_info(info,discovered,expected_mode,expected_instance,expected_inventory)
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
@@ -63,10 +74,11 @@ if __name__=='__main__':
     parser.add_argument('--token-file',type=pathlib.Path,required=True)
     parser.add_argument('--mode',choices=['standalone','embedded-gui'],required=True)
     parser.add_argument('--expect-instance')
+    parser.add_argument('--expect-inventory')
     args=parser.parse_args()
     try:
         meta=args.token_file.stat()
         if not stat.S_ISREG(meta.st_mode) or meta.st_uid!=os.getuid() or meta.st_mode & 0o077:raise CompatibilityError('Token file must be owner-only')
-        print(json.dumps(check(args.url,args.token_file.read_text().strip(),args.mode,args.expect_instance),indent=2))
+        print(json.dumps(check(args.url,args.token_file.read_text().strip(),args.mode,args.expect_instance,args.expect_inventory),indent=2))
     except (CompatibilityError,OSError,ValueError,KeyError,TypeError) as e:
         parser.exit(1,'Compatibility check failed: '+str(e)+'\n')

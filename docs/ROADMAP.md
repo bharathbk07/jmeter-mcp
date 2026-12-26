@@ -5,7 +5,7 @@ The project is currently an experimental foundation, not a production release.
 | Gate | Scope | Status |
 | --- | --- | --- |
 | 0 | Existing MCP survey and hands-on test against native JMeter | Verified |
-| 1 | Authentication, compatibility handshake, embedded/standalone lifecycle, revision/dirty state, plugin inventory | Handshake verified in standalone; remaining work pending |
+| 1 | Authentication, compatibility handshake, embedded/standalone lifecycle, revision/dirty state, plugin inventory | Standalone handshake, revision/dirty snapshot and installed JAR fingerprint verified; remaining work pending |
 | 2 | Create/open/edit/save native plans, typed element schemas, safe mutation and round trip checks | Existing tool baseline partially tested; guarded editing pending |
 | 3 | Browser recording, correlation, complex parameterization, assertions, transaction naming, plugin and scripting workflows | Advanced stock JMeter fixture verified; complete MCP workflow pending |
 | 4 | Approved async runs, stop/status, JTL, native HTML reports, workload and error summaries | Positive/negative smoke results verified; report/run lifecycle pending |

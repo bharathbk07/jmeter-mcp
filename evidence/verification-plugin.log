@@ -1,0 +1,7 @@
+initial revision 2 dirty False extension count 16 fingerprint c0eab6ca69a07153519ff7b03ac5932240fdbb662fb2a24b24eb15d39c406821
+good Total samples: 16, passed: 16, failed: 0
+plan state: revision/dirty (2, False) (3, True) (4, False)
+save round-trip: 32 native elements preserved, thread count 2 -> 1
+initial revision 2 dirty False extension count 16 fingerprint c0eab6ca69a07153519ff7b03ac5932240fdbb662fb2a24b24eb15d39c406821
+fail Total samples: 5, passed: 3, failed: 2
+25 tools; distinct daemon instances; compatibility negative controls passed; 13 actual local API requests

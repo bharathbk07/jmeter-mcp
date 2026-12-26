@@ -84,10 +84,16 @@ public final class McpServerProtocol {
 
     public McpServerProtocol(ToolRegistry registry, Set<String> destructiveTools,
             ToolConfirmationGate confirmationGate, String serverVersion, String mode) {
+        this(registry, destructiveTools, confirmationGate, serverVersion, mode, null);
+    }
+
+    public McpServerProtocol(ToolRegistry registry, Set<String> destructiveTools,
+            ToolConfirmationGate confirmationGate, String serverVersion, String mode,
+            java.util.function.Supplier<RuntimeInfoTool.PlanState> planState) {
         this.registry = Objects.requireNonNull(registry, "registry");
         this.ownerMode = mode;
         if (!"unspecified".equals(mode)) {
-            registry.register(new RuntimeInfoTool(mode, serverVersion, registry));
+            registry.register(new RuntimeInfoTool(mode, serverVersion, registry, planState));
         }
         this.destructiveTools = destructiveTools == null ? Collections.emptySet() : destructiveTools;
         this.executor = new ToolExecutor(registry, this.destructiveTools, confirmationGate);

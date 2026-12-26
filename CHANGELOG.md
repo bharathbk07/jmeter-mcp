@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 — development checkpoint (2026-12-26)
+
+- Added atomic read-only standalone plan revision and dirty state.
+- Added installed extension fingerprint and client-side mismatch rejection.
+- Re-ran positive and negative native MCP regression on stock and Dummy Sampler installations.
+- GUI plan state, loaded-class inventory and revision-guarded mutations still pending.
+
+
 ## 0.1.0 — development checkpoint (2026-12-26)
 
 - Pinned and empirically evaluated Feather Wand 4.1.1 with Apache JMeter 5.6.3 / Java 21.

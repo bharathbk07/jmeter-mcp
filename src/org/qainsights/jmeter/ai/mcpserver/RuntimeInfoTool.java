@@ -9,22 +9,32 @@ import org.qainsights.jmeter.ai.agent.tool.ToolResult;
 import org.qainsights.jmeter.ai.agent.tool.ToolSpec;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Supplier;
+import java.nio.file.*;
+import java.nio.file.attribute.BasicFileAttributes;
+import java.io.InputStream;
+import java.security.MessageDigest;
+import java.nio.charset.StandardCharsets;
+import java.util.HexFormat;
 
 /** Read-only discovery for an explicitly selected, authenticated JMeter endpoint. */
 public final class RuntimeInfoTool implements Tool {
     public static final String NAME = "get_runtime_info";
-    public static final String BRIDGE_VERSION = "0.1.0";
+    public static final String BRIDGE_VERSION = "0.2.0";
     private final String mode;
     private final String version;
     private final String instanceId = UUID.randomUUID().toString();
     private final ToolRegistry registry;
-    public RuntimeInfoTool(String mode, String version, ToolRegistry registry) {
+    public record PlanState(long revision, boolean dirty, boolean associatedFile) {}
+    private final Supplier<PlanState> planState;
+    public RuntimeInfoTool(String mode, String version, ToolRegistry registry, Supplier<PlanState> planState) {
         if (!"standalone".equals(mode) && !"embedded-gui".equals(mode)) {
             throw new IllegalArgumentException("Unknown MCP owner mode");
         }
         this.mode = mode;
         this.version = version;
         this.registry = registry;
+        this.planState = planState;
     }
     @Override public ToolSpec getSpec() {
         return ToolSpec.builder(NAME).description(
@@ -42,10 +52,56 @@ public final class RuntimeInfoTool implements Tool {
         result.put("javaFeature", Runtime.version().feature());
         result.put("osName", System.getProperty("os.name"));
         result.put("osArch", System.getProperty("os.arch"));
-        result.put("planRevisionAvailable", false);
-        result.put("pluginInventoryAvailable", false);
+        PlanState state = planState == null ? null : planState.get();
+        result.put("planRevisionAvailable", state != null);
+        if (state != null) {
+            result.put("planRevision", state.revision());
+            result.put("planDirty", state.dirty());
+            result.put("associatedFile", state.associatedFile());
+        }
+        describeInstalledExtensions(result);
         var caps = result.putArray("tools");
         for (ToolSpec spec : registry.getSpecs()) caps.add(spec.getName());
         return ToolResult.ok(result.toString());
+    }
+
+    /** Installed lib/ext inventory, not proof of which classes are loaded. No paths returned. */
+    private void describeInstalledExtensions(ObjectNode result) {
+        try {
+            String home = JMeterUtils.getJMeterHome();
+            if (home == null || home.isBlank()) throw new IllegalStateException("Missing home");
+            Path ext = Path.of(home).resolve("lib").resolve("ext");
+            if (!Files.isDirectory(ext, LinkOption.NOFOLLOW_LINKS)) throw new IllegalStateException("Missing extension directory");
+            java.util.List<Path> jars;
+            try (var files = Files.list(ext)) {
+                jars = files.filter(p -> p.getFileName().toString().endsWith(".jar"))
+                    .sorted(java.util.Comparator.comparing(p -> p.getFileName().toString())).limit(513).toList();
+            }
+            if (jars.size() > 512) throw new IllegalStateException("Too many extensions");
+            MessageDigest inventory = MessageDigest.getInstance("SHA-256");
+            var listed = new ObjectMapper().createArrayNode();
+            for (Path path : jars) {
+                var before = Files.readAttributes(path, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+                if (!before.isRegularFile() || before.size() > 512L*1024*1024) throw new IllegalStateException("Unsupported extension entry");
+                MessageDigest digest = MessageDigest.getInstance("SHA-256");
+                try (InputStream stream = Files.newInputStream(path, LinkOption.NOFOLLOW_LINKS)) {
+                    byte[] buffer = new byte[65536]; int n;
+                    while ((n = stream.read(buffer)) != -1) digest.update(buffer, 0, n);
+                }
+                var after = Files.readAttributes(path, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+                if (before.size() != after.size() || !before.lastModifiedTime().equals(after.lastModifiedTime()) || !java.util.Objects.equals(before.fileKey(), after.fileKey())) throw new IllegalStateException("Extensions changed during inspection");
+                String name = path.getFileName().toString();
+                String sha = HexFormat.of().formatHex(digest.digest());
+                ObjectNode entry = listed.addObject(); entry.put("name", name); entry.put("sha256", sha);
+                inventory.update((name+"\u0000"+sha+"\n").getBytes(StandardCharsets.UTF_8));
+            }
+            result.put("pluginInventoryAvailable", true);
+            result.put("pluginInventoryScope", "installed-lib-ext-only");
+            result.put("pluginInventorySha256", HexFormat.of().formatHex(inventory.digest()));
+            result.set("installedExtensions", listed);
+        } catch (Exception e) {
+            result.put("pluginInventoryAvailable", false);
+            result.put("pluginInventoryReason", "Extension inventory unavailable or changed during inspection");
+        }
     }
 }

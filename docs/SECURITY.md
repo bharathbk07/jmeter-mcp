@@ -11,7 +11,7 @@ This repository is a development experiment. Do not deploy the overlay in a prod
 
 ## Outstanding controls
 
-Authentication does not by itself make destructive or arbitrary test actions safe. The compatibility tool does not authorize execution, and supports only the tested JMeter/Java/backend baseline. Plan revision checks, plugin inventory, approval handoff for headless mutations, runtime target allowlisting, recording transport isolation, and authenticated distributed-worker identification are still under development.
+Authentication does not by itself make destructive or arbitrary test actions safe. The compatibility tool does not authorize execution, and supports only the tested JMeter/Java/backend baseline. Atomic compare-and-mutate revision guards, complete loaded-class/dependency inventory, approval handoff for headless mutations, runtime target allowlisting, recording transport isolation, and authenticated distributed-worker identification are still under development.
 
 JMX may include passwords, authorization headers, proprietary URLs, executable Groovy/Java elements, and sensitive test data. Do not include real plans or data, token files, JTLs, keystores, user properties or logs containing secrets in commits. Confirm the upstream telemetry setting is disabled before running a private experiment. A 200 response or process exit code 0 does not guarantee business success.
 
