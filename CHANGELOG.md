@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 — development checkpoint (2026-12-26)
+
+- Extend standalone atomic instance/revision checks to eleven core editing/save tools, including native structural and property-list operations.
+- Actual authenticated SSE confirmation fixture verifies explicit approval and distinct denial without bypassing the upstream gate.
+- Native JMX structure and edited-plan replay validated on stock and plugin-enabled JMeter installations, plus existing concurrent and negative controls.
+- Plan open/import, correlation, parameterization, confirmation timeout/reconnect and live GUI qualification remain pending.
+
+
 ## 0.3.0 — development checkpoint (2026-12-26)
 
 - Require native session instance ID and expected revision for standalone MCP scalar property edits and saves.

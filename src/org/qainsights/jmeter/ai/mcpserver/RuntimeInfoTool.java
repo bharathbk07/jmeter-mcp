@@ -20,7 +20,11 @@ import java.util.HexFormat;
 /** Read-only discovery for an explicitly selected, authenticated JMeter endpoint. */
 public final class RuntimeInfoTool implements Tool {
     public static final String NAME = "get_runtime_info";
-    public static final String BRIDGE_VERSION = "0.3.0";
+    public static final String BRIDGE_VERSION = "0.4.0";
+    /** Single registry/handshake source of truth, qualified in standalone mode only. */
+    public static final java.util.Set<String> STANDALONE_GUARDED_TOOLS = java.util.Set.of(
+        "update_element_property", "save_plan", "add_element", "set_property_list", "set_structured_property_list",
+        "delete_element", "toggle_element", "move_element", "duplicate_element", "rename_element", "reorder_element");
     private final String mode;
     private final String version;
     private final String instanceId = UUID.randomUUID().toString();
@@ -56,7 +60,7 @@ public final class RuntimeInfoTool implements Tool {
         result.put("planRevisionAvailable", state != null);
         var guarded = result.putArray("revisionGuardedTools");
         if ("standalone".equals(mode) && state != null) {
-            guarded.add("update_element_property"); guarded.add("save_plan");
+            STANDALONE_GUARDED_TOOLS.stream().sorted().forEach(guarded::add);
         }
         if (state != null) {
             result.put("planRevision", state.revision());

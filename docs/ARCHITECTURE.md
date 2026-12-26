@@ -32,7 +32,7 @@ The GUI mode does not require an additional server process. The standalone daemo
 - `src/.../mcpserver/McpServerProtocol.java`: registers the discovery tool in the shared MCP protocol.
 - `src/.../mcpserver/FeatherWandMcpServer.java`: passes explicit embedded GUI ownership.
 - `src/.../daemon/DaemonHttpServer.java`: passes explicit standalone ownership.
-- `src/.../daemon/HeadlessPlanSession.java`: native lock-consistent plan revision and dirty snapshot; standalone MCP-only guarded scalar edits and saves.
+- `src/.../daemon/HeadlessPlanSession.java`: native lock-consistent plan revision and dirty snapshot.
 - `compatibility.py`: validates endpoint, protocol, backend, runtime, instance and tools.
 - `verify.py`, `fixtures/`: local synthetic API, real native execution and regression checks.
 

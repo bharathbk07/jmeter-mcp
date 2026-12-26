@@ -17,14 +17,14 @@ def validate_url(url):
         raise CompatibilityError('Select an explicit IPv4 loopback /mcp endpoint')
     return url
 
-def rpc(url, token, method, params=None, notification=False):
+def rpc(url, token, method, params=None, notification=False, timeout=15):
     msg={'jsonrpc':'2.0','method':method}
     if not notification:msg['id']=str(uuid4())
     if params is not None:msg['params']=params
     req=urllib.request.Request(validate_url(url),json.dumps(msg).encode(),{'Authorization':'Bearer '+token,'Accept':'application/json, text/event-stream','Content-Type':'application/json'})
     # No environment proxy and no redirects: credentials stay on selected endpoint.
     opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirect())
-    with opener.open(req,timeout=15) as response:
+    with opener.open(req,timeout=timeout) as response:
         raw=response.read(2_000_001)
         if len(raw)>2_000_000:raise CompatibilityError('Compatibility response exceeds bound')
     if notification:return None
@@ -34,7 +34,7 @@ def rpc(url, token, method, params=None, notification=False):
 
 def validate_info(info, discovered, expected_mode, expected_instance=None, expected_inventory=None):
     required=REQUIRED
-    if info.get('bridgeVersion')!='0.3.0':raise CompatibilityError('Unsupported bridge protocol')
+    if info.get('bridgeVersion')!='0.4.0':raise CompatibilityError('Unsupported bridge protocol')
     if info.get('pluginVersion')!='4.1.1':raise CompatibilityError('Unverified backend release')
     if info.get('jmeterVersion')!='5.6.3':raise CompatibilityError('JMeter version has not passed compatibility qualification')
     if info.get('javaFeature')!=21:raise CompatibilityError('Java version has not passed compatibility qualification')
@@ -54,12 +54,12 @@ def validate_info(info, discovered, expected_mode, expected_instance=None, expec
     if inventory!=info.get('pluginInventorySha256') or (expected_inventory and inventory!=expected_inventory):raise CompatibilityError('Installed extension inventory mismatch')
     if expected_mode=='standalone' and (not info.get('planRevisionAvailable') or not isinstance(info.get('planRevision'), int) or not isinstance(info.get('planDirty'),bool)):
         raise CompatibilityError('Standalone plan state unavailable')
-    if expected_mode=='standalone' and set(info.get('revisionGuardedTools',[]))!={'update_element_property','save_plan'}:
+    if expected_mode=='standalone' and set(info.get('revisionGuardedTools',[]))!={'update_element_property','save_plan','add_element','set_property_list','set_structured_property_list','delete_element','toggle_element','move_element','duplicate_element','rename_element','reorder_element'}:
         raise CompatibilityError('Standalone guarded-edit capability missing')
     return info
 
 def check(url, token, expected_mode, expected_instance=None, expected_inventory=None):
-    init=rpc(url,token,'initialize',{'protocolVersion':'2025-03-26','clientInfo':{'name':'jmeter-mcp-compatibility','version':'0.3.0'},'capabilities':{}})
+    init=rpc(url,token,'initialize',{'protocolVersion':'2025-03-26','clientInfo':{'name':'jmeter-mcp-compatibility','version':'0.4.0'},'capabilities':{}})
     if init.get('protocolVersion')!='2025-03-26' or init.get('serverInfo',{}).get('name')!='feather-wand':raise CompatibilityError('Unexpected MCP backend/protocol')
     rpc(url,token,'notifications/initialized',notification=True)
     listado=rpc(url,token,'tools/list')

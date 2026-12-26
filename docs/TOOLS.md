@@ -9,16 +9,16 @@ The following 25 tools were discovered from the actual patched standalone server
 | `get_element_children` | `element_id` |
 | `get_element_schema` | `element_type` |
 | `list_java_sampler_clients` | None |
-| `add_element` | `element_type`, `parent_id` |
+| `add_element` | `element_type`, `parent_id`, `expected_instance_id`, `expected_revision` (standalone) |
 | `update_element_property` | `element_id`, `property`, `value`, `expected_instance_id`, `expected_revision` (standalone) |
-| `set_property_list` | `element_id`, `property`, `values` |
-| `set_structured_property_list` | `element_id`, `property`, `entries` |
-| `delete_element` | `element_id` |
-| `toggle_element` | `element_id`, `enabled` |
-| `move_element` | `element_id`, `new_parent_id` |
-| `duplicate_element` | `element_id` |
-| `rename_element` | `element_id`, `new_name` |
-| `reorder_element` | `element_id`, `new_index` |
+| `set_property_list` | `element_id`, `property`, `values`, `expected_instance_id`, `expected_revision` (standalone) |
+| `set_structured_property_list` | `element_id`, `property`, `entries`, `expected_instance_id`, `expected_revision` (standalone) |
+| `delete_element` | `element_id`, `expected_instance_id`, `expected_revision` (standalone) |
+| `toggle_element` | `element_id`, `enabled`, `expected_instance_id`, `expected_revision` (standalone) |
+| `move_element` | `element_id`, `new_parent_id`, `expected_instance_id`, `expected_revision` (standalone) |
+| `duplicate_element` | `element_id`, `expected_instance_id`, `expected_revision` (standalone) |
+| `rename_element` | `element_id`, `new_name`, `expected_instance_id`, `expected_revision` (standalone) |
+| `reorder_element` | `element_id`, `new_index`, `expected_instance_id`, `expected_revision` (standalone) |
 | `run_test` | None |
 | `stop_test` | None |
 | `get_test_results` | None |
@@ -34,4 +34,4 @@ See the [upstream documentation](https://github.com/QAInsights/jmeter-ai/tree/v4
 
 ## Revision checks (standalone)
 
-The two guarded tools require the exact identity and revision from `get_runtime_info`. A stale response is an instruction to review the current tree, not to auto-retry. GUI mode and other mutations are not yet qualified.
+All eleven core editing/save tools require the exact identity and revision from `get_runtime_info`. A stale response is an instruction to review the current tree, not to auto-retry. GUI mode, plan open/import, correlation and parameterization mutations are not yet qualified.

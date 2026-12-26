@@ -596,7 +596,7 @@ public final class HeadlessPlanSession {
         ToolRegistry guarded = new ToolRegistry();
         for (Tool tool : ordinary.getAll()) {
             String name = tool.getSpec().getName();
-            guarded.register(java.util.Set.of("update_element_property", "save_plan").contains(name)
+            guarded.register(org.qainsights.jmeter.ai.mcpserver.RuntimeInfoTool.STANDALONE_GUARDED_TOOLS.contains(name)
                     ? guardMcpEdit(tool) : tool);
         }
         return guarded;

@@ -1,8 +1,9 @@
 """Reproduce the local-only MCP acceptance checkpoint, with a fresh dummy API."""
-import argparse, concurrent.futures, json, os, pathlib, queue, shutil, subprocess, tempfile, threading
+import argparse, concurrent.futures, csv, json, os, pathlib, queue, shutil, subprocess, tempfile, threading
 import xml.etree.ElementTree as ET
 from compatibility import check, rpc, validate_info, CompatibilityError
 from fixtures import advanced_lab as lab
+from tree_edit_lab import exercise_tree
 
 p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('--jmeter-home',required=True,type=pathlib.Path)
@@ -13,7 +14,7 @@ jmeter=a.jmeter_home.resolve(); jar=a.feather_wand_jar.resolve()
 cp=os.pathsep.join([str(base/'classes'),str(jar),str(jmeter/'lib/*'),str(jmeter/'lib/ext/*')])
 
 def call(h,name,args):
-    result=rpc(h['mcpUrl'],h['token'],'tools/call',{'name':name,'arguments':args})
+    result=rpc(h['mcpUrl'],h['token'],'tools/call',{'name':name,'arguments':args},timeout=35 if name=='get_test_results' else 15)
     if result.get('isError'):raise RuntimeError(result['content'][0]['text'])
     return result['content'][0]['text']
 
@@ -70,12 +71,12 @@ with tempfile.TemporaryDirectory(prefix='jmeter-mcp-fixture-') as t:
                     except CompatibilityError:pass
                     else:raise AssertionError(f'{field} mismatch accepted')
                 tree=call(h,'get_tree_state',{'depth':-1});assert 'TXN_03_Confirm_Order' in tree
-                outcome=call(h,'get_test_results',{'timeout_seconds':10})
+                outcome=call(h,'get_test_results',{'timeout_seconds':25})
                 expected='Total samples: 16, passed: 16, failed: 0' if mode=='good' else 'Total samples: 5, passed: 3, failed: 2'
                 assert expected in outcome,outcome
                 print(mode,expected,flush=True)
                 if mode=='good':
-                    assert set(info['revisionGuardedTools'])=={'update_element_property','save_plan'}
+                    assert set(info['revisionGuardedTools'])=={'update_element_property','save_plan','add_element','set_property_list','set_structured_property_list','delete_element','toggle_element','move_element','duplicate_element','rename_element','reorder_element'}
                     base_args={'element_id':'Advanced API order lifecycle/API users','property':'ThreadGroup.num_threads'}
                     guard={'expected_instance_id':info['instanceId'],'expected_revision':info['planRevision']}
                     def raw(name,args):return rpc(h['mcpUrl'],h['token'],'tools/call',{'name':name,'arguments':args})
@@ -111,9 +112,18 @@ with tempfile.TemporaryDirectory(prefix='jmeter-mcp-fixture-') as t:
                     assert structure(before)==structure(after)
                     assert [e.text for e in after.iter() if e.get('name')=='ThreadGroup.num_threads']==['1']
                     print('save round-trip: 32 native elements preserved, thread count 2 -> 1',flush=True)
+                    final=exercise_tree(h,folder)
+                    # Reload the saved JMX in a fresh native JMeter CLI process; verify the generated report.
+                    jtl=folder/'roundtrip.jtl';report=folder/'roundtrip-report'
+                    native=subprocess.run(['bash',str(jmeter/'bin/jmeter'),'-n','-t',str(final),'-l',str(jtl),'-e','-o',str(report),'-j',str(folder/'roundtrip.log')],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=75,cwd=folder)
+                    assert native.returncode==0,native.stdout
+                    rows=list(csv.DictReader(jtl.open()));assert len(rows)==8 and all(x['success']=='true' for x in rows),rows
+                    stats=json.loads((report/'statistics.json').read_text());assert stats['Total']['sampleCount']==5 and stats['Total']['errorCount']==0,stats
+                    assert (report/'index.html').exists()
+                    print('fresh native CLI round-trip: 8/8 JTL samples, HTML report Total 5 HTTP requests / 0 errors',flush=True)
                 else:assert 'API_03_Create_Order [200]' in outcome
             finally:stop(proc,err)
         assert len(set(instances))==2
-        assert len(lab.events)==13, len(lab.events)
-        print('25 tools; distinct daemon instances; compatibility negative controls passed; 13 actual local API requests',flush=True)
+        assert len(lab.events)==23, len(lab.events)
+        print('25 tools; distinct daemon instances; compatibility negative controls passed; 23 actual local API requests',flush=True)
     finally:server.shutdown()
