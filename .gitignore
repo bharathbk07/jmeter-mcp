@@ -1,0 +1,12 @@
+/classes/
+__pycache__/
+*.pyc
+*.jar
+*.jtl
+*.log
+!evidence/*.log
+*.properties.local
+.env
+*.token
+*.keystore
+.DS_Store

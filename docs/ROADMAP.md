@@ -1,0 +1,22 @@
+# Development roadmap
+
+The project is currently an experimental foundation, not a production release.
+
+| Gate | Scope | Status |
+| --- | --- | --- |
+| 0 | Existing MCP survey and hands-on test against native JMeter | Verified |
+| 1 | Authentication, compatibility handshake, embedded/standalone lifecycle, revision/dirty state, plugin inventory | Handshake verified in standalone; remaining work pending |
+| 2 | Create/open/edit/save native plans, typed element schemas, safe mutation and round trip checks | Existing tool baseline partially tested; guarded editing pending |
+| 3 | Browser recording, correlation, complex parameterization, assertions, transaction naming, plugin and scripting workflows | Advanced stock JMeter fixture verified; complete MCP workflow pending |
+| 4 | Approved async runs, stop/status, JTL, native HTML reports, workload and error summaries | Positive/negative smoke results verified; report/run lifecycle pending |
+| 5 | Distributed JMeter controller/worker verification, data distribution, TLS RMI and per-worker evidence | Pending |
+| 6 | Error investigation, macOS and GUI verification, packaging, compatibility matrix and end-to-end acceptance | Pending |
+
+## Acceptance rules
+
+- Validate each newly supported JMeter version through actual integration tests; a newer version number is not sufficient.
+- Prove the GUI auto-starts/stops its own MCP endpoint and external clients can inspect and edit live unsaved plans without process injection.
+- Keep test execution local and authorized; never execute an arbitrary production JMX or unreviewed Groovy script as a validation step.
+- Re-run successful and deliberately failing business scenarios, including an HTTP 200 business error.
+- Demonstrate safe proxy-isolated recording and disconnect recovery, cross-session correlation, CSV parameterization, and plugin availability in both modes.
+- Demonstrate native CLI report generation and distributed worker configuration with controlled local fixtures before production release.

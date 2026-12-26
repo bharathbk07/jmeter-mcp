@@ -1,0 +1,16 @@
+startup {'ready': True, 'port': 45637, 'url': 'http://127.0.0.1:45637', 'mcpUrl': 'http://127.0.0.1:45637/mcp', 'version': '4.1.1', 'planPath': '<lab-workspace>/advanced/good.jmx'}
+unauth (401, None)
+cross-origin (403, None)
+initialize (200, {'jsonrpc': '2.0', 'id': 456925, 'result': {'protocolVersion': '2025-03-26', 'capabilities': {'tools': {'listChanged': False}}, 'serverInfo': {'name': 'feather-wand', 'title': 'Feather Wand for Apache JMeter', 'version': '4.1.1'}, 'instructions': 'Feather Wand drives the Apache JMeter test plan owned by this standalone JMeter process. Call get_tree_state first: every element_id is a tree path taken from it, and ids change after renames, moves and deletes, so read the tree again after structural edits. Use get_element_schema before add_element or update_element_property to learn valid property keys. delete_element, move_element, open_plan, import_plan_content and apply_correlation may wait for the user to approve a confirmation through the owning client; if a call is declined, do not retry it. get_test_results runs the plan and blocks until it finishes. Edits are not written to disk until save_plan is called.'}})
+initialized (202, None)
+tools/list 200
+tools 25 ['get_tree_state', 'get_element_config', 'get_element_children', 'get_element_schema', 'list_java_sampler_clients', 'add_element', 'update_element_property', 'set_property_list', 'set_structured_property_list', 'delete_element', 'toggle_element', 'move_element', 'duplicate_element', 'rename_element', 'reorder_element', 'run_test', 'stop_test', 'get_test_results', 'save_plan', 'open_plan', 'import_plan_content', 'find_correlation_candidates', 'apply_correlation', 'parameterize_values', 'get_runtime_info']
+discovery {"bridgeVersion": "0.1.0", "instanceId": "458c2e57-85b8-4936-8d3d-0d664a7f7146", "ownerMode": "standalone", "pluginVersion": "4.1.1", "jmeterVersion": "5.6.3", "javaVersion": "21.0.13.1", "javaFeature": 21, "osName": "Linux", "osArch": "amd64", "planRevisionAvailable": false, "pluginInventoryAvailable": false, "tools": ["get_tree_state", "get_element_config", "get_element_children", "get_element_schema", "list_java_sampler_clients", "add_element", "update_element_property", "set_property_list", "set_structured_property_list", "delete_element", "toggle_element", "move_element", "duplicate_element", "rename_element", "reorder_element", "run_test", "stop_test", "get_test_results", "save_plan", "open_plan", "import_plan_content", "find_correlation_candidates", "apply_correlation", "parameterize_values", "get_runtime_info"]}
+wrong_mode rejected Wrong JMeter endpoint mode
+wrong_instance rejected JMeter endpoint changed; reselect explicitly
+jmeterVersion rejected JMeter version has not passed compatibility qualification
+javaFeature rejected Java version has not passed compatibility qualification
+bridgeVersion rejected Unsupported bridge protocol
+pluginVersion rejected Unverified backend release
+ALL CHECKS PASSED
+exit 0

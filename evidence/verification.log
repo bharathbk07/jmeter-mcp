@@ -1,0 +1,4 @@
+good Total samples: 16, passed: 16, failed: 0
+save round-trip: 32 native elements preserved, thread count 2 -> 1
+fail Total samples: 5, passed: 3, failed: 2
+25 tools; distinct daemon instances; compatibility negative controls passed; 13 actual local API requests

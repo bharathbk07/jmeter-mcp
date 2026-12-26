@@ -1,0 +1,54 @@
+# JMeter MCP
+
+**Local-first AI-assisted Apache JMeter integration · v0.1.0 development checkpoint**
+
+[Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) · [Tool reference](docs/TOOLS.md) · [Security](docs/SECURITY.md) · [Changelog](CHANGELOG.md)
+
+| Capability | Evidence |
+|---|---|
+| Standalone MCP | Verified |
+| Embedded GUI | Compiled, live test pending |
+| Live GUI attachment | Pending |
+| Advanced native script test | Verified locally |
+| Distributed run and native HTML reports via MCP | Pending |
+
+This is not a finished MCP release or a new load-testing engine. It is an experimentally compiled compatibility extension to Feather Wand 4.1.1, with a separate read-only compatibility client. It deliberately reuses JMeter's native test tree, sampler and engine functionality rather than cloning the 24 existing MCP tools.
+
+## Verified in the lab
+
+* Stock Apache JMeter 5.6.3, Linux amd64, Java 21; Feather Wand 4.1.1 binary verified against GitHub SHA-256 `1ac86dd1259aec6a7d54c7981ae91ea1394fab38c3f2355406ddae08858227a3`.
+* Actual standalone HTTP MCP handshake; missing bearer token HTTP 401; foreign Origin HTTP 403; local endpoint and clean daemon exit on stdin EOF.
+* Existing 24 tools include native tree, schema, element changes, save/open, run/stop, results, parameterization and correlation. Actual advanced localhost test: 16/16 samples (10 HTTP + 6 transaction); negative business assertion 3/5 passed (3 HTTP + 2 transaction), including an HTTP 200 failure and stop-thread. Two users' complex CSV, Groovy, extraction and assertion logic exercised. Native save preserved 32 element names/types and changed 2 threads to 1. Headless `open_plan` required confirmation and was declined with no approving client; negative test was started fresh, not a retried declined action.
+* New `get_runtime_info` tool returns the actual JMeter and Java versions, explicit endpoint mode, bridge version, random instance identity, OS/architecture and capability list. Client insists on the tested baseline combo and the selected mode; rejects stale instance, wrong versions and mismatched capability lists. It bypasses network proxy settings only for its explicitly selected local MCP endpoint and rejects redirects. Source compiled with JDK 21 targeting Java 17; runtime tested with Java 21. See `evidence/`.
+
+## Reproduce locally (isolated test only)
+
+Requirements: Python 3.11+, JDK 21 (`java`, `javac`), separately downloaded JMeter 5.6.3 and official [Feather Wand v4.1.1](https://github.com/QAInsights/jmeter-ai/releases/tag/v4.1.1) JAR; no cloud model or API key is needed. Verify the JMeter distribution against Apache checksum. Do not install this experimental override on an existing production JMeter installation.
+
+```sh
+export JMETER_HOME=/absolute/path/apache-jmeter-5.6.3
+export FEATHER_WAND_JAR=/absolute/path/jmeter-agent-4.1.1.jar
+bash build.sh
+python3 verify.py --jmeter-home "$JMETER_HOME" --feather-wand-jar "$FEATHER_WAND_JAR"
+```
+
+`build.sh` compiles only the four changed/new Java source files against the pinned release JAR and actual JMeter libraries. `verify.py` uses the compiled classes before the pinned JAR, starts a localhost-only synthetic API, launches actual standalone MCP, verifies tool discovery and version guards, runs positive/negative plans and stops the authorized local processes. Do not distribute compiled override classes as a production JMeter plugin. The GUI server construction path is patched and compiled in the same source, but has not yet been started in a real GUI. A separate source build/package with proper artifact identity is required before deployment. The GUI lifecycle and compatible later JMeter versions are not qualified.
+
+The compatibility client itself is read-only:
+
+```sh
+python3 compatibility.py --url http://127.0.0.1:7397/mcp --token-file /absolute/path/owner-only-token --mode embedded-gui
+```
+
+That example requires a running endpoint built with this extension, not stock JMeter or the unmodified upstream release. Use `--mode standalone` for an explicitly selected standalone endpoint. Never infer GUI capability from matching JMeter version alone; do not send tools before the compatibility handshake succeeds.
+
+## Open acceptance gates
+
+* Real GUI automatically starts/stops in-process endpoint; authenticated external connection and unsaved edits. Xvfb could not bind its Unix sockets in this isolated environment; Mac was offline. No actual live GUI test or installation.
+* Atomic plan revision, dirty state, loaded plugin inventory, compatibility matrix, and ownership guards. The discovery tool intentionally reports that plan revision and plugin inventory are not available yet.
+* Approval handoff for destructive headless MCP calls, qualified local recording and reconnect (HTTP/HTTPS), correlation and parameterization preview/apply, plugin installation, async run lifecycle, native HTML reports with typed transaction/request metrics, and distributed controller/worker readiness and shard verification.
+* Upstream has REST recording and additional IDE functionality; absence from current 24 MCP tools does not mean absent from its product. Do not implement another tool if an existing tested one meets the requirement.
+
+## Credits
+
+Based on [Feather Wand v4.1.1](https://github.com/QAInsights/jmeter-ai/tree/v4.1.1), copyright NaveenKumar Namachivayam, MIT license (included as `LICENSE`). The three adapted source files retain their original package names for this local proof. Apache JMeter is the underlying native engine ([Apache JMeter](https://jmeter.apache.org/), Apache-2.0). No third-party binary is bundled. This is an independent development experiment and is not an official release of either project.

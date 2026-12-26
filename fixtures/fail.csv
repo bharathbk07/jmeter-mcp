@@ -1,0 +1,3 @@
+username,sku,qty,note
+negative,TOY-A,0,"bad, zero"
+should-not-run,TOY-B,3,"blue, large"

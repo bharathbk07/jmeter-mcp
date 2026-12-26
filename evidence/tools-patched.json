@@ -1,0 +1,579 @@
+{
+  "jsonrpc": "2.0",
+  "id": 99158,
+  "result": {
+    "tools": [
+      {
+        "name": "get_tree_state",
+        "description": "Returns a compact, depth-limited snapshot of the test plan tree with element ids.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "depth": {
+              "type": "integer",
+              "description": "Levels below root to include (default 2; negative = full)."
+            }
+          }
+        },
+        "annotations": {
+          "readOnlyHint": true
+        }
+      },
+      {
+        "name": "get_element_config",
+        "description": "Returns the properties of the element identified by element_id.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "element_id": {
+              "type": "string",
+              "description": "Tree-path id of the target element, e.g. 'Test Plan/Thread Group'."
+            }
+          },
+          "required": [
+            "element_id"
+          ]
+        },
+        "annotations": {
+          "readOnlyHint": true
+        }
+      },
+      {
+        "name": "get_element_children",
+        "description": "Returns the direct children of the element identified by element_id.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "element_id": {
+              "type": "string",
+              "description": "Tree-path id of the target element, e.g. 'Test Plan/Thread Group'."
+            }
+          },
+          "required": [
+            "element_id"
+          ]
+        },
+        "annotations": {
+          "readOnlyHint": true
+        }
+      },
+      {
+        "name": "get_element_schema",
+        "description": "Returns valid parents and common property keys for a catalogued JMeter element type.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "element_type": {
+              "type": "string",
+              "description": "Type from the schema hierarchy, e.g. HTTPSamplerProxy (HTTP Request), not an element name or tree-path id. For an existing element's actual properties, use get_element_config with its element_id."
+            }
+          },
+          "required": [
+            "element_type"
+          ]
+        },
+        "annotations": {
+          "readOnlyHint": true
+        }
+      },
+      {
+        "name": "list_java_sampler_clients",
+        "description": "Lists the full class names of loadable Java Request clients on this JMeter installation and the current Test Plan's classpath. Use before choosing a classname.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {}
+        },
+        "annotations": {
+          "readOnlyHint": true
+        }
+      },
+      {
+        "name": "add_element",
+        "description": "Adds a new JMeter element of the given type under the specified parent element.\nPreconditions: parent_id must reference an element returned by get_tree_state; element_type must be a type from the provided schema hierarchy",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "element_type": {
+              "type": "string",
+              "description": "Type from the schema hierarchy, e.g. HTTPSamplerProxy (HTTP Request). Call get_element_schema with that type for valid parent types."
+            },
+            "parent_id": {
+              "type": "string",
+              "description": "Tree-path id of the parent, e.g. 'Test Plan/Thread Group'."
+            },
+            "name": {
+              "type": "string",
+              "description": "Optional name for the new element; a sensible default is used if omitted."
+            },
+            "classname": {
+              "type": "string",
+              "description": "Java Request only: a full JavaSamplerClient class name from list_java_sampler_clients. Defaults to the bundled JavaTest if omitted."
+            },
+            "config": {
+              "type": "object",
+              "description": "Initial properties keyed by their JMeter names or supported aliases. Use scalar values, arrays of strings, or arrays of objects as described by get_element_schema. Required intent must be configured before adding."
+            }
+          },
+          "required": [
+            "element_type",
+            "parent_id"
+          ]
+        },
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false
+        }
+      },
+      {
+        "name": "update_element_property",
+        "description": "Sets a single scalar property on an existing JMeter element. Use set_property_list for Response Assertion patterns or set_structured_property_list for headers, arguments and authorization entries.\nPreconditions: element_id must reference an element returned by get_tree_state; property must be a valid property key for that element type (see get_element_schema)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "element_id": {
+              "type": "string",
+              "description": "Tree-path id of the element, e.g. 'Test Plan/Thread Group/HTTP Request'."
+            },
+            "property": {
+              "type": "string",
+              "description": "JMeter property key, e.g. HTTPSampler.path or HTTPSampler.domain."
+            },
+            "value": {
+              "type": "string",
+              "description": "New value for the property. Blank is allowed for text and some optional settings (e.g. HTTP port or ThreadGroup.delay); required numeric and boolean keys need a value."
+            }
+          },
+          "required": [
+            "element_id",
+            "property",
+            "value"
+          ]
+        },
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false
+        }
+      },
+      {
+        "name": "set_property_list",
+        "description": "Replaces a flat string-list property (currently ResponseAssertion's Asserion.test_strings patterns) with the given values, in full. For structured lists (HeaderManager.headers, Arguments.arguments, HTTPsampler.Arguments, AuthManager.auth_list), use set_structured_property_list instead.\nPreconditions: element_id must reference an element returned by get_tree_state; property must be a flat string-list property for that element type (see get_element_schema); structured lists like headers or arguments are not supported",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "element_id": {
+              "type": "string",
+              "description": "Tree-path id of the element, e.g. 'Test Plan/Thread Group/HTTP Request/Response Assertion'."
+            },
+            "property": {
+              "type": "string",
+              "description": "JMeter list property key, e.g. Asserion.test_strings."
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "The full JSON array of strings, e.g. [\"200\", \"201\"]; replaces existing entries. An empty array clears it."
+            }
+          },
+          "required": [
+            "element_id",
+            "property",
+            "values"
+          ]
+        },
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false
+        }
+      },
+      {
+        "name": "set_structured_property_list",
+        "description": "Replaces a structured list property (HTTP headers, User Defined Variables/HTTP parameters, an HTTP Request's own parameters, or HTTP Authorization entries) with the given entries, in full. Each entry's expected fields depend on 'property': HeaderManager.headers, Arguments.arguments and HTTPsampler.Arguments expect {name, value} (header names cannot be blank); AuthManager.auth_list expects {url, username, password, domain, realm, mechanism} (mechanism is one of BASIC_DIGEST, BASIC, DIGEST, KERBEROS).\nPreconditions: element_id must reference an element returned by get_tree_state; property must be a supported structured list property for that element type (see get_element_schema); flat string lists like a Response Assertion's patterns are not supported here - use set_property_list",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "element_id": {
+              "type": "string",
+              "description": "Tree-path id of the element, e.g. 'Test Plan/Thread Group/HTTP Request/HTTP Header Manager'."
+            },
+            "property": {
+              "type": "string",
+              "description": "JMeter structured list property key, e.g. HeaderManager.headers."
+            },
+            "entries": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              },
+              "description": "A JSON array of objects, e.g. [{\"name\":\"Accept\",\"value\":\"application/json\"}] for headers. Replaces existing entries; [] clears the list. See the tool description for the fields each entry needs."
+            }
+          },
+          "required": [
+            "element_id",
+            "property",
+            "entries"
+          ]
+        },
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false
+        }
+      },
+      {
+        "name": "delete_element",
+        "description": "Deletes an element (and, with force, its subtree) from the test plan.\nPreconditions: element_id must reference an element returned by get_tree_state; the Test Plan (tree root) cannot be deleted",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "element_id": {
+              "type": "string",
+              "description": "Tree-path id of the element to delete, e.g. 'Test Plan/Thread Group/HTTP Request'."
+            },
+            "force": {
+              "type": "boolean",
+              "description": "Set true to delete an element that still has children (deletes the whole subtree)."
+            }
+          },
+          "required": [
+            "element_id"
+          ]
+        },
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true
+        }
+      },
+      {
+        "name": "toggle_element",
+        "description": "Enables or disables a JMeter element (disabled elements are skipped when the test runs).\nPreconditions: element_id must reference an element returned by get_tree_state",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "element_id": {
+              "type": "string",
+              "description": "Tree-path id of the element, e.g. 'Test Plan/Thread Group/HTTP Request'."
+            },
+            "enabled": {
+              "type": "boolean",
+              "description": "true to enable the element, false to disable it."
+            }
+          },
+          "required": [
+            "element_id",
+            "enabled"
+          ]
+        },
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false
+        }
+      },
+      {
+        "name": "move_element",
+        "description": "Moves an element to become the last child of another element.\nPreconditions: both ids must reference elements returned by get_tree_state; an element cannot be moved onto itself or one of its descendants",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "element_id": {
+              "type": "string",
+              "description": "Tree-path id of the element to move."
+            },
+            "new_parent_id": {
+              "type": "string",
+              "description": "Tree-path id of the destination parent element."
+            }
+          },
+          "required": [
+            "element_id",
+            "new_parent_id"
+          ]
+        },
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true
+        }
+      },
+      {
+        "name": "duplicate_element",
+        "description": "Duplicates an element (and its subtree) as a new sibling immediately after it, under the same parent - the same result as JMeter's own Copy+Paste/Duplicate menu command.\nPreconditions: element_id must reference an element returned by get_tree_state; the Test Plan (tree root) cannot be duplicated",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "element_id": {
+              "type": "string",
+              "description": "Tree-path id of the element to duplicate."
+            }
+          },
+          "required": [
+            "element_id"
+          ]
+        },
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false
+        }
+      },
+      {
+        "name": "rename_element",
+        "description": "Renames an element.\nPreconditions: element_id must reference an element returned by get_tree_state; new_name must not be blank",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "element_id": {
+              "type": "string",
+              "description": "Tree-path id of the element to rename, e.g. 'Test Plan/Thread Group'."
+            },
+            "new_name": {
+              "type": "string",
+              "description": "The new name for the element."
+            }
+          },
+          "required": [
+            "element_id",
+            "new_name"
+          ]
+        },
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false
+        }
+      },
+      {
+        "name": "reorder_element",
+        "description": "Repositions an element among its current siblings (0-based new_index), without changing its parent. Complements move_element, which always appends as the last child of a (possibly different) parent.\nPreconditions: element_id must reference an element returned by get_tree_state; new_index must be within [0, sibling count - 1]",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "element_id": {
+              "type": "string",
+              "description": "Tree-path id of the element to reposition."
+            },
+            "new_index": {
+              "type": "integer",
+              "description": "0-based position among the element's current siblings to move it to."
+            }
+          },
+          "required": [
+            "element_id",
+            "new_index"
+          ]
+        },
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false
+        }
+      },
+      {
+        "name": "run_test",
+        "description": "Starts running the current test plan - the same action as JMeter's own 'Start' toolbar button. Returns immediately once the run is triggered; it does not wait for the test to finish or report pass/fail results itself. Check whatever listeners (View Results Tree, Summary Report, ...) are in the plan for outcomes, and use stop_test to stop it. Fails if a test is already running - call stop_test first. There is no wait/sleep tool: do NOT call stop_test right after this to fake a fixed duration - it will stop the test within milliseconds, before anything meaningful runs. For a timed run, set the Thread Group's 'ThreadGroup.scheduler'=true and 'ThreadGroup.duration'=<seconds> via update_element_property before calling run_test, and let JMeter stop it itself.\nPreconditions: A test plan must be open (see get_tree_state)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {}
+        },
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false
+        }
+      },
+      {
+        "name": "stop_test",
+        "description": "Stops the currently running test - the same action as JMeter's own 'Stop'/'Shutdown' toolbar buttons. If nothing is running, reports that instead of dispatching anything. Do not call this immediately after run_test to approximate a fixed run duration - there is no delay between the two calls, so the test would be stopped within milliseconds of starting. For a timed run, configure the Thread Group's scheduler duration instead (see run_test's description).\nPreconditions: A test plan must be open (see get_tree_state)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "force": {
+              "type": "boolean",
+              "description": "false (default): graceful Stop, waits for in-flight samples to finish. true: Shutdown, interrupts in-flight samples immediately."
+            }
+          }
+        },
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false
+        }
+      },
+      {
+        "name": "get_test_results",
+        "description": "Runs the current test plan in a private embedded engine (independent of whatever listeners are already in the plan) and blocks until it finishes or times out, then reports back total/passed/failed sample counts and up to 20 failure details directly. Runs Thread Groups exactly as configured (no forced thread/loop overrides) - unlike run_test, this does not return immediately, so use it when you need actual pass/fail results back rather than just triggering a run. Fails if a test (started via this tool or run_test) is already in progress - call stop_test first.\nPreconditions: A test plan must be open (see get_tree_state); no other test may currently be running (see stop_test)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "timeout_seconds": {
+              "type": "integer",
+              "description": "Max seconds to wait for the run to finish (default 300, max 3600). If exceeded, the run is stopped and whatever results were collected so far are reported, flagged as timed out."
+            }
+          }
+        },
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false
+        }
+      },
+      {
+        "name": "save_plan",
+        "description": "Saves the current test plan to a .jmx file - the same action as JMeter's own 'Save'/'Save As' toolbar buttons. If file_path is omitted, saves back to the plan's already-associated file (fails if it has never been saved before). Adds a .jmx extension automatically if missing.\nPreconditions: A test plan must be open (see get_tree_state)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "file_path": {
+              "type": "string",
+              "description": "Absolute or relative path to save the .jmx file to. Optional if the plan already has an associated file (e.g. it was opened via open_plan or saved before)."
+            }
+          }
+        },
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false
+        }
+      },
+      {
+        "name": "open_plan",
+        "description": "Opens a .jmx file, replacing the entire current test plan - the same action as JMeter's own 'Open' toolbar button. This is destructive to whatever is currently in the tree: if it has unsaved changes, call save_plan first, or re-call this with force=true to discard them. Fails while a test is running - call stop_test first.\nPreconditions: no test may currently be running (see stop_test)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "file_path": {
+              "type": "string",
+              "description": "Path to the .jmx file to open."
+            },
+            "force": {
+              "type": "boolean",
+              "description": "Set true to discard unsaved changes in the current test plan and open anyway."
+            }
+          },
+          "required": [
+            "file_path"
+          ]
+        },
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true
+        }
+      },
+      {
+        "name": "import_plan_content",
+        "description": "Replaces the entire current test plan with a complete JMX document passed as text (the XML a .jmx file contains, root element <jmeterTestPlan>). Use it to create a whole plan in one step instead of many add_element calls. The imported plan has no file until save_plan is called with a file_path. If the current plan has unsaved changes, call save_plan first, or re-call this with force=true to discard them. Fails while a test is running - call stop_test first. Content is limited to 1 MiB.\nPreconditions: no test may currently be running (see stop_test)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "jmx_content": {
+              "type": "string",
+              "description": "Complete JMX XML document with root element <jmeterTestPlan>. Must not contain a DOCTYPE."
+            },
+            "force": {
+              "type": "boolean",
+              "description": "Set true to discard unsaved changes in the current test plan and open anyway."
+            }
+          },
+          "required": [
+            "jmx_content"
+          ]
+        },
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true
+        }
+      },
+      {
+        "name": "find_correlation_candidates",
+        "description": "Replays the current test plan once (forced to 1 thread/1 loop, regardless of its own configured thread/loop counts) and detects dynamic values - session ids, CSRF tokens, auth codes, etc. - whose value from one sampler's response is reused by a later sampler's request. Returns each finding with a 1-based candidate id, the variable name it would be extracted into, its source sampler, and which later sampler(s) reuse it. Does not modify the test plan - call apply_correlation afterwards with the ids you want to keep to actually add the extractor and rewrite the reusing sampler(s).\nPreconditions: A test plan must be open (see get_tree_state); no test may currently be running (see stop_test) - this tool runs its own probe",
+        "inputSchema": {
+          "type": "object",
+          "properties": {}
+        },
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false
+        }
+      },
+      {
+        "name": "apply_correlation",
+        "description": "Applies specific correlation candidates from the last find_correlation_candidates call: adds an extractor to each candidate's source sampler and rewrites every reusing sampler's matching value to a ${variable} reference. Select candidates with candidate_ids (the ids returned by find_correlation_candidates), or set apply_all to apply every candidate found.\nPreconditions: find_correlation_candidates must have been called first; either candidate_ids or apply_all=true must be given",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "candidate_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "1-based candidate ids from the last find_correlation_candidates result, e.g. [\"1\", \"3\"]. Ignored if apply_all is true."
+            },
+            "apply_all": {
+              "type": "boolean",
+              "description": "Apply every candidate from the last find_correlation_candidates result. Default false."
+            }
+          }
+        },
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true
+        }
+      },
+      {
+        "name": "parameterize_values",
+        "description": "Scans a selected element and subtree for hard-coded parameterization candidates. Without values (or with an empty array), returns candidates without changing the plan or files. To apply, provide values as [{value: string, variableName: string}] and filename. Writes a UTF-8 CSV header and data row, replaces bounded values with ${variableName}, and adds or reuses a core CSV Data Set Config. Existing CSV rows are preserved when appending columns. File changes require confirmation; failed applies restore the file and plan. Disk files are not undone by Ctrl+Z.\nPreconditions: The scope must be inside a Thread Group. Scan first and select current candidate values.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "element_id": {
+              "type": "string",
+              "description": "Tree-path id of the scope, as returned by get_tree_state."
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              },
+              "description": "Optional selected candidates: [{value: string, variableName: string}]. Omit for a dry run."
+            },
+            "filename": {
+              "type": "string",
+              "description": "Required for apply. Relative to the saved .jmx directory; unsaved plans require an absolute path."
+            },
+            "delimiter": {
+              "type": "string",
+              "description": "One delimiter character, default comma."
+            },
+            "recycle": {
+              "type": "boolean",
+              "description": "Recycle on EOF, default true."
+            },
+            "stopThread": {
+              "type": "boolean",
+              "description": "Stop thread on EOF, default false."
+            },
+            "shareMode": {
+              "type": "string",
+              "description": "Sharing mode, default shareMode.all. Reused configs preserve their consumer settings.",
+              "enum": [
+                "shareMode.all",
+                "shareMode.group",
+                "shareMode.thread"
+              ]
+            }
+          },
+          "required": [
+            "element_id"
+          ]
+        },
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true
+        }
+      },
+      {
+        "name": "get_runtime_info",
+        "description": "Read JMeter runtime version, Java version, bridge version, instance ID, mode and tool capabilities. Does not edit or run a plan.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {}
+        },
+        "annotations": {
+          "readOnlyHint": true
+        }
+      }
+    ]
+  }
+}
