@@ -99,9 +99,9 @@ public final class DaemonHttpServer implements AutoCloseable {
         this.planSession.setOnPlanChanged(() -> {
             eventBus.emit("plan_changed", currentSnapshot());
         });
-        ToolConfirmationGate mcpGate = (tool, args) ->
-                !org.qainsights.jmeter.ai.agent.AgentReviewMode.configured().confirmsDestructive()
-                        || agentRunner.confirmMcpTool(tool, args);
+        // External MCP always requires explicit approval for destructive tools; the
+        // in-app assistant review preference must not disable this boundary.
+        ToolConfirmationGate mcpGate = agentRunner::confirmMcpTool;
         this.mcpProtocol = new McpServerProtocol(
                 planSession.createGuardedMcpRegistry(),
                 JMeterAgent.destructiveTools(),

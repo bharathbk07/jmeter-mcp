@@ -1,6 +1,6 @@
 # JMeter MCP
 
-**Local-first AI-assisted Apache JMeter integration · v0.4.0 development checkpoint**
+**Local-first AI-assisted Apache JMeter integration · v0.5.0 development checkpoint**
 
 [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) · [Tool reference](docs/TOOLS.md) · [Security](docs/SECURITY.md) · [Changelog](CHANGELOG.md)
 
@@ -11,7 +11,8 @@
 | Live GUI attachment | Pending |
 | Advanced native script test | Verified locally |
 | Standalone revision & installed inventory | Verified |
-| Standalone guarded core tree edits & save | 11 tools, actual edit and approval fixture verified |
+| Standalone guarded tree edits/save/replace | 13 tools verified |
+| Bounded external confirmation | Timeout, disconnect, late answer rejected |
 | Native HTML report | Fresh native JMeter CLI round-trip verified; MCP report tool pending |
 | Distributed run via MCP | Pending |
 
@@ -28,7 +29,7 @@ This is not a finished MCP release or a new load-testing engine. It is an experi
 
 - `HeadlessPlanSession.runtimePlanState()` captures revision, dirty flag and associated-file presence under its existing native read lock. The live MCP test observed clean revision 2, edited/dirty revision 3, saved/clean revision 4. No file path or plan contents are returned.
 - `get_runtime_info` now reports the sorted installed `lib/ext` JAR names and SHA-256 hashes, plus an aggregate fingerprint. The compatibility client recomputes the fingerprint and can reject a runtime that differs from an explicitly selected expected fingerprint (`--expect-inventory`). The stock JMeter copy had 15 JARs; a previously isolated copy with the Dummy Sampler installed had 16, with different verified fingerprints. Both ran the advanced native test successfully and correctly detected intentional business failures.
-- This is deliberately a conservative installed-directory snapshot, not proof of loaded classes, transitive dependencies, external classpaths, or a cryptographically authenticated build. Checkpoint 0.4 consumes the observed revision and instance ID for eleven standalone tree-edit and save tools; open/import, correlation and parameterization still need qualification. Embedded GUI runtime state is still reported unavailable.
+- This is deliberately a conservative installed-directory snapshot, not proof of loaded classes, transitive dependencies, external classpaths, or a cryptographically authenticated build. Checkpoint 0.4 consumes the observed revision and instance ID for eleven standalone tree-edit and save tools; open/import are also guarded in checkpoint 0.5; correlation and parameterization still need qualification. Embedded GUI runtime state is still reported unavailable.
 
 ## Checkpoint 0.3: guarded standalone scalar updates and saves
 
@@ -50,7 +51,15 @@ The standalone MCP endpoint now requires the exact selected instance ID and revi
 
 The actual test adds two controllers and a timer to a synthetic JMeter plan, renames and toggles a controller, duplicates and reorders the timer, moves and deletes distinct fixture nodes, replaces assertion/header lists, saves native JMX and validates its contents. A separate authenticated localhost test subscriber receives the actual `confirm_requested` events for move/delete, verifies the exact synthetic fixture arguments, and sends explicit yes/no decisions. A denied deletion leaves the original node and revision unchanged. Stale actions and missing guards are rejected, and a replay after the edits passes 8/8 samples. Both stock and Dummy Sampler-enabled JMeter installations were exercised. The test also reloads the final saved JMX with a fresh native JMeter CLI to verify the round trip, JTL results and native HTML report; HTML report generation is not yet exposed as an MCP tool. The fixture subscriber is test-only and must never be used to auto-approve real plan edits.
 
-Destructive confirmations still use the upstream gate. The test does not qualify a general-purpose approval UI, timeout/reconnect handling, arbitrary path names, complete file-atomic updates, GUI live edits, open/import, correlation or parameterization. The upstream resolver uses names and sibling indexes and can be ambiguous with unusual names containing path separators; normal fixture names were tested.
+Destructive confirmations still use the upstream gate. Checkpoint 0.5 covers bounded standalone external approval and open/import. A general-purpose approval UI, arbitrary path names, complete file-atomic updates, GUI live edits, correlation and parameterization remain unqualified. The upstream resolver uses names and sibling indexes and can be ambiguous with unusual names containing path separators; normal fixture names were tested.
+
+## Checkpoint 0.5: bounded external approval and plan replacement
+
+Standalone external MCP always requires explicit approval for destructive tools, independent of the in-app assistant's review preference. The native confirmation event contains the arguments, a single-use confirmation ID, and an expiry in seconds. External approval waits are bounded (default 30 seconds, JVM property `jmeter.mcp.approval.timeout.seconds`, clamped to 2–120 seconds). A pending request is associated with the original SSE subscribers; detected loss of all original subscribers, deadline, stop/close, denial or interruption fails closed. A new subscriber cannot resurrect a completed request, and a late or duplicate decision is rejected. Detection of a physical network disconnect depends on TCP/stream failure detection; the deadline remains the upper bound. No action is automatically retried. The existing tool error for a declined or expired approval is `declined_by_user` and a `confirm_closed` event is emitted. Read `get_runtime_info` for the current policy and timeout.
+
+`open_plan` and `import_plan_content` now require expected instance and revision too, expanding guarded coverage to 13 tools. The external approval is still required; the native handler independently refuses replacement while running or when unsaved changes exist without explicit `force=true`. Imports retain native XML validation (1 MiB size limit and no DOCTYPE). This is not a sandbox for arbitrary JMX execution and does not lock the external source file against replacement by another process. Import and open themselves do not execute the contained test.
+
+The integration fixture sets an 8-second approval timeout and an in-app full-auto preference to verify external approval still cannot be bypassed. Tests use only synthetic plans on localhost. They explicitly withhold an answer or disconnect, reject a late approval, preserve a denied import and an unsaved plan, reject a stale revision and forbidden DOCTYPE, then explicitly approve distinct valid replacements and save the imported plan. The test subscriber is not a real-user auto-approval tool.
 
 ## Reproduce locally (isolated test only)
 
@@ -63,7 +72,7 @@ bash build.sh
 python3 verify.py --jmeter-home "$JMETER_HOME" --feather-wand-jar "$FEATHER_WAND_JAR"
 ```
 
-`build.sh` compiles only the five changed/new Java source files against the pinned release JAR and actual JMeter libraries. `verify.py` uses the compiled classes before the pinned JAR, starts a localhost-only synthetic API, launches actual standalone MCP, verifies tool discovery and version guards, runs positive/negative plans and stops the authorized local processes. Do not distribute compiled override classes as a production JMeter plugin. The GUI server construction path is patched and compiled in the same source, but has not yet been started in a real GUI. A separate source build/package with proper artifact identity is required before deployment. The GUI lifecycle and compatible later JMeter versions are not qualified.
+`build.sh` compiles only the seven changed/new Java source files against the pinned release JAR and actual JMeter libraries. `verify.py` uses the compiled classes before the pinned JAR, starts a localhost-only synthetic API, launches actual standalone MCP, verifies tool discovery and version guards, runs positive/negative plans and stops the authorized local processes. Do not distribute compiled override classes as a production JMeter plugin. The GUI server construction path is patched and compiled in the same source, but has not yet been started in a real GUI. A separate source build/package with proper artifact identity is required before deployment. The GUI lifecycle and compatible later JMeter versions are not qualified.
 
 The compatibility client itself is read-only:
 
@@ -76,7 +85,7 @@ That example requires a running endpoint built with this extension, not stock JM
 ## Open acceptance gates
 
 * Real GUI automatically starts/stops in-process endpoint; authenticated external connection and unsaved edits. Xvfb could not bind its Unix sockets in this isolated environment; Mac was offline. No actual live GUI test or installation.
-* Guarded plan replacement/import and correlation/parameterization apply, bounded approval disconnect handling, live GUI revision and dirty state, complete loaded-class and dependency inventory, compatibility matrix, and ownership guards. Standalone now exposes a lock-consistent read-only revision/dirty snapshot and distinct installed lib/ext fingerprints; these are not mutation enforcement or loaded-class attestation.
+* Guarded correlation/parameterization apply, production approval UX and broader reconnect/recording handling, live GUI revision and dirty state, complete loaded-class and dependency inventory, compatibility matrix, and ownership guards. Standalone now exposes a lock-consistent read-only revision/dirty snapshot and distinct installed lib/ext fingerprints; these are not mutation enforcement or loaded-class attestation.
 * Approval handoff for destructive headless MCP calls, qualified local recording and reconnect (HTTP/HTTPS), correlation and parameterization preview/apply, plugin installation, async run lifecycle, native HTML reports with typed transaction/request metrics, and distributed controller/worker readiness and shard verification.
 * Upstream has REST recording and additional IDE functionality; absence from current 24 MCP tools does not mean absent from its product. Do not implement another tool if an existing tested one meets the requirement.
 

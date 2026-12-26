@@ -23,8 +23,8 @@ The following 25 tools were discovered from the actual patched standalone server
 | `stop_test` | None |
 | `get_test_results` | None |
 | `save_plan` | `expected_instance_id`, `expected_revision` (standalone) |
-| `open_plan` | `file_path` |
-| `import_plan_content` | `jmx_content` |
+| `open_plan` | `file_path`, `expected_instance_id`, `expected_revision` (standalone) |
+| `import_plan_content` | `jmx_content`, `expected_instance_id`, `expected_revision` (standalone) |
 | `find_correlation_candidates` | None |
 | `apply_correlation` | None |
 | `parameterize_values` | `element_id` |
@@ -34,4 +34,6 @@ See the [upstream documentation](https://github.com/QAInsights/jmeter-ai/tree/v4
 
 ## Revision checks (standalone)
 
-All eleven core editing/save tools require the exact identity and revision from `get_runtime_info`. A stale response is an instruction to review the current tree, not to auto-retry. GUI mode, plan open/import, correlation and parameterization mutations are not yet qualified.
+All thirteen core edit/save/replace tools require the exact identity and revision from `get_runtime_info`. A stale response is an instruction to review the current tree, not to auto-retry. GUI mode, correlation and parameterization mutations are not yet qualified.
+
+External standalone destructive confirmation expires (default 30 seconds); always review the exact action in a trusted authenticated client and do not replay an expired confirmation. `get_runtime_info` advertises `externalDestructiveApprovalRequired` and `approvalTimeoutSeconds`.

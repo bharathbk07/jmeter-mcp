@@ -31,7 +31,8 @@ The GUI mode does not require an additional server process. The standalone daemo
 - `src/.../mcpserver/RuntimeInfoTool.java`: read-only runtime/version/capability tool, standalone atomic read-only state and installed extension fingerprint.
 - `src/.../mcpserver/McpServerProtocol.java`: registers the discovery tool in the shared MCP protocol.
 - `src/.../mcpserver/FeatherWandMcpServer.java`: passes explicit embedded GUI ownership.
-- `src/.../daemon/DaemonHttpServer.java`: passes explicit standalone ownership.
+- `src/.../daemon/DaemonHttpServer.java`: passes explicit standalone ownership and enforces external destructive approval.
+- `src/.../daemon/DaemonAgentRunner.java`, `DaemonEventBus.java`: bounded external approval and original subscriber health checks; existing in-app agent behavior remains separate.
 - `src/.../daemon/HeadlessPlanSession.java`: native lock-consistent plan revision and dirty snapshot.
 - `compatibility.py`: validates endpoint, protocol, backend, runtime, instance and tools.
 - `verify.py`, `fixtures/`: local synthetic API, real native execution and regression checks.

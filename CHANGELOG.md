@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0 — development checkpoint (2026-12-26)
+
+- Bound external MCP destructive confirmations with a default 30-second deadline and fail-closed original subscriber checks. Reject expired/late decisions; keep in-app agent workflow separate.
+- Standalone external destructive approval no longer depends on the in-app full-auto preference.
+- Add instance/revision guards to open/import, expanding coverage to 13 tools.
+- Exercise actual local approval timeout/disconnect, dirty plan refusal, stale/denied replacement, forbidden DOCTYPE, explicit valid open/import and native save.
+- Correlation/parameterization, recording reconnect, GUI qualification and dedicated report/run/distributed MCP tools remain pending.
+
+
 ## 0.4.0 — development checkpoint (2026-12-26)
 
 - Extend standalone atomic instance/revision checks to eleven core editing/save tools, including native structural and property-list operations.

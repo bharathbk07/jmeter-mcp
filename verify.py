@@ -1,9 +1,10 @@
 """Reproduce the local-only MCP acceptance checkpoint, with a fresh dummy API."""
-import argparse, concurrent.futures, csv, json, os, pathlib, queue, shutil, subprocess, tempfile, threading
+import argparse, concurrent.futures, csv, json, os, pathlib, queue, shutil, subprocess, tempfile, threading, time
 import xml.etree.ElementTree as ET
 from compatibility import check, rpc, validate_info, CompatibilityError
 from fixtures import advanced_lab as lab
 from tree_edit_lab import exercise_tree
+from approval_lab import exercise_approvals
 
 p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('--jmeter-home',required=True,type=pathlib.Path)
@@ -19,11 +20,11 @@ def call(h,name,args):
     return result['content'][0]['text']
 
 def start(folder,plan):
-    props=folder/'local.properties';props.write_text('jmeter.ai.telemetry.enabled=false\njmeter.ai.embeddings.local.download=false\n')
+    props=folder/'local.properties';props.write_text('jmeter.ai.telemetry.enabled=false\njmeter.ai.embeddings.local.download=false\njmeter.ai.agent.review.mode=full-auto\n')
     home=folder/'home';home.mkdir(exist_ok=True)
     env={'PATH':os.environ['PATH'],'HOME':str(home),'FEATHER_WAND_TELEMETRY':'0','LANG':'C.UTF-8'}
     err=(folder/'daemon.log').open('w')
-    proc=subprocess.Popen(['java',f'-Duser.home={home}','-Djava.awt.headless=true','-cp',cp,'org.qainsights.jmeter.ai.daemon.FeatherWandDaemonMain','--jmeter-home',str(jmeter),'--user-properties',str(props),'--plan',str(plan),'--watch-stdin'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=err,env=env,text=True,cwd=folder)
+    proc=subprocess.Popen(['java',f'-Duser.home={home}','-Djava.awt.headless=true','-Djmeter.mcp.approval.timeout.seconds=8','-cp',cp,'org.qainsights.jmeter.ai.daemon.FeatherWandDaemonMain','--jmeter-home',str(jmeter),'--user-properties',str(props),'--plan',str(plan),'--watch-stdin'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=err,env=env,text=True,cwd=folder)
     q=queue.Queue()
     def read():
         for line in proc.stdout:
@@ -60,6 +61,10 @@ with tempfile.TemporaryDirectory(prefix='jmeter-mcp-fixture-') as t:
                 info=check(h['mcpUrl'],h['token'],'standalone')
                 assert len(info['tools'])==25
                 assert info['planRevisionAvailable'] and not info['planDirty'] and info['associatedFile']
+                t0=time.monotonic();no_subscriber=rpc(h['mcpUrl'],h['token'],'tools/call',{'name':'open_plan','arguments':{'file_path':str(plan),'expected_instance_id':info['instanceId'],'expected_revision':info['planRevision']}})
+                assert no_subscriber['isError'] and 'declined_by_user' in no_subscriber['content'][0]['text'] and time.monotonic()-t0<5
+                assert check(h['mcpUrl'],h['token'],'standalone',info['instanceId'])['planRevision']==info['planRevision']
+                print('no approval subscriber: rejected immediately, no revision change',flush=True)
                 print('initial revision',info['planRevision'],'dirty',info['planDirty'],'extension count',len(info['installedExtensions']),'fingerprint',info['pluginInventorySha256'],flush=True)
                 try:check(h['mcpUrl'],h['token'],'standalone',info['instanceId'],'0'*64)
                 except CompatibilityError:pass
@@ -76,7 +81,7 @@ with tempfile.TemporaryDirectory(prefix='jmeter-mcp-fixture-') as t:
                 assert expected in outcome,outcome
                 print(mode,expected,flush=True)
                 if mode=='good':
-                    assert set(info['revisionGuardedTools'])=={'update_element_property','save_plan','add_element','set_property_list','set_structured_property_list','delete_element','toggle_element','move_element','duplicate_element','rename_element','reorder_element'}
+                    assert set(info['revisionGuardedTools'])=={'update_element_property','save_plan','add_element','set_property_list','set_structured_property_list','delete_element','toggle_element','move_element','duplicate_element','rename_element','reorder_element','open_plan','import_plan_content'}
                     base_args={'element_id':'Advanced API order lifecycle/API users','property':'ThreadGroup.num_threads'}
                     guard={'expected_instance_id':info['instanceId'],'expected_revision':info['planRevision']}
                     def raw(name,args):return rpc(h['mcpUrl'],h['token'],'tools/call',{'name':name,'arguments':args})
@@ -121,6 +126,7 @@ with tempfile.TemporaryDirectory(prefix='jmeter-mcp-fixture-') as t:
                     stats=json.loads((report/'statistics.json').read_text());assert stats['Total']['sampleCount']==5 and stats['Total']['errorCount']==0,stats
                     assert (report/'index.html').exists()
                     print('fresh native CLI round-trip: 8/8 JTL samples, HTML report Total 5 HTTP requests / 0 errors',flush=True)
+                    exercise_approvals(h,folder,plan)
                 else:assert 'API_03_Create_Order [200]' in outcome
             finally:stop(proc,err)
         assert len(set(instances))==2
