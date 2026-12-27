@@ -13,6 +13,28 @@ The desktop package bundles the pinned Apache JMeter 5.6.3, the 0.14.0 MCP overl
 - The installers are experimental and **not Developer ID notarized or Authenticode signed**. Verify the supplied SHA-256, inspect the workflow and source, and follow your OS and organization security policy. Do not disable Gatekeeper, SmartScreen or other security controls. If the OS blocks the package, use a signed/notarized distribution or the existing source-based setup rather than disabling safeguards.
 - A GitHub Actions artifact requires sign-in and is time-limited; check the native smoke step before installing. An artifact from a failed native smoke is a build candidate only, not a qualified release.
 
+## Verify the download
+
+Extract the downloaded ZIP first, keeping the installer and its `.sha256` file together. In a terminal opened in that folder:
+
+**macOS Terminal**
+
+```sh
+shasum -a 256 -c JMeter-MCP-0.14.0-macos-arm64.dmg.sha256
+```
+
+**Windows PowerShell**
+
+```powershell
+$file = "JMeter-MCP-0.14.0-windows-x64.exe"
+$expected = ((Get-Content "$file.sha256" -Raw).Trim() -split '\s+')[0]
+$actual = (Get-FileHash $file -Algorithm SHA256).Hash
+if ($actual -ine $expected) { throw "Installer checksum mismatch" }
+"SHA-256 OK"
+```
+
+Source checkout alternative (Python 3.12+): `python installer/verify_package.py <installer-file>`. The verifier checks the exact platform filename and adjacent checksum and rejects modified files. Neither checksum method establishes publisher identity; the packages remain unsigned.
+
 The installer version metadata is 1.14.0 to satisfy platform package version rules; the actual MCP bridge remains 0.14.0. Previous personal JMeter installations and old project folders are not modified.
 
 ## Connect
@@ -25,6 +47,14 @@ After starting JMeter, open the per-user data folder and read connection.txt. It
 | Windows | %LOCALAPPDATA%\JMeter MCP |
 
 Default endpoint: http://127.0.0.1:7414/mcp. The token is created in private-home/.jmeter-ai/mcp-token; configure your MCP client's local bearer auth from that file. Use get_runtime_info to confirm embedded-gui, 0.14.0, JMeter 5.6.3, Java 21 and 60 tools. If another process already owns 7414, the launcher refuses instead of stopping it. Change port in settings.properties and restart. Logs and workspace are in the same per-user directory. Closing JMeter ends the local endpoint. Installer uninstall leaves your projects/data alone; remove your data only when you intend to delete it.
+
+### Troubleshooting
+
+- **Connection refused:** launch JMeter MCP and wait for the GUI. Confirm the selected URL in connection.txt; if port 7414 is occupied, choose an unused port in settings.properties and restart.
+- **Unauthorized:** configure the exact bearer token from the local file through your MCP client's private credential mechanism. Never paste it into chat, source code, public issues or screenshots.
+- **Wrong GUI or tool count:** inspect `get_runtime_info` (embedded-gui, bridge 0.14.0, JMeter 5.6.3, Java 21 and 60 tools). Do not send edits to an unrelated standalone or legacy installation.
+- **Installer blocked:** follow operating-system and organization security policy; use the reviewed source route or a future signed distribution. Do not disable security checks.
+- **Missing optional adapter:** the core GUI/MCP does not require Node.js, Python, Playwright or Dynatrace credentials. Configure only adapters you need (below).
 
 ## Optional adapters
 
@@ -42,4 +72,4 @@ python3 installer/build_installer.py --output dist/desktop
 
 Windows PowerShell: python installer/build_installer.py --output dist/desktop. Use a new output path per build. Use --image-only to verify without package generation, then --package-existing-image to create a package from the image. The bundled launcher does not download anything at runtime. See [Oracle jpackage docs](https://docs.oracle.com/en/java/javase/21/jpackage/packaging-overview.html).
 
-The GitHub workflow builds on native Windows and macOS, checks the authenticated **app-image** GUI launch using a temporary workspace with spaces, then uploads platform-specific packages with checksums. A successful image launch does not prove OS installer/uninstaller behavior. The [macOS installed DMG launch](../evidence/macos-desktop-installer-2026-12-27.md) was separately verified on Apple Silicon. Windows install/uninstall and trusted signing are separate release gates. The macOS DMG is built directly from the native app image using hdiutil, rather than Finder automation.
+The GitHub workflow builds on native Windows and macOS, checks the authenticated **app-image** GUI launch using a temporary workspace with spaces, then verifies the installer SHA-256 and uploads platform-specific packages with checksums only when all checks pass. The native smoke compares the full runtime tool-name set with the documented 60-tool manifest. A successful image launch does not prove OS installer/uninstaller behavior. The [macOS installed DMG launch](../evidence/macos-desktop-installer-2026-12-27.md) was separately verified on Apple Silicon. Windows install/uninstall and trusted signing are separate release gates. The macOS DMG is built directly from the native app image using hdiutil, rather than Finder automation.

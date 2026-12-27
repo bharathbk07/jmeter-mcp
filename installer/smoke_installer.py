@@ -21,8 +21,9 @@ def main():
      url=next(x.split(': ',1)[1] for x in text.splitlines() if x.startswith('Endpoint: '))
      tokenfile=data/'private-home/.jmeter-ai/mcp-token'
      info=check(url,tokenfile.read_text().strip(),'embedded-gui')
-     assert info['bridgeVersion']=='0.14.0' and len(info['tools'])==60
-     assert 'preview_api_definition' in info['tools'] and 'convert_api_definition_to_jmx' in info['tools']
+     expected={x['name'] for x in json.loads((ROOT/'docs/tools-v0.14.json').read_text(encoding='utf-8'))}
+     assert info['bridgeVersion']=='0.14.0' and len(expected)==60
+     assert set(info['tools'])==expected, 'Packaged tools differ from documented manifest'
      print(json.dumps({'platform':platform.system(),'arch':platform.machine(),'JMeter':info['jmeterVersion'],'javaFeature':info['javaFeature'],'bridge':info['bridgeVersion'],'tools':len(info['tools']),'authenticatedGui':True,'spaceInPath':True},indent=2))
      break
     except (OSError,ValueError,KeyError,StopIteration,CompatibilityError):time.sleep(1)

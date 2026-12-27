@@ -4,7 +4,7 @@
 
 ## Desktop setup
 
-For a simpler bundled-runtime macOS/Windows desktop package, see [desktop installers](docs/DESKTOP_INSTALLERS.md). The native source build below remains supported.
+For a simpler bundled-runtime macOS/Windows desktop package, see [desktop installers](docs/DESKTOP_INSTALLERS.md). The native source build below remains supported. The desktop workflow now requires a successful native GUI smoke against the complete tool-name manifest and checksum validation before uploading artifacts. Run `python3 -m unittest installer.test_verify_package` to reproduce the checksum regression tests.
 
 ## Build the artifact
 

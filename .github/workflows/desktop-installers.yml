@@ -7,6 +7,13 @@ on:
       - '.github/workflows/desktop-installers.yml'
       - 'src/**'
       - 'package_plugin.py'
+      - 'run_standalone.py'
+      - 'compatibility.py'
+      - 'docs/tools-v0.14.json'
+      - 'browser/**'
+      - 'fixtures/**'
+      - 'distributed_lab.py'
+      - 'worker_inventory.py'
 permissions:
   contents: read
 jobs:
@@ -18,9 +25,11 @@ jobs:
           - os: windows-2025
             name: windows-x64
             image: dist/desktop/image/JMeter MCP
+            extension: exe
           - os: macos-15
             name: macos-arm64
             image: dist/desktop/image/JMeter MCP.app
+            extension: dmg
     runs-on: ${{ matrix.os }}
     timeout-minutes: 35
     steps:
@@ -33,15 +42,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
+      - name: Installer checksum regression tests
+        run: python -m unittest installer.test_verify_package
       - name: Build native app image and installer
         run: python installer/build_installer.py --output dist/desktop
       - name: Native authenticated GUI smoke test
         run: python installer/smoke_installer.py --image "${{ matrix.image }}"
-      - name: Upload installer and checksum
-        if: always()
+      - name: Verify installer checksum
+        run: python installer/verify_package.py dist/desktop/packages/JMeter-MCP-0.14.0-${{ matrix.name }}.${{ matrix.extension }}
+      - name: Upload qualified app-image build and checksum
         uses: actions/upload-artifact@v4
         with:
           name: JMeter-MCP-0.14.0-${{ matrix.name }}
           path: dist/desktop/packages/*
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 14

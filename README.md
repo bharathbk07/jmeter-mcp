@@ -4,7 +4,7 @@
 
 A companion to the original JMeter GUI and CLI, not a new load-testing engine. Connect an MCP-compatible assistant to JMeter to inspect, author, review, execute and analyze native test plans. The embedded endpoint starts with JMeter; standalone operation is optional.
 
-[Getting started](docs/GETTING_STARTED.md) · [60-tool reference](docs/TOOLS.md) · [Evidence & screenshots](docs/QUALIFICATION.md) · [Architecture](docs/ARCHITECTURE.md) · [Security](docs/SECURITY.md) · [Build/install](PACKAGING.md) · [Changelog](CHANGELOG.md)
+[Download & install](docs/DESKTOP_INSTALLERS.md) · [Getting started](docs/GETTING_STARTED.md) · [60-tool reference](docs/TOOLS.md) · [Evidence & screenshots](docs/QUALIFICATION.md) · [Architecture](docs/ARCHITECTURE.md) · [Security](docs/SECURITY.md) · [Build/install](PACKAGING.md) · [Changelog](CHANGELOG.md)
 
 ## See it working
 
@@ -32,11 +32,11 @@ A companion to the original JMeter GUI and CLI, not a new load-testing engine. C
 | Distributed | Two actual local TLS RMI workers, reviewed bounded execution, per-worker counts and shard reconciliation |
 | Observability | Trace-linked backend evidence, optional bounded Dynatrace read adapter (mock-tested) |
 
-**Verified:** Apache JMeter 5.6.3, Java 21, Feather Wand 4.1.1 on Apple Silicon macOS; 60 tools, latest native API/engineering tests passed, original GUI opened generated plan. Remaining: independent remote workers, actual Dynatrace tenant, wider version compatibility, GUI mutation coverage and normal menu Quit. Source checkpoint only; not production qualification.
+**Verified:** Apache JMeter 5.6.3, Java 21, Feather Wand 4.1.1 on Apple Silicon macOS; 60 tools, latest native API/engineering tests passed, original GUI opened generated plan. Remaining: independent remote workers, actual Dynatrace tenant, wider version compatibility, GUI mutation coverage and normal menu Quit. Experimental source and desktop builds; not production qualification.
 
 ## Quick start
 
-**New desktop setup:** [native Mac DMG and Windows EXE installers](docs/DESKTOP_INSTALLERS.md) include Java and JMeter. Native Mac and Windows authenticated 60-tool GUI smoke tests passed. Download [Mac ARM64 DMG](https://github.com/bharathbk07/jmeter-mcp/actions/runs/52105095476/artifacts/17975115164) or [Windows x64 EXE](https://github.com/bharathbk07/jmeter-mcp/actions/runs/52105095476/artifacts/17974632755) (temporary workflow artifacts; GitHub sign-in). Source build remains available below.
+**New desktop setup:** [native Mac DMG and Windows EXE installers](docs/DESKTOP_INSTALLERS.md) include Java and JMeter. Native Mac and Windows authenticated 60-tool GUI app-image smoke tests passed; an installed Mac DMG launch also passed. Windows EXE install/uninstall and signing are not yet qualified. Download [Mac ARM64 DMG](https://github.com/bharathbk07/jmeter-mcp/actions/runs/52105095476/artifacts/17975115164) or [Windows x64 EXE](https://github.com/bharathbk07/jmeter-mcp/actions/runs/52105095476/artifacts/17974632755) (temporary workflow artifacts; GitHub sign-in). Unzip the download, verify its SHA-256, install the package, and launch JMeter MCP. Connect your assistant using the endpoint and private token-file path in connection.txt. No separate Java/JMeter setup. [Step-by-step instructions](docs/DESKTOP_INSTALLERS.md#install-and-launch). Source build remains available below.
 
 Build with pinned dependencies and install into a disposable JMeter instance, not your normal installation:
 
