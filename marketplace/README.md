@@ -16,6 +16,8 @@ The original catalogue entry is `feather-wand-jmeter-ai-agent`, identified by `o
 
 No separate AI chat, cloud model credential, installer or pasted token is required. The one public plugin JAR targets JMeter 5.6.3 and Java 21. The existing direct JAR flow and standalone source-build helper remain distinct advanced workflows. The temporary nested backend is not another globally installed JMeter plugin.
 
+[Installation and usage](INSTALL.md).
+
 ## Qualification
 
 [Actual macOS evidence](../evidence/macos-marketplace-isolation-2026-12-27.md): native coexistence, two separate menus, 60 tools, approval dialog and local restart, and actual Plugins Manager 2.0 install/update/uninstall from a loopback catalogue with original plugin and plan preserved. The old upstream source is retained and acknowledged; our distinct purpose is external MCP control, guarded native authoring and broader managed data/execution and analysis tools, not an MCP load sampler or model chat.

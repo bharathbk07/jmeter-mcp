@@ -51,7 +51,7 @@ $env:JAVA_HOME = "C:\path\to\jdk21"
 python scripts/package_plugin.py --jmeter-home "$env:JMETER_HOME" --feather-wand-jar "$env:FEATHER_WAND_JAR" --javac "$env:JAVA_HOME\bin\javac.exe" --output ./dist
 ```
 
-The expected artifact is `dist/jmeter-mcp-foundation-0.14.1-experimental.jar` plus `.sha256`. The original third-party binary is not modified. The package preserves the upstream daemon and GUI discovery metadata, copies only this project's compiled overlay classes, and carries its own experimental bridge identity. A local checksum detects unintentional changes; it is not a digital signature or a substitute for trusting the build source.
+The expected artifact is `dist/jmeter-mcp-foundation-0.15.0-experimental.jar` plus `.sha256`. The original third-party binary is not modified. The package preserves the upstream daemon and GUI discovery metadata, copies only this project's compiled overlay classes, and carries its own experimental bridge identity. A local checksum detects unintentional changes; it is not a digital signature or a substitute for trusting the build source.
 
 ## Standalone mode (no JMeter GUI required)
 
@@ -62,7 +62,7 @@ Use a separate clean JMeter distribution, an authorized local JMX and a private 
 ```sh
 mkdir -m 700 ./private-mcp
 python3 scripts/run_standalone.py --jmeter-home "$JMETER_HOME" \
-  --plugin-jar ./dist/jmeter-mcp-foundation-0.14.1-experimental.jar \
+  --plugin-jar ./dist/jmeter-mcp-foundation-0.15.0-experimental.jar \
   --plan /absolute/path/authorized-local-plan.jmx \
   --token-file ./private-mcp/token
 ```
@@ -82,12 +82,12 @@ Use a disposable copy of Apache JMeter 5.6.3 first. With its GUI stopped, copy t
 
 macOS/Linux:
 ```sh
-cp ./dist/jmeter-mcp-foundation-0.14.1-experimental.jar "$JMETER_HOME/lib/ext/"
+cp ./dist/jmeter-mcp-foundation-0.15.0-experimental.jar "$JMETER_HOME/lib/ext/"
 ```
 
 Windows PowerShell:
 ```powershell
-Copy-Item .\dist\jmeter-mcp-foundation-0.14.1-experimental.jar "$env:JMETER_HOME\lib\ext\"
+Copy-Item .\dist\jmeter-mcp-foundation-0.15.0-experimental.jar "$env:JMETER_HOME\lib\ext\"
 ```
  In that copy's `bin/user.properties` add these properties (avoid duplicating existing keys):
 
@@ -120,7 +120,7 @@ Click the native MCP icon to start. Use [client setup](CLIENT_CONNECTION.md) to 
 
 ```sh
 python3 -m unittest discover -s tests/unit -p "test_*.py"
-python3 tests/labs/package_lab.py --jmeter-home "$JMETER_HOME" --plugin-jar ./dist/jmeter-mcp-foundation-0.14.1-experimental.jar
+python3 tests/labs/package_lab.py --jmeter-home "$JMETER_HOME" --plugin-jar ./dist/jmeter-mcp-foundation-0.15.0-experimental.jar
 ```
 
 The archive unit test exercises duplicate/signature rejection and deterministic archive entry writing. The integration lab exercises the actual packaged standalone launcher against a localhost fixture: version and capability discovery, owner-only token file, stale session failure, reviewed native correlation and fresh playback, plus clean shutdown. It is not a GUI test.
@@ -131,7 +131,7 @@ Use a desktop-capable session and a clean stock JMeter directory. `tests/labs/gu
 
 ```sh
 python3 tests/labs/gui_lab.py --jmeter-home "$JMETER_HOME" \
-  --plugin-jar ./dist/jmeter-mcp-foundation-0.14.1-experimental.jar \
+  --plugin-jar ./dist/jmeter-mcp-foundation-0.15.0-experimental.jar \
   --java-home "$JAVA_HOME"
 ./build.sh
 python3 tests/labs/correlation_lab.py --jmeter-home "$JMETER_HOME" \
@@ -174,3 +174,5 @@ Use `prepare_managed_csv_plan` to add a native CSV Data Set Config with explicit
 ## v0.14 API authoring
 
 Same embedded or standalone JAR; configure a scoped workspace for reviewed new JMX drafts. No network/LLM key needed to preview or convert local definitions. [API authoring](../guides/API_AUTHORING.md) · [Client workflow](GETTING_STARTED.md) · [Qualification](../project/QUALIFICATION.md).
+
+For the independent marketplace GUI wrapper, build the pinned foundation JAR above then run `python3 marketplace/build_isolated.py --backend <foundation-jar> --jmeter-home "$JMETER_HOME" --javac "$JAVA_HOME/bin/javac" --output dist/jmeter-mcp-0.15.0.jar`. Install the outer JAR only. See [independent plugin setup](../../marketplace/INSTALL.md).
