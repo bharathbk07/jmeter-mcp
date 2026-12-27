@@ -1,0 +1,57 @@
+name: Marketplace exact asset Windows verification
+on:
+  workflow_dispatch:
+    inputs:
+      build_run:
+        description: Successful Ubuntu candidate artifact run ID
+        required: true
+        default: '52150813844'
+      sha256:
+        description: Expected portable JAR SHA-256
+        required: true
+        default: 'e416b0b6d281448c5492f043f7b14546cc13a54d5ae66faeadf07807b7c1e800'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  exact-jar:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: corretto
+          java-version: '21'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.build_run }}
+          name: marketplace-candidate-ubuntu-latest
+          path: dist/exact
+      - name: Check exact portable candidate hash
+        env:
+          EXPECTED: ${{ inputs.sha256 }}
+        run: python -c "import hashlib,pathlib,os; p=pathlib.Path('dist/exact/jmeter-mcp-0.15.0.jar'); h=hashlib.sha256(p.read_bytes()).hexdigest(); print(h); assert h==os.environ['EXPECTED']"
+      - name: Download pinned JMeter and manager artifacts
+        run: |
+          mkdir deps
+          curl -fL https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-5.6.3.tgz -o deps/apache-jmeter-5.6.3.tgz
+          python -c "import hashlib,pathlib; p=pathlib.Path('deps/apache-jmeter-5.6.3.tgz'); assert hashlib.sha512(p.read_bytes()).hexdigest()=='5978a1a35edb5a7d428e270564ff49d2b1b257a65e17a759d259a9283fc17093e522fe46f474a043864aea6910683486340706d745fcdf3db1505fd71e689083'"
+          tar -xzf deps/apache-jmeter-5.6.3.tgz -C deps
+          curl -fL https://github.com/QAInsights/jmeter-ai/releases/download/v4.1.1/jmeter-agent-4.1.1.jar -o deps/jmeter-agent-4.1.1.jar
+          python -c "import hashlib,pathlib; assert hashlib.sha256(pathlib.Path('deps/jmeter-agent-4.1.1.jar').read_bytes()).hexdigest()=='1ac86dd1259aec6a7d54c7981ae91ea1394fab38c3f2355406ddae08858227a3'"
+          curl -fL https://repo.maven.apache.org/maven2/kg/apc/jmeter-plugins-manager/2.0/jmeter-plugins-manager-2.0.jar -o deps/jmeter-plugins-manager-2.0.jar
+          curl -fL https://repo.maven.apache.org/maven2/kg/apc/cmdrunner/2.3/cmdrunner-2.3.jar -o deps/cmdrunner-2.3.jar
+      - name: Exact JAR manager install, update and uninstall
+        run: python marketplace/tests/plugin_manager_lifecycle.py --jmeter-home deps/apache-jmeter-5.6.3 --java-home "$JAVA_HOME" --manager deps/jmeter-plugins-manager-2.0.jar --cmdrunner deps/cmdrunner-2.3.jar --candidate dist/exact/jmeter-mcp-0.15.0.jar --upstream deps/jmeter-agent-4.1.1.jar --previous-fixture dist/exact/jmeter-mcp-0.15.0.jar
+      - name: Exact JAR native GUI alone and co-installed
+        run: |
+          python marketplace/tests/coexistence_lab.py --jmeter-home deps/apache-jmeter-5.6.3 --plugin-jar dist/exact/jmeter-mcp-0.15.0.jar --java-home "$JAVA_HOME"
+          python marketplace/tests/coexistence_lab.py --jmeter-home deps/apache-jmeter-5.6.3 --plugin-jar dist/exact/jmeter-mcp-0.15.0.jar --java-home "$JAVA_HOME" --upstream deps/jmeter-agent-4.1.1.jar
