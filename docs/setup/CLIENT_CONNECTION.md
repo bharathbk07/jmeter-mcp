@@ -15,9 +15,21 @@ tool_timeout_sec = 120
 {"mcpServers":{"jmeter":{"url":"http://127.0.0.1:7397/mcp"}}}
 ```
 
+## Google Antigravity
+Edit or create `~/.gemini/config/mcp_config.json`, preserving other configured servers:
+
+```json
+{"mcpServers":{"jmeter":{"serverUrl":"http://127.0.0.1:7397/mcp","timeout":120}}}
+```
+
+Reload Antigravity's MCP Servers panel and approve the JMeter connection prompt. If a terminal command fails before making an HTTP request because the active workspace directory no longer exists, select a valid local workspace. A command-runner error is distinct from a local MCP endpoint failure. See the [official Antigravity MCP configuration](https://antigravity.google/docs/mcp/?tab=ide).
+
+## Connection and action approvals
+One native pairing per new client session replaces manual token setup. Read-only inspection never needs action approval. Protected actions (including opening/replacing a plan, deleting elements, or running load) require explicit native confirmation. Save unsaved work before opening another JMX; do not use force to avoid the prompt.
+
 Reload the client, then approve the native connection prompt if you initiated it. The client negotiates a temporary session automatically; do not paste a token. Only clients supporting standard MCP session headers work. Ask for `get_runtime_info` and `tools/list`, then inspect the current plan without editing. Expect embedded-gui, `guiManualLocalSessionMode=true`, and 60 tools. Green readiness does not guarantee client compatibility.
 
-If the port is unavailable, close your conflicting MCP instance or set `jmeter.ai.mcp.server.port` in JMeter user.properties and restart JMeter. Stopping the server invalidates sessions; reconnect and approve a new one. Protected edits and execution may still prompt separately.
+If the port is unavailable, close your conflicting MCP instance or set `jmeter.mcp.server.port` for the independent v0.15.0 plugin (legacy overlay: `jmeter.ai.mcp.server.port`) in JMeter user.properties and restart JMeter. Stopping the server invalidates sessions; reconnect and approve a new one. Protected edits and execution may still prompt separately.
 
 Advanced authenticated legacy and standalone modes remain available in the [source guide](SOURCE_INSTALL.md). Do not silently switch to a disk copy when GUI owns unsaved work. See [security](../project/SECURITY.md).
 
