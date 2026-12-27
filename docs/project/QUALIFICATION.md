@@ -84,3 +84,7 @@ Actual stock JMeter 5.6.3, Java 21 on Apple Silicon: icon size unchanged across 
 
 ## v0.14.1 protected-action regression
 Actual native approval dialog Deny left the exact tree unchanged; Allow on a dirty fixture without force retained the dirty-plan protection; explicit Allow with force on the disposable fixture opened the replacement JMX. Manual-local lifecycle and standalone regression passed. [Hotfix evidence](../../evidence/macos-native-approval-hotfix-2026-12-27.md) · [Release notes](RELEASE_V0.14.1.md).
+
+## v0.15.0 independent GUI JAR
+
+[Release qualification](RELEASE_V0.15.0.md) and [actual lifecycle evidence](../../evidence/macos-marketplace-isolation-2026-12-27.md): unique outer class marker, nested digest-verified backend, co-installed Feather Wand 4.1.1, actual Plugins Manager discovery/install/update/uninstall, original JMeter files preserved. The exact release JAR passed native macOS, Linux and Windows tests. Official catalogue maintainer review is separate.

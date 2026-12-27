@@ -45,3 +45,7 @@ Local negotiated-session authorization (legacy bearer in advanced modes), revisi
 
 ## Native manual MCP lifecycle
 Stock JMeter discovers the single plugin JAR. The native toolbar starts the local listener on explicit click, checks protocol ping, tool schema inventory and unpaired rejection, then shows green with the live count. Native consent authorizes each local client session; stopping invalidates sessions and keeps the user's plan. No separate launcher or custom installer.
+
+## Independent v0.15.0 plugin identity
+
+The outer JAR exposes one native menu service provider under our unique namespace, with zero global shared class entries with Feather Wand. It verifies and loads an MIT-derived nested backend through a dedicated child loader, sharing native JMeter APIs via its parent. The original 4.1.1 plugin is not modified. Both may coexist in qualified configuration; set distinct MCP ports and avoid concurrent edits. [Independent setup](../../marketplace/INSTALL.md).

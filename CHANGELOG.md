@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.15.0 — independently packaged GUI plugin
+
+- Unique JMeter menu discovery marker, private checksum-verified backend classloader, native safe startup on supported runtime. Retains 60 tools and v0.14.1 native approvals.
+- Actual Plugins Manager discovery, installation, upgrade and removal preserved original Feather Wand and stock JMeter. Native macOS/Windows/Linux source qualification passed; original AI plugin remains distinct.
+- [Install](marketplace/INSTALL.md) · [Marketplace submission](marketplace/README.md).
+
 ## 0.14.1 — native protected-action confirmation hotfix (2026-12-27)
 
 - Correct inverted cancellation supplier in manual native MCP session gate. Protected operations now show the actual approval dialog, and explicit Deny leaves the plan untouched.
