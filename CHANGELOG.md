@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.11.0 — advanced correlation and transaction grouping (2026-12-27)
+
+- Same-origin differential evidence across two or three captures: exact changing JSON strings, custom response headers, unique hidden HTML input boundaries and same-name cookie propagation.
+- Native JSON, header regex and Boundary Extractors, ephemeral native HTTP Cookie Manager, query/form/nested JSON and correlated custom header consumers. No captured dynamic values emitted.
+- Explicit ordered, inclusive HAR ranges generate multiple named parent Transaction Controllers; gap/overlap, ambiguous duplicate headers and cross-origin links rejected or excluded.
+- Three real fresh local captures and two fresh native holdout replays (CLI and managed) passed two transactions and four HTTP requests; uncorrelated negative failed with a final HTTP 200.
+
 ## 0.10.0 — reviewed distributed and worker data checkpoint (2026-12-27)
 
 - Approved exact saved JMX across up to two actual local TLS RMI workers; explicit aggregate user review, per-worker live native JTL TPS/RPS/error/latency and final reconciliation.

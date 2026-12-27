@@ -19,7 +19,7 @@ final class ManagedPlanPolicy {
             var r=o.putArray("requestLabels");requests.stream().sorted().forEach(r::add);var t=o.putArray("transactionLabels");transactions.stream().sorted().forEach(t::add);return o;
         }
     }
-    private static final Map<String,Set<String>> PROPS=Map.of(
+    private static final Map<String,Set<String>> PROPS=new HashMap<>(Map.of(
         "TestPlan",Set.of("TestPlan.comments","TestPlan.functional_mode","TestPlan.tearDown_on_shutdown","TestPlan.serialize_threadgroups","TestPlan.user_defined_variables","TestPlan.user_define_classpath"),
         "ThreadGroup",Set.of("ThreadGroup.on_sample_error","ThreadGroup.main_controller","ThreadGroup.num_threads","ThreadGroup.ramp_time","ThreadGroup.scheduler","ThreadGroup.duration","ThreadGroup.delay","ThreadGroup.same_user_on_next_iteration"),
         "TransactionController",Set.of("TransactionController.parent","TransactionController.includeTimers"),
@@ -27,7 +27,12 @@ final class ManagedPlanPolicy {
         "ResponseAssertion",Set.of("Assertion.test_field","Assertion.test_type","Assertion.assume_success","Asserion.test_strings","Assertion.scope","Scope.variable"),
         "JSONPostProcessor",Set.of("JSONPostProcessor.referenceNames","JSONPostProcessor.jsonPathExprs","JSONPostProcessor.match_numbers","JSONPostProcessor.defaultValues","JSONPostProcessor.compute_concat","Sample.scope"),
         "JSONPathAssertion",Set.of("JSON_PATH","EXPECTED_VALUE","JSONVALIDATION","EXPECT_NULL","INVERT","ISREGEX"),
-        "HeaderManager",Set.of("HeaderManager.headers"));
+        "HeaderManager",Set.of("HeaderManager.headers")));
+    static {
+        PROPS.put("CookieManager",Set.of("CookieManager.clearEachIteration","CookieManager.cookies","CookieManager.policy","CookieManager.implementation","CookieManager.controlledByThreadGroup"));
+        PROPS.put("BoundaryExtractor",Set.of("BoundaryExtractor.refname","BoundaryExtractor.match_number","BoundaryExtractor.lboundary","BoundaryExtractor.rboundary","BoundaryExtractor.default_empty_value","BoundaryExtractor.default","BoundaryExtractor.useHeaders","Sample.scope"));
+        PROPS.put("RegexExtractor",Set.of("RegexExtractor.refname","RegexExtractor.regex","RegexExtractor.template","RegexExtractor.default","RegexExtractor.default_empty_value","RegexExtractor.match_number","RegexExtractor.useHeaders","Sample.scope"));
+    }
     private static final Set<String> SCALARS=Set.of("stringProp","boolProp","intProp","longProp");
     private static List<Element> children(Element e){List<Element> out=new ArrayList<>();for(Node n=e.getFirstChild();n!=null;n=n.getNextSibling())if(n instanceof Element x)out.add(x);return out;}
     private static String prop(Element e,String key,String fallback){for(Element n:children(e))if(n.getAttribute("name").equals(key))return n.getTextContent();return fallback;}
@@ -55,7 +60,13 @@ final class ManagedPlanPolicy {
         Element loop=property(group,"ThreadGroup.main_controller");require(loop!=null&&loop.getAttribute("elementType").equals("LoopController"),"Expected native LoopController");
         require(!Boolean.parseBoolean(prop(loop,"LoopController.continue_forever","false")),"Infinite loops are refused");
         int loops=number(prop(loop,"LoopController.loops","1"),1,50,"Loops");
-        var txns=pair(groups.get(1),"TransactionController");require(!txns.isEmpty()&&txns.size()<=40,"Expected 1..20 transaction controllers");
+        var txns=pair(groups.get(1),null);
+        if(!txns.isEmpty()&&txns.get(0).getTagName().equals("CookieManager")){
+            Element cookie=txns.get(0);validateElement(cookie);require(children(txns.get(1)).isEmpty(),"Cookie Manager subtree must be empty");
+            txns=new ArrayList<>(txns.subList(2,txns.size()));
+        }
+        require(!txns.isEmpty()&&txns.size()<=40,"Expected 1..20 transaction controllers");
+        for(int i=0;i<txns.size();i+=2)require(txns.get(i).getTagName().equals("TransactionController"),"Expected parent Transaction Controller");
         Set<String> txnNames=new LinkedHashSet<>(),reqNames=new LinkedHashSet<>();int requestCount=0;
         for(int i=0;i<txns.size();i+=2){
             Element txn=txns.get(i);validateElement(txn);require(Boolean.parseBoolean(prop(txn,"TransactionController.parent","false")),"Generate parent sample must be enabled");label(txn,txnNames,reqNames);
@@ -70,7 +81,7 @@ final class ManagedPlanPolicy {
                 for(String k:List.of("HTTPSampler.follow_redirects","HTTPSampler.auto_redirects","HTTPSampler.image_parser","HTTPSampler.concurrentDwn","HTTPSampler.DO_MULTIPART_POST","HTTPSampler.BROWSER_COMPATIBLE_MULTIPART"))require(!Boolean.parseBoolean(prop(req,k,"false")),"Redirects, multipart and embedded downloads are disallowed");
                 var sub=pair(requests.get(j+1),null);boolean assertion=false;
                 for(int k=0;k<sub.size();k+=2){
-                    Element e=sub.get(k);require(Set.of("ResponseAssertion","JSONPathAssertion","JSONPostProcessor","HeaderManager").contains(e.getTagName()),"Unsupported request child");validateElement(e);
+                    Element e=sub.get(k);require(Set.of("ResponseAssertion","JSONPathAssertion","JSONPostProcessor","HeaderManager","BoundaryExtractor","RegexExtractor").contains(e.getTagName()),"Unsupported request child");validateElement(e);
                     require(children(sub.get(k+1)).isEmpty(),"Request children must be siblings with empty subtrees");
                     assertion|=e.getTagName().endsWith("Assertion");
                 }
@@ -100,9 +111,20 @@ final class ManagedPlanPolicy {
             if(key.equals("ThreadGroup.main_controller")){require(n.getTagName().equals("elementProp")&&n.getAttribute("elementType").equals("LoopController"),"Unsupported loop controller");Set<String> loopProps=new HashSet<>();for(Element x:children(n)){require(Set.of("LoopController.loops","LoopController.continue_forever").contains(x.getAttribute("name"))&&loopProps.add(x.getAttribute("name")),"Unsupported or duplicate loop property");scalar(x,false);}continue;}
             if(key.equals("TestPlan.user_defined_variables")||key.equals("HTTPsampler.Arguments")){arguments(n,key.equals("TestPlan.user_defined_variables"));continue;}
             if(key.equals("HeaderManager.headers")){headers(n);continue;}
+            if(key.equals("CookieManager.cookies")){require(n.getTagName().equals("collectionProp")&&children(n).isEmpty(),"Recorded/static cookies are not permitted");continue;}
             if(key.equals("Asserion.test_strings")){require(n.getTagName().equals("collectionProp"),"Invalid assertion values");for(Element x:children(n))scalar(x,false);continue;}
             scalar(n,false);
             if(key.equals("TestPlan.user_define_classpath"))require(n.getTextContent().isBlank(),"Custom classpaths are refused");
+        }
+        if(tag.equals("CookieManager")){
+            require(prop(e,"CookieManager.clearEachIteration","false").equals("true")&&prop(e,"CookieManager.policy","standard").equals("standard")&&Set.of("","org.apache.jmeter.protocol.http.control.HC4CookieHandler").contains(prop(e,"CookieManager.implementation",""))&&!Boolean.parseBoolean(prop(e,"CookieManager.controlledByThreadGroup","false")),"Only empty native per-iteration Cookie Manager allowed");
+        }
+        if(tag.equals("BoundaryExtractor")){
+            require(prop(e,"BoundaryExtractor.refname","").matches("corr_[0-9]{3}")&&prop(e,"BoundaryExtractor.match_number","").equals("1")&&prop(e,"BoundaryExtractor.useHeaders","false").equals("false")&&prop(e,"BoundaryExtractor.lboundary","").matches("name=\"[A-Za-z_][A-Za-z0-9_]{0,63}\" value=\"")&&prop(e,"BoundaryExtractor.rboundary","").equals("\"")&&prop(e,"BoundaryExtractor.default","").equals("MCP_CORRELATION_NOT_FOUND"),"Only exact generated hidden-input boundary extractor allowed");
+        }
+        if(tag.equals("RegexExtractor")){
+            String regex=prop(e,"RegexExtractor.regex","");int delim=regex.indexOf(":",6);String header=regex.startsWith("(?mi)^")&&delim>6?regex.substring(6,delim):"";
+            require(HarCorrelation.customHeader(header)&&regex.equals(HarCorrelation.headerRegex(header))&&prop(e,"RegexExtractor.refname","").matches("corr_[0-9]{3}")&&prop(e,"RegexExtractor.match_number","").equals("1")&&prop(e,"RegexExtractor.useHeaders","").equals("true")&&prop(e,"RegexExtractor.template","").equals("$1$")&&prop(e,"RegexExtractor.default","").equals("MCP_CORRELATION_NOT_FOUND"),"Only exact generated custom response-header extractor allowed");
         }
     }
     private static void scalar(Element n,boolean allowVariables){require(SCALARS.contains(n.getTagName())&&children(n).isEmpty(),"Unsupported property type");require(n.getAttributes().getLength()==1&&n.hasAttribute("name"),"Unexpected scalar attributes");String v=n.getTextContent();require(v.length()<=16384,"Property too large");if(n.getTagName().equals("boolProp"))require(Set.of("true","false").contains(v),"Expected literal boolean");if(allowVariables){String stripped=v.replaceAll("\\$\\{[A-Za-z_][A-Za-z0-9_]*\\}","");require(!stripped.contains("${"),"Only simple correlation variables are allowed");}else require(!v.contains("${"),"JMeter functions or dynamic properties are refused");}
@@ -113,7 +135,14 @@ final class ManagedPlanPolicy {
         for(Element x:children(c.get(0))){require(x.getTagName().equals("elementProp")&&x.getAttribute("elementType").equals("HTTPArgument"),"Only HTTP arguments allowed");for(Element v:children(x)){String k=v.getAttribute("name");require(Set.of("Argument.name","Argument.value","Argument.metadata","HTTPArgument.always_encode","HTTPArgument.use_equals").contains(k),"Unsupported argument property");scalar(v,k.equals("Argument.value"));}}
     }
     private static void headers(Element n){
-        require(n.getTagName().equals("collectionProp"),"Expected headers collection");
-        for(Element x:children(n)){require(x.getTagName().equals("elementProp")&&x.getAttribute("elementType").equals("Header"),"Invalid header");for(Element v:children(x)){require(Set.of("Header.name","Header.value").contains(v.getAttribute("name")),"Unsupported header property");scalar(v,false);}require(Set.of("accept","content-type").contains(prop(x,"Header.name","").toLowerCase(Locale.ROOT)),"Only content-type and accept headers allowed");}
+        require(n.getTagName().equals("collectionProp"),"Expected headers collection");Set<String> names=new HashSet<>();
+        for(Element x:children(n)){
+            require(x.getTagName().equals("elementProp")&&x.getAttribute("elementType").equals("Header"),"Invalid header");
+            String name=prop(x,"Header.name","").toLowerCase(Locale.ROOT),value=prop(x,"Header.value","");
+            require(names.add(name),"Duplicate header forbidden");
+            boolean correlated=HarCorrelation.customHeader(name)&&value.matches("\\$\\{corr_[0-9]{3}\\}");
+            require(correlated||Set.of("accept","content-type").contains(name),"Only accept/content-type and exact custom correlation variables allowed");
+            for(Element v:children(x)){require(Set.of("Header.name","Header.value").contains(v.getAttribute("name")),"Unsupported header property");scalar(v,correlated&&v.getAttribute("name").equals("Header.value"));}
+        }
     }
 }
