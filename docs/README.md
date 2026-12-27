@@ -10,6 +10,7 @@ New here? Start with the first three links. You do not need to read Java source 
 | [Getting started](setup/GETTING_STARTED.md) | Choose your mode, install, connect your assistant and perform your first safe check |
 | [Desktop setup (Mac and Windows)](setup/DESKTOP_INSTALLERS.md) | Download, verify, install, open, find your connection details and troubleshoot |
 | [Manual installation / build from source](setup/SOURCE_INSTALL.md) | Dependency versions, pinned upstream JAR, Mac and Windows commands, embedded vs standalone |
+| [One-command MCP connection](setup/ONE_COMMAND_MCP.md) | Bundled executable opens/attaches to native GUI and handles authentication |
 | [MCP client configuration](setup/CLIENT_CONNECTION.md) | Local endpoint, private bearer token, runtime checks and connection troubleshooting |
 
 ## 2. Use the features

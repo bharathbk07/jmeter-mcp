@@ -4,6 +4,8 @@ This folder records **observed results** from disposable synthetic native JMeter
 
 ## Installation and packaging
 
+- [One-command desktop bridge acceptance](macos-one-command-bridge-2026-12-27.md)
+
 - [Repository structure regression](repository-reorganization-2026-12-27.md)
 
 - [Actual Windows EXE install / default GUI / uninstall and Mac build](windows-installer-lifecycle-2026-12-27.md)

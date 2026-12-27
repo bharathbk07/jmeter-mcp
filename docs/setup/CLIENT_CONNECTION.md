@@ -1,8 +1,10 @@
 # Connect an AI assistant to JMeter MCP
 
-MCP connects over local **Streamable HTTP**, not USB and not a public web service. JMeter must be running first. The AI client must support HTTP MCP servers with a bearer authorization header. A remote/cloud client without access to your computer's loopback cannot reach this URL directly.
+**Recommended for desktop installer 1.14.2 and newer:** one native stdio executable. It opens JMeter if closed, or attaches to the already-running GUI, reads the private local bearer token internally, and forwards standard MCP messages. No Python, localhost URL, token copy, separate daemon or manual JMeter start required. [One-command guide](ONE_COMMAND_MCP.md).
 
-## 1. Find connection information
+The direct Streamable HTTP workflow below remains available for older packages, advanced integrations, and manually installed stock JMeter. A remote/cloud client without access to your computer's loopback cannot reach a local endpoint.
+
+## Advanced manual HTTP — find connection information
 
 | Setup | Endpoint | Token location |
 | --- | --- | --- |

@@ -12,6 +12,7 @@ import pathlib
 import platform
 import socket
 import subprocess
+import sys
 import time
 
 from smoke_installer import smoke
@@ -46,6 +47,8 @@ def main():
         raise RuntimeError("Expected separately installed executable missing")
     try:
         result = smoke(installed, data, default_launch=True)
+        # Test the actual installed console companion, not just the image.
+        subprocess.run([sys.executable,str(pathlib.Path(__file__).with_name("bridge_smoke.py")),"--image",str(installed)],check=True,timeout=240)
         marker = data / "workspace" / "installer-retention-fixture.txt"
         payload = "synthetic workspace retention fixture"
         marker.write_text(payload, encoding="utf-8")
@@ -64,7 +67,7 @@ def main():
         raise RuntimeError("Uninstall removed or modified the user workspace")
     print(json.dumps({**result, "actualExeInstall": True,
                       "actualExeUninstall": True, "separateProgramAndData": True,
-                      "workspaceRetained": True}, indent=2), flush=True)
+                      "workspaceRetained": True, "installedStdioBridge": True}, indent=2), flush=True)
 
 
 if __name__ == "__main__":

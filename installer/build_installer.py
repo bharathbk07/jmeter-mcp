@@ -11,7 +11,7 @@ JMETER_URL='https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-5.6.3.
 UPSTREAM_URL='https://github.com/QAInsights/jmeter-ai/releases/download/v4.1.1/jmeter-agent-4.1.1.jar'
 NAME='JMeter MCP'
 # CFBundleVersion requires a nonzero first component; this is the installer build version only.
-INSTALLER_VERSION='1.14.1'
+INSTALLER_VERSION='1.14.2'
 def run(*cmd): subprocess.run([str(x) for x in cmd],check=True)
 def digest(p,algo):
  with p.open('rb') as f:return hashlib.file_digest(f,algo).hexdigest()
@@ -76,12 +76,27 @@ def main():
  shutil.copy2(ROOT/'LICENSE',helpers/'LICENSE')
  shutil.copy2(ROOT/'browser/record-har.cjs',helpers/'record-har.cjs')
  shutil.copytree(ROOT/'fixtures',helpers/'fixtures',ignore=shutil.ignore_patterns('__pycache__','*.pyc'))
- classes=out/'classes';classes.mkdir();run(tool('javac'),'--release','17','-encoding','UTF-8','-d',classes,ROOT/'installer/Launcher.java')
- run(tool('jar'),'--create','--file',stage/'launcher.jar','--main-class','Launcher','-C',classes,'.')
+ classes=out/'classes';classes.mkdir()
+ # Use the three verified JMeter Jackson jars, already bundled in the stock distribution.
+ jackson=sorted((stage/'jmeter/lib').glob('jackson-*.jar'))
+ assert len(jackson)==3 and all(p.name in {'jackson-annotations-2.16.1.jar','jackson-core-2.16.1.jar','jackson-databind-2.16.1.jar'} for p in jackson)
+ run(tool('javac'),'--release','17','-encoding','UTF-8','-cp',os.pathsep.join(map(str,jackson)),'-d',classes,ROOT/'installer/Launcher.java',ROOT/'installer/McpBridge.java')
+ mf=out/'launcher.mf'
+ # Manifest continuation lines keep the JVM classpath valid without copying dependencies.
+ paths=' '.join('jmeter/lib/'+x.name for x in jackson)
+ manifest='Manifest-Version: 1.0\nMain-Class: Launcher\n'
+ line='Class-Path: '+paths
+ while len(line)>70:
+  manifest+=line[:70]+'\n';line=' '+line[70:]
+ manifest+=line+'\n\n';mf.write_text(manifest,encoding='ascii')
+ run(tool('jar'),'--create','--file',stage/'launcher.jar','--manifest',mf,'-C',classes,'.')
+ # A console-capable companion executable inside the same application: one MCP command.
+ bridge_cfg=out/'bridge.properties';bridge_cfg.write_text('arguments=--mcp\n'+('win-console=true\nwin-menu=false\nwin-shortcut=false\n' if system=='Windows' else ''))
  runtime=out/'runtime'
  run(tool('jlink'),'--add-modules','ALL-MODULE-PATH','--strip-debug','--no-man-pages','--no-header-files','--output',runtime)
  image_dir.mkdir()
  args=['--type','app-image','--name',NAME,'--app-version',INSTALLER_VERSION,'--input',stage,'--main-jar','launcher.jar','--main-class','Launcher','--runtime-image',runtime,'--dest',image_dir,'--vendor','JMeter MCP community','--description','Experimental local Apache JMeter MCP integration']
+ args+=['--add-launcher','JMeter MCP Bridge='+str(bridge_cfg)]
  if system=='Darwin':args+=['--mac-package-identifier','io.github.bharathbk07.jmetermcp','--mac-package-name','JMeter MCP']
  run(tool('jpackage'),*args)
  print('Created native app image:',image,flush=True)

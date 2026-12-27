@@ -45,6 +45,8 @@ jobs:
         run: python installer/build_installer.py --output dist/desktop
       - name: Native authenticated GUI smoke test
         run: python installer/smoke_installer.py --image "${{ matrix.image }}"
+      - name: One-command packaged MCP bridge smoke
+        run: python installer/bridge_smoke.py --image "${{ matrix.image }}"
       - name: Verify installer checksum
         run: python installer/verify_package.py dist/desktop/packages/JMeter-MCP-0.14.0-${{ matrix.name }}.${{ matrix.extension }}
       - name: Actual Windows EXE install, default GUI, and uninstall

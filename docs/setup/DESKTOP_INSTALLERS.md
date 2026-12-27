@@ -4,6 +4,10 @@ The desktop package bundles the pinned Apache JMeter 5.6.3, the 0.14.0 MCP overl
 
 [Installer builds (GitHub Actions)](https://github.com/bharathbk07/jmeter-mcp/actions/workflows/desktop-installers.yml) · [Full qualification](../project/QUALIFICATION.md)
 
+## Simplified installer 1.14.2
+
+The latest source adds a bundled, console-capable **JMeter MCP Bridge** executable. [Configure using one command](ONE_COMMAND_MCP.md) once; it opens or attaches to the desktop automatically. Local macOS qualification passed; native hosted installer and Windows bridge results must be checked on the exact build. The older 1.14.1 packages below remain historical and use manual HTTP setup.
+
 ## Download the correct package
 
 **Verified 2026-12-27 build (installer metadata 1.14.1, bridge 0.14.0) — [native CI results](https://github.com/bharathbk07/jmeter-mcp/actions/runs/52125965136).**
@@ -50,6 +54,8 @@ Source checkout alternative (Python 3.12+): `python installer/verify_package.py 
 The qualified installer version metadata is 1.14.1 (earlier builds were 1.14.0) to satisfy platform package version rules; the actual MCP bridge remains 0.14.0. Previous personal JMeter installations and old project folders are not modified.
 
 ## Connect
+
+For installer 1.14.2+, use the [one-command bridge](ONE_COMMAND_MCP.md). For older builds, use manual HTTP.
 
 For a beginner-friendly client configuration and troubleshooting walkthrough, see [MCP client connection](CLIENT_CONNECTION.md).
 

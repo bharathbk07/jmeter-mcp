@@ -71,6 +71,8 @@ public final class Launcher {
         try (FileChannel ch = FileChannel.open(lockFile, StandardOpenOption.CREATE, StandardOpenOption.WRITE);
              FileLock lock = ch.tryLock()) {
             if (lock == null) throw new IOException("JMeter MCP is already running for this data directory.");
+            String launchId=UUID.randomUUID().toString();
+            privateText(data.resolve("launch.identity"),launchId+"\n");
             Path settings = data.resolve("settings.properties");
             if (!Files.exists(settings)) privateText(settings,
                 "# JMeter MCP local settings (restart after changing)\nport=7414\n" +
@@ -89,8 +91,10 @@ public final class Launcher {
             Path token = home.resolve(".jmeter-ai/mcp-token");
             privateText(data.resolve("connection.txt"), "JMeter MCP " + VERSION + "\n" +
                     "Endpoint: http://127.0.0.1:" + port + "/mcp\n" +
+                    "Launch ID: " + launchId + "\n" +
                     "Bearer token file (created by JMeter): " + token + "\n" +
                     "Workspace: " + workspace + "\n" +
+                    "MCP client command (no arguments or token needed): " + McpBridge.executable(true) + "\n" +
                     "The endpoint becomes available after JMeter starts. Keep the token file private.\n");
             // Log and workspace are outside the read-only application bundle.
             ArrayList<String> cmd = new ArrayList<>(List.of(java.toString(), "-Xms256m", "-Xmx1g",
@@ -139,9 +143,15 @@ public final class Launcher {
     }
 
     public static void main(String[] args) {
-        try { run(args); }
+        try {
+            if(args.length==1&&args[0].equals("--print-mcp-config")){System.out.println(McpBridge.configJson());return;}
+            if(args.length==1&&args[0].equals("--print-codex-config")){System.out.print(McpBridge.configToml());return;}
+            if(args.length==1&&args[0].equals("--mcp")){McpBridge.run(defaultData(),false);return;}
+            if(args.length==2&&args[0].equals("--mcp-smoke-data-dir")){McpBridge.run(Path.of(args[1]).toAbsolutePath().normalize(),true);return;}
+            run(args);
+        }
         catch(Exception e) {
-            System.err.println("JMeter MCP setup: "+e.getMessage());
+            System.err.println("JMeter MCP setup: "+(args.length>0&&args[0].startsWith("--mcp")?"Unable to connect to packaged native JMeter. Open JMeter MCP and review local logs.":e.getMessage()));
             if(args.length==0) try { JOptionPane.showMessageDialog(null,e.getMessage(),"JMeter MCP",JOptionPane.ERROR_MESSAGE); } catch(Exception ignored) {}
             System.exit(1);
         }

@@ -36,12 +36,18 @@ A companion to the original JMeter GUI and CLI, not a new load-testing engine. C
 
 **Verified:** Apache JMeter 5.6.3, Java 21, Feather Wand 4.1.1 on Apple Silicon macOS; 60 tools, latest native API/engineering tests passed, original GUI opened generated plan. Remaining: independent remote workers, actual Dynatrace tenant, wider version compatibility, destructive GUI edit coverage, broader GUI correlation profiles, concurrent multi-group managed execution and normal menu Quit. Experimental source and desktop builds; not production qualification.
 
-## Quick start
+## Simple MCP connection (installer 1.14.2+)
+
+Configure your AI assistant with just the installed **JMeter MCP Bridge** executable. It starts the native GUI when closed, attaches to an existing instance when open, and reads its local token automatically. No Python, pasted token, URL or separate server. The GUI remains open after the assistant disconnects. [macOS / Windows setup and JSON/TOML examples](docs/setup/ONE_COMMAND_MCP.md).
+
+The latest source build has passed the local Apple Silicon one-command acceptance; hosted Windows bridge qualification awaits its exact workflow result. Older linked packages do **not** contain the one-command companion.
+
+## Quick start (older qualified installers)
 
 1. Download a verified desktop package: [Mac Apple Silicon DMG](https://github.com/bharathbk07/jmeter-mcp/actions/runs/52125965136/artifacts/17982806267) or [Windows x64 EXE](https://github.com/bharathbk07/jmeter-mcp/actions/runs/52125965136/artifacts/17982838384).
 2. Extract the ZIP, verify the checksum and install following the [step-by-step desktop setup](docs/setup/DESKTOP_INSTALLERS.md). These unsigned experimental GitHub Actions artifacts require GitHub sign-in and expire January 10, 2027. Use the corrected Windows package, not earlier candidates.
 3. Launch JMeter MCP. JMeter, Java and the Feather Wand-based overlay are bundled; no separate server or Java installation is needed.
-4. Open `connection.txt` in the per-user data folder. Configure your MCP client with the local URL and private bearer token, following [client setup](docs/setup/CLIENT_CONNECTION.md).
+4. For installer 1.14.2 or later use the [one-command bridge](docs/setup/ONE_COMMAND_MCP.md). For older releases follow [manual client setup](docs/setup/CLIENT_CONNECTION.md).
 5. Ask your client to call `get_runtime_info`, then inspect the current tree before any edits.
 
 Both packages passed the latest native CI run; Windows actual install, default GUI, uninstall and synthetic workspace retention passed. The Mac native app-image smoke passed, and a previous locally installed DMG also passed. They are not signed/notarized production releases.

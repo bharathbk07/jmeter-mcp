@@ -84,3 +84,7 @@ One actual native Test Plan contains two concurrent Thread Groups, one shared pa
 ## Live GUI differential correlation source follow-up
 
 Two actual fresh native loopback probes identified one changing JSON session ID. The native plan remained unchanged until reviewed selection; stale scans and revisions, denied scan/apply and cancellation were verified. After explicit save, two HTTP and two parent rows passed in a fresh native replay. The test uses a fixture-only confirmation gate, not production dialog automation. [Guide](../guides/GUI_CORRELATION.md) · [Evidence](../../evidence/macos-gui-correlation-2026-12-27.md).
+
+## One-command desktop bridge (installer 1.14.2)
+
+On Apple Silicon, the packaged console companion cold-started a real native JMeter window without contacting a deliberately stale endpoint. Two clients shared one instance and 60 tools; a native edit was visible from both; stale revision was refused; closing both clients preserved the unsaved GUI; a stopped GUI failed closed and a fresh client opened a new instance. Native app-image authentication and unit tests passed. Windows hosted bridge and independent workstation tests remain separate. [Guide](../setup/ONE_COMMAND_MCP.md) · [Evidence](../../evidence/macos-one-command-bridge-2026-12-27.md).

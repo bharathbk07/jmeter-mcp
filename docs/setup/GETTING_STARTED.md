@@ -2,6 +2,8 @@
 
 JMeter MCP brings structured AI assistance to **the real Apache JMeter**, rather than replacing JMeter. The desktop application contains JMeter, Java and our pinned Feather Wand overlay. [Learn how the three pieces fit together](../project/FEATHER_WAND.md).
 
+**Using desktop installer 1.14.2?** Start with [one-command connection](ONE_COMMAND_MCP.md). No bearer token setup or separate JMeter launch. Older installers and advanced modes use the manual HTTP connection below.
+
 ## Step 1: Choose the setup
 
 | If you want… | Use |
