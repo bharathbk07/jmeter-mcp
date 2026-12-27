@@ -1,7 +1,7 @@
 """Exercise the real Plugins Manager CLI against a fixture-only loopback catalogue.
 Does not install into the user's JMeter or make requests to the public marketplace.
 """
-import argparse, contextlib, hashlib, http.server, json, os, pathlib, shutil, subprocess, tempfile, threading, urllib.parse
+import argparse, contextlib, hashlib, http.server, json, os, pathlib, shutil, subprocess, tempfile, threading, urllib.parse, time
 BASE=pathlib.Path(__file__).resolve().parents[2]
 def digest(p):
     with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
@@ -60,13 +60,22 @@ def main():
                 return run.stdout
             available=command('available');assert plugin_id in available
             command('status')
-            command('install',plugin_id+'=0.0.1');assert digest(ext/prior_name)==digest(a.previous_fixture)
+            def wait_file(path,expected=None,absent=False):
+                until=time.monotonic()+45
+                while time.monotonic()<until:
+                    try:
+                        if absent and not path.exists():return
+                        if not absent and path.is_file() and digest(path)==expected:return
+                    except (FileNotFoundError,PermissionError):pass
+                    time.sleep(.25)
+                raise AssertionError(f'Expected manager file state not reached: {path.name}; ext: {[x.name for x in ext.iterdir()]}')
+            command('install',plugin_id+'=0.0.1');wait_file(ext/prior_name,digest(a.previous_fixture))
             before=command('status');assert plugin_id+'=0.0.1' in before,before
-            command('install',plugin_id+'=0.15.0');assert not (ext/prior_name).exists()
-            assert digest(ext/a.candidate.name)==digest(a.candidate)
+            command('install',plugin_id+'=0.15.0');wait_file(ext/prior_name,absent=True)
+            wait_file(ext/a.candidate.name,digest(a.candidate))
             after=command('status');assert plugin_id+'=0.15.0' in after,after
             assert 'feather-wand-jmeter-ai-agent=4.1.1' in after,after
-            command('uninstall',plugin_id);assert not (ext/a.candidate.name).exists()
+            command('uninstall',plugin_id);wait_file(ext/a.candidate.name,absent=True)
             final=command('status');assert plugin_id+'=' not in final,final
             assert {f.name:digest(f) for f in ext.glob('*.jar')}==baseline
             assert digest(original)==original_hash and fixture_plan.read_text()=='synthetic plan sentinel'
