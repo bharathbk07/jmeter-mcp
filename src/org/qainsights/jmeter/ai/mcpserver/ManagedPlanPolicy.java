@@ -27,7 +27,7 @@ final class ManagedPlanPolicy {
         "ThreadGroup",Set.of("ThreadGroup.on_sample_error","ThreadGroup.main_controller","ThreadGroup.num_threads","ThreadGroup.ramp_time","ThreadGroup.scheduler","ThreadGroup.duration","ThreadGroup.delay","ThreadGroup.same_user_on_next_iteration"),
         "TransactionController",Set.of("TransactionController.parent","TransactionController.includeTimers"),
         "HTTPSamplerProxy",Set.of("HTTPsampler.Arguments","HTTPSampler.domain","HTTPSampler.port","HTTPSampler.protocol","HTTPSampler.path","HTTPSampler.method","HTTPSampler.connect_timeout","HTTPSampler.response_timeout","HTTPSampler.implementation","HTTPSampler.follow_redirects","HTTPSampler.auto_redirects","HTTPSampler.use_keepalive","HTTPSampler.postBodyRaw","HTTPSampler.image_parser","HTTPSampler.concurrentDwn","HTTPSampler.contentEncoding","HTTPSampler.DO_MULTIPART_POST","HTTPSampler.BROWSER_COMPATIBLE_MULTIPART"),
-        "ResponseAssertion",Set.of("Assertion.test_field","Assertion.test_type","Assertion.assume_success","Asserion.test_strings","Assertion.scope","Scope.variable"),
+        "ResponseAssertion",Set.of("Assertion.test_field","Assertion.test_type","Assertion.assume_success","Assertion.custom_message","Asserion.test_strings","Assertion.scope","Scope.variable"),
         "JSONPostProcessor",Set.of("JSONPostProcessor.referenceNames","JSONPostProcessor.jsonPathExprs","JSONPostProcessor.match_numbers","JSONPostProcessor.defaultValues","JSONPostProcessor.compute_concat","Sample.scope"),
         "JSONPathAssertion",Set.of("JSON_PATH","EXPECTED_VALUE","JSONVALIDATION","EXPECT_NULL","INVERT","ISREGEX"),
         "HeaderManager",Set.of("HeaderManager.headers")));

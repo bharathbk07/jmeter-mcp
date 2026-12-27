@@ -32,7 +32,7 @@ A companion to the original JMeter GUI and CLI, not a new load-testing engine. C
 | Distributed | Two actual local TLS RMI workers, reviewed bounded execution, per-worker counts and shard reconciliation |
 | Observability | Trace-linked backend evidence, optional bounded Dynatrace read adapter (mock-tested) |
 
-**Verified:** Apache JMeter 5.6.3, Java 21, Feather Wand 4.1.1 on Apple Silicon macOS; 60 tools, latest native API/engineering tests passed, original GUI opened generated plan. Remaining: independent remote workers, actual Dynatrace tenant, wider version compatibility, destructive GUI edit coverage, automatic GUI correlation apply and normal menu Quit. Experimental source and desktop builds; not production qualification.
+**Verified:** Apache JMeter 5.6.3, Java 21, Feather Wand 4.1.1 on Apple Silicon macOS; 60 tools, latest native API/engineering tests passed, original GUI opened generated plan. Remaining: independent remote workers, actual Dynatrace tenant, wider version compatibility, destructive GUI edit coverage, broader GUI correlation profiles, concurrent multi-group managed execution and normal menu Quit. Experimental source and desktop builds; not production qualification.
 
 ## Quick start
 
@@ -79,7 +79,7 @@ Native post-processors execute before assertions regardless of visual sibling or
 
 ## Guides
 
-- [Live GUI authoring](docs/guides/GUI_AUTHORING.md) · [API authoring](docs/guides/API_AUTHORING.md) · [Advanced HAR correlation](docs/guides/ADVANCED_CORRELATION.md)
+- [Live GUI authoring](docs/guides/GUI_AUTHORING.md) · [Live differential correlation](docs/guides/GUI_CORRELATION.md) · [API authoring](docs/guides/API_AUTHORING.md) · [Advanced HAR correlation](docs/guides/ADVANCED_CORRELATION.md)
 - [Managed execution](docs/guides/MANAGED_EXECUTION.md) · [CSV data staging](docs/guides/MANAGED_CSV_DATA.md)
 - [Distributed tests / Dynatrace](docs/guides/DISTRIBUTED_AND_DYNATRACE.md) · [Trace investigation](docs/guides/TRACE_INVESTIGATION.md)
 - [Engineering tools](docs/guides/ENGINEERING_TOOLS.md) · [Roadmap](docs/project/ROADMAP.md) · [Qualification](docs/project/QUALIFICATION.md)

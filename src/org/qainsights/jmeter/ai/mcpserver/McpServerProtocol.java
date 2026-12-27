@@ -108,6 +108,7 @@ public final class McpServerProtocol {
             registry.register(new RuntimeInfoTool(mode, serverVersion, registry, planState));
         }
         var confirmed=new java.util.HashSet<String>(destructiveTools == null ? Collections.emptySet() : destructiveTools);
+        if ("embedded-gui".equals(mode)) confirmed.add("find_correlation_candidates");
         confirmed.add("start_browser_recording");
         confirmed.add("start_local_distributed_check");
         confirmed.add("query_dynatrace_trace_evidence");

@@ -35,7 +35,9 @@ Use `add_element` for HTTP requests, Response Assertions and native extractors, 
 
 Verified parent sample hierarchy, two native requests, response and business assertions, boundary token extraction, scalar/structured and string-list editing, toggle and rename, concurrent stale-write rejection, original file unchanged before save, save/reopen, fresh native replay and HTTP-200 business-error negative control. Native post-processors run before assertions regardless of visual sibling order.
 
-Still pending: native GUI destructive move/delete/import approval lifecycle, automatic scan-bound GUI correlation apply, normal Quit and wider JMeter versions. No production targets are tested.
+Still pending: native GUI destructive move/delete/import approval lifecycle, broader correlation profiles, normal Quit and wider JMeter versions. No production targets are tested.
+
+For a limited automatic two-session scan and reviewed apply, see [live GUI differential correlation](GUI_CORRELATION.md).
 
 ## Reproduce
 

@@ -69,7 +69,12 @@ public final class RuntimeInfoTool implements Tool {
         }
         if ("embedded-gui".equals(mode) && state != null) {
             GuiRevisionGuard.GUARDED.stream().sorted().forEach(guarded::add);
-            result.put("guiCorrelationApplySupported", false);
+            result.put("guiCorrelationApplySupported", true);
+            result.put("guiCorrelationProfile", "approved_loopback_native_json_argument");
+            result.put("guiCorrelationSessions", 2);
+            result.put("guiCorrelationIsolatedJvm", true);
+            result.put("correlationScanIdRequired", true);
+            result.put("externalDestructiveApprovalRequired", true);
             result.put("atomicGuiTreeSnapshotSupported", true);
             result.put("revisionScope", "native_gui_serialized_tree_and_dirty_state");
         }

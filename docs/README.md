@@ -17,6 +17,7 @@ New here? Start with the first three links. You do not need to read Java source 
 | Goal | Step-by-step guide |
 | --- | --- |
 | Create a script in the original JMeter window | [Live GUI authoring](guides/GUI_AUTHORING.md) |
+| Detect changing session values directly in the open plan | [Live GUI differential correlation](guides/GUI_CORRELATION.md) |
 | Convert OpenAPI or a Postman collection | [API authoring](guides/API_AUTHORING.md) |
 | Record a browser journey and correlate dynamic data | [Browser recording and multi-session correlation](guides/ADVANCED_CORRELATION.md) |
 | Use different users or records in a test | [CSV test data](guides/MANAGED_CSV_DATA.md) |

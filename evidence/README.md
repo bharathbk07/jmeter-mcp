@@ -14,6 +14,8 @@ This folder records **observed results** from disposable synthetic native JMeter
 
 ## Script authoring and data
 
+- [Live GUI differential correlation](macos-gui-correlation-2026-12-27.md)
+
 - [Live GUI authoring and verified business replay](macos-gui-authoring-2026-12-27.md)
 - [OpenAPI/Postman authoring](macos-api-authoring-2026-12-27.md)
 - [Advanced differential correlation](macos-advanced-correlation-2026-12-27.md)

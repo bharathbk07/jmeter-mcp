@@ -2,7 +2,7 @@
 
 60 tools discovered from the authenticated native GUI on Apple Silicon. [Exact live JSON schemas](../tools-v0.14.json) come from tools/list. Standalone shares the toolkit but some descriptions/guards differ. Check tools/list on the selected runtime; availability is not proof of full qualification.
 
-**Safety:** get_test_results and find_correlation_candidates execute the current plan, not passive reads. GUI apply_correlation is disabled; use reviewed HAR drafts or guarded standalone apply. Destructive approval, revision, exact digest and workspace scope are separate checks. Never retry stale actions or bypass a denial.
+**Safety:** get_test_results and find_correlation_candidates execute the current plan, not passive reads. GUI differential correlation requires an approved isolated native loopback profile; see [live GUI correlation](../guides/GUI_CORRELATION.md). Standalone and HAR workflows are separate. Destructive approval, revision, exact digest and workspace scope are separate checks. Never retry stale actions or bypass a denial.
 
 ## Runtime and inspection
 
@@ -37,8 +37,8 @@
 
 | Tool | Required GUI-schema fields | Purpose |
 | --- | --- | --- |
-| `find_correlation_candidates` | None advertised; see conditional requirements | Replays the current test plan once (forced to 1 thread/1 loop, regardless of its own configured thread/loop counts) and detects dynamic values - session ids, CSRF tokens, auth c… |
-| `apply_correlation` | None advertised; see conditional requirements | GUI apply is disabled until the native correlation scan is session-bound |
+| `find_correlation_candidates` | `expected_instance_id`, `expected_revision` | GUI: approved two-session isolated native replay, reports changing JSON fields and unique later literal arguments. Standalone keeps its existing behavior. |
+| `apply_correlation` | `scan_id`, `candidate_ids`, `expected_instance_id`, `expected_revision` | GUI: apply exactly one reviewed candidate from the latest scan, inserts native JSON extractor and updates the consumer. No automatic save or replay. |
 | `parameterize_values` | `element_id` | Scans a selected element and subtree for hard-coded parameterization candidates |
 | `analyze_multi_session_correlation` | `har_files` | Compare two or three clean-session HAR captures of the same ordered flow |
 | `convert_har_to_jmx` | `har_file`, `output_jmx` | Use the existing HAR importer and native JMeter SaveService to generate a new one-user JMX draft, without opening or running it |
@@ -106,7 +106,7 @@
 
 ## Conditional requirements
 
-- Native edit/save/replace tools use current instance/revision. Standalone correlation apply requires scan ID and selection; parameterization apply requires revision and approval. Preview is read-only.
+- Native edit/save/replace tools use current instance/revision. GUI and standalone correlation apply require scan ID and selection; parameterization apply requires revision and approval. Preview is read-only.
 - Managed CSV execution requires exact data or manifest digest as well as plan digest; optional unique key is reviewed. [CSV guide](../guides/MANAGED_CSV_DATA.md).
 - Trace investigation requires either trace_links_file or jtl_file plus span_file and slow_ms. Live tenant tools require approved explicit host, owner-only token and trusted approval.
 - Reconnect/poll/stop the same exact owned run ID. Use the trusted local approval workflow.

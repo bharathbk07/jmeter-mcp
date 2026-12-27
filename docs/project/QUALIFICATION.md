@@ -35,7 +35,7 @@ Stale source digest, unsafe path, unsupported declared status, false business re
 | Domain | Verified | Still pending |
 | --- | --- | --- |
 | Runtime/packaging | [v0.6 Mac](../../evidence/macos-packaging-2026-12-27.md), current 60-tool GUI startup and launcher | Broader JMeter/JDK compatibility; normal menu Quit |
-| GUI | [Native GUI rename/save/restart](../../evidence/macos-engineering-2026-12-27.md), v0.14 real plan screenshot | Broader GUI mutation and live correlation apply |
+| GUI | [Native GUI rename/save/restart](../../evidence/macos-engineering-2026-12-27.md), v0.14 real plan screenshot | Broader GUI mutation; limited live correlation separately verified below |
 | Browser/HAR | [v0.7 browser](../../evidence/macos-engineering-2026-12-27.md), [v0.11 three sessions](../../evidence/macos-advanced-correlation-2026-12-27.md), current fresh HAR replay | Native wildcard proxy; broader extraction/auth formats; browser recording not rerun v0.14 |
 | API | [v0.14 native authoring](../../evidence/macos-api-authoring-2026-12-27.md) and fresh tests above | Complex authentication, dynamic paths and body formats |
 | Execution/results | [v0.9 managed](../../evidence/macos-managed-2026-12-27.md), fresh JTL/report/SLA/baseline/live threads | Large-load and broader plan qualification |
@@ -71,8 +71,12 @@ The original Windows app-image test did not validate install layout. The nested-
 
 ![Native JMeter GUI with the authored transactions, response assertion, boundary extractor and business assertion](../media/v0.14/native-gui-live-authoring.png)
 
-Actual native JMeter 5.6.3 window, captured after reopening the saved JMX. Temporary title path and lower empty portion cropped. Both Transaction Controllers have Generate parent sample enabled, proved in the native XML. Fresh native replay: two actual loopback HTTP calls and two parent transaction rows passed; HTTP 200 stale-token negative control correctly failed the business assertion. Concurrent clients using the same atomic snapshot accepted exactly one write; stale and missing revision attempts left the tree unchanged. [Guide](../guides/GUI_AUTHORING.md) · [Measured evidence](../../evidence/macos-gui-authoring-2026-12-27.md). Destructive GUI changes and automatic GUI correlation apply are not qualified by this test.
+Actual native JMeter 5.6.3 window, captured after reopening the saved JMX. Temporary title path and lower empty portion cropped. Both Transaction Controllers have Generate parent sample enabled, proved in the native XML. Fresh native replay: two actual loopback HTTP calls and two parent transaction rows passed; HTTP 200 stale-token negative control correctly failed the business assertion. Concurrent clients using the same atomic snapshot accepted exactly one write; stale and missing revision attempts left the tree unchanged. [Guide](../guides/GUI_AUTHORING.md) · [Measured evidence](../../evidence/macos-gui-authoring-2026-12-27.md). Destructive GUI changes are not qualified by this test; the separate differential correlation test below verifies a limited profile.
 
 ## Repository reorganization regression
 
 Rebuilt identical native overlay SHA-256 `18a6c612a9b9b1f1d8dcc027b5e4fb9620e81745e92efc819bc0cf50e4ca46c9`. Seven unit tests, relocated standalone package/replay, native live GUI authoring/reopen/negative control, OpenAPI and Postman playback, two-worker managed distribution, and fresh Mac app-image launch passed. [Reorganization evidence](../../evidence/repository-reorganization-2026-12-27.md).
+
+## Live GUI differential correlation source follow-up
+
+Two actual fresh native loopback probes identified one changing JSON session ID. The native plan remained unchanged until reviewed selection; stale scans and revisions, denied scan/apply and cancellation were verified. After explicit save, two HTTP and two parent rows passed in a fresh native replay. The test uses a fixture-only confirmation gate, not production dialog automation. [Guide](../guides/GUI_CORRELATION.md) · [Evidence](../../evidence/macos-gui-correlation-2026-12-27.md).

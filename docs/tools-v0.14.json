@@ -118,10 +118,36 @@
   },
   {
     "name": "apply_correlation",
-    "description": "GUI apply is disabled until the native correlation scan is session-bound. Use the reviewable multi-session HAR analyzer or guarded standalone mode.",
+    "description": "After native user confirmation, apply one reviewed candidate from the exact latest GUI probe. Creates a native top-level JSON extractor and replaces one unique HTTP argument. No save or replay; fresh business validation required.",
     "inputSchema": {
       "type": "object",
-      "properties": {}
+      "properties": {
+        "scan_id": {
+          "type": "string",
+          "description": "Exact scanId from latest GUI probe"
+        },
+        "candidate_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Exactly one reviewed candidate ID"
+        },
+        "expected_instance_id": {
+          "type": "string",
+          "description": "Observed GUI instance ID"
+        },
+        "expected_revision": {
+          "type": "integer",
+          "description": "Observed GUI plan revision"
+        }
+      },
+      "required": [
+        "scan_id",
+        "candidate_ids",
+        "expected_instance_id",
+        "expected_revision"
+      ]
     },
     "annotations": {
       "readOnlyHint": false,
@@ -420,14 +446,27 @@
   },
   {
     "name": "find_correlation_candidates",
-    "description": "Replays the current test plan once (forced to 1 thread/1 loop, regardless of its own configured thread/loop counts) and detects dynamic values - session ids, CSRF tokens, auth codes, etc. - whose value from one sampler's response is reused by a later sampler's request. Returns each finding with a 1-based candidate id, the variable name it would be extracted into, its source sampler, and which later sampler(s) reuse it. Does not modify the test plan - call apply_correlation afterwards with the ids you want to keep to actually add the extractor and rewrite the reusing sampler(s).\nPreconditions: A test plan must be open (see get_tree_state); no test may currently be running (see stop_test) - this tool runs its own probe",
+    "description": "Run two approved bounded loopback probes in an isolated JVM on a detached copy of the exact live GUI revision. Only native HTTP parent-transaction plans with assertions, configured operator-authorized origin and no CSV/scripts are supported. Returns heuristic top-level JSON field to unique query/form argument candidates, without raw captured values.",
     "inputSchema": {
       "type": "object",
-      "properties": {}
+      "properties": {
+        "expected_instance_id": {
+          "type": "string",
+          "description": "Observed GUI instance ID"
+        },
+        "expected_revision": {
+          "type": "integer",
+          "description": "Observed GUI plan revision"
+        }
+      },
+      "required": [
+        "expected_instance_id",
+        "expected_revision"
+      ]
     },
     "annotations": {
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": true
     }
   },
   {
