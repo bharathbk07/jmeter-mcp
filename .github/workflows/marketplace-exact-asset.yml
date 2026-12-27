@@ -1,5 +1,8 @@
 name: Marketplace exact asset Windows verification
 on:
+  push:
+    branches: [feature/marketplace-isolated-plugin]
+    paths: ['.github/workflows/marketplace-exact-asset.yml']
   workflow_dispatch:
     inputs:
       build_run:
@@ -32,12 +35,12 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: ${{ inputs.build_run }}
+          run-id: ${{ inputs.build_run || '52150813844' }}
           name: marketplace-candidate-ubuntu-latest
           path: dist/exact
       - name: Check exact portable candidate hash
         env:
-          EXPECTED: ${{ inputs.sha256 }}
+          EXPECTED: ${{ inputs.sha256 || 'e416b0b6d281448c5492f043f7b14546cc13a54d5ae66faeadf07807b7c1e800' }}
         run: python -c "import hashlib,pathlib,os; p=pathlib.Path('dist/exact/jmeter-mcp-0.15.0.jar'); h=hashlib.sha256(p.read_bytes()).hexdigest(); print(h); assert h==os.environ['EXPECTED']"
       - name: Download pinned JMeter and manager artifacts
         run: |
