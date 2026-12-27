@@ -25,10 +25,10 @@ final class DistributedTools implements AutoCloseable {
             p("run_id",ParamType.STRING,true,"Exact run ID"));
         var plan=p("plan_file",ParamType.STRING,true,"Saved scoped native JMX, managed loopback HTTP profile");
         var workers=p("worker_count",ParamType.INTEGER,true,"1 or 2 local TLS workers; full group per worker");
-        add(registry,"preview_managed_distributed_run","Review the exact saved JMX and multiply the bounded per-worker workload across the selected local workers; no execution.",a->preview(a),plan,workers);
+        add(registry,"preview_managed_distributed_run","Review the exact saved JMX and multiply the bounded per-worker workload across the selected local workers; no execution.",a->preview(a),plan,workers,p("data_manifest_file",ParamType.STRING,false,"Scoped worker CSV partition manifest"),p("unique_key_column",ParamType.STRING,false,"Optional unique identity column"));
         add(registry,"start_managed_distributed_run","Execute an exact reviewed and explicitly approved saved JMX on 1 or 2 owned local native TLS workers. Reconcile every worker independently; no external hosts.",this::startManaged,plan,workers,
             p("plan_sha256",ParamType.STRING,true,"Exact reviewed digest"),p("expected_total_threads",ParamType.INTEGER,true,"Explicit aggregate users after multiplication"),
-            p("output_dir",ParamType.STRING,true,"New private scoped result directory"),p("timeout_seconds",ParamType.INTEGER,true,"5..120 second controller budget"));
+            p("output_dir",ParamType.STRING,true,"New private scoped result directory"),p("timeout_seconds",ParamType.INTEGER,true,"5..120 second controller budget"),p("data_manifest_file",ParamType.STRING,false,"Scoped worker CSV partition manifest"),p("data_manifest_sha256",ParamType.STRING,false,"Exact reviewed manifest digest"),p("unique_key_column",ParamType.STRING,false,"Optional unique identity column"));
         add(registry,"get_managed_distributed_status","Poll exact managed distributed run ID for native controller and per-worker observed HTTP/transaction results.",this::status,p("run_id",ParamType.STRING,true,"Exact distributed run ID"));
         add(registry,"stop_managed_distributed_run","Stop exact owned distributed controller and all its ephemeral worker processes.",this::stop,p("run_id",ParamType.STRING,true,"Exact distributed run ID"));
     }
@@ -43,7 +43,7 @@ final class DistributedTools implements AutoCloseable {
     private static String authorized(){return ManagedPlanPolicy.origin(System.getProperty("jmeter.mcp.run.allowed_origin",""));}
     private ObjectNode preview(Map<String,Object>a)throws Exception{
         int workers=integer(a,"worker_count",1,2);
-        return review(ManagedPlanPolicy.inspect(ManagedPlanPolicy.read(path(a,"plan_file",".jmx",true)),authorized()),workers);
+        var plan=ManagedPlanPolicy.inspect(ManagedPlanPolicy.read(path(a,"plan_file",".jmx",true)),authorized());var out=review(plan,workers);var bundle=ManagedDataStaging.distributed(plan,workers,a,false);if(bundle!=null)out.setAll(bundle.preview());return out;
     }
     private synchronized ObjectNode startManaged(Map<String,Object>a)throws Exception{
         if(closed)throw new IllegalArgumentException("Distributed service is closed");
@@ -53,9 +53,10 @@ final class DistributedTools implements AutoCloseable {
         var plan=ManagedPlanPolicy.inspect(bytes,authorized());var review=review(plan,workers).put("timeoutSeconds",timeout);
         if(!plan.sha256().equals(str(a,"plan_sha256")))throw new IllegalArgumentException("Plan changed since preview; review again");
         if(integer(a,"expected_total_threads",1,20)!=review.path("aggregateUsers").asInt())throw new IllegalArgumentException("Aggregate user count differs from reviewed worker allocation");
+        var bundle=ManagedDataStaging.distributed(plan,workers,a,true);if(bundle!=null)review.setAll(bundle.preview());
         Path out=path(a,"output_dir","",false),python=config("jmeter.mcp.distributed.python",true),script=config("jmeter.mcp.distributed.script",false),jmeter=config("jmeter.mcp.distributed.jmeter_home",false);
         Files.createDirectory(out,PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------")));
-        Files.write(out.resolve("approved.jmx"),bytes,StandardOpenOption.CREATE_NEW);Files.writeString(out.resolve("review.json"),review.toString(),StandardOpenOption.CREATE_NEW);
+        Files.write(out.resolve("approved.jmx"),bytes,StandardOpenOption.CREATE_NEW);if(bundle!=null)ManagedDataStaging.writeBundle(out,bundle);Files.writeString(out.resolve("review.json"),review.toString(),StandardOpenOption.CREATE_NEW);
         Path log=Files.createTempFile(workspace(),".distributed-result-",".json",PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")));
         Process proc=new ProcessBuilder(python.toString(),script.toString(),"--jmeter-home",jmeter.toString(),"--java-home",System.getProperty("java.home"),"--output",out.toString(),"--workers",Integer.toString(workers),"--review-file",out.resolve("review.json").toString()).redirectOutput(log.toFile()).redirectError(ProcessBuilder.Redirect.DISCARD).start();
         current=new Run(UUID.randomUUID().toString(),out,log,proc,true);cancelled=false;

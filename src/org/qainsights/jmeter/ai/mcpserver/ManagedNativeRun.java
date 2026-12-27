@@ -20,12 +20,17 @@ import static org.qainsights.jmeter.ai.mcpserver.EngineeringTools.JSON;
 public final class ManagedNativeRun {
     private ManagedNativeRun(){}
     public static void main(String[] args)throws Exception{
-        if(args.length!=6)throw new IllegalArgumentException("Expected managed runner arguments");
+        if(args.length!=7)throw new IllegalArgumentException("Expected managed runner arguments");
         Path home=Path.of(args[0]),dir=Path.of(args[1]),planPath=dir.resolve("approved.jmx");
         int duration=Integer.parseInt(args[4]);boolean trace=Boolean.parseBoolean(args[5]);
         byte[] bytes=ManagedPlanPolicy.read(planPath);var review=ManagedPlanPolicy.inspect(bytes,args[2]);
         if(!review.sha256().equals(args[3])||duration<5||duration>120)throw new IllegalArgumentException("Plan digest or run duration rejected");
         JMeterUtils.setJMeterHome(home.toString());JMeterUtils.loadJMeterProperties(home.resolve("bin/jmeter.properties").toString());JMeterUtils.initLocale();
+        if(review.csv()!=null){
+            Path staged=dir.resolve("data.csv");var parsed=WorkerDataTools.parse(WorkerDataTools.readBytes(staged),true);
+            if(!parsed.sha().equals(args[6])||parsed.rows().size()<review.csv().requiredRows()||!Arrays.asList(parsed.header()).equals(review.csv().variables()))throw new IllegalArgumentException("Staged dataset mismatch");
+            JMeterUtils.setProperty("mcp.data.file",staged.toString());
+        }else if(!args[6].isEmpty())throw new IllegalArgumentException("Unexpected staged dataset");
         JMeterUtils.setProperty("jmeter.save.saveservice.autoflush","true");
         JMeterUtils.setProperty("jmeter.save.saveservice.output_format","csv");
         JMeterUtils.setProperty("jmeter.save.saveservice.print_field_names","true");

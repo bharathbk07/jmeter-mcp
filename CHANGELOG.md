@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.0 — managed CSV data staging checkpoint (2026-12-27)
+
+- Native CSV Data Set draft on managed saved plans, exact reviewed CSV/manifest digests, header/row capacity and duplicate-record/optional key validation.
+- Single managed JMeter JVM uses a private dataset snapshot; two actual TLS workers each receive their own digest-verified private absolute CSV path through a reserved JMeter property. No recycling.
+- Native replay proved four unique local data rows and eight distinct two-worker data rows consumed, including quoted/multiline/Unicode values; stale/tampered/insufficient/duplicate data preflight rejected.
+
 ## 0.12.0 — trace-linked investigation checkpoint (2026-12-27)
 
 - Explicit opt-in traceparent on managed native HTTP requests, private exact trace-to-result sidecar, native parent transaction association. Default unchanged.

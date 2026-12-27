@@ -1,4 +1,4 @@
-# v0.7–v0.12 engineering tools and qualification
+# v0.7–v0.13 engineering tools and qualification
 
 Experimental, local-first extension of stock Apache JMeter 5.6.3 and Feather Wand 4.1.1. All reported tests use synthetic loopback fixtures on Apple Silicon, Java 21. No production test or real observability tenant was contacted.
 
@@ -47,3 +47,5 @@ See [v0.9 managed execution](MANAGED_EXECUTION.md) for the scoped native lifecyc
 See [v0.11 advanced HAR correlation](ADVANCED_CORRELATION.md) for the additional supported mechanisms and remaining restrictions.
 
 See [v0.12 trace-linked investigation](TRACE_INVESTIGATION.md).
+
+See [v0.13 native CSV staging](MANAGED_CSV_DATA.md) for approved dataset snapshots and actual isolated per-worker consumption.

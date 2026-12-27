@@ -13,9 +13,12 @@ import static org.qainsights.jmeter.ai.mcpserver.EngineeringTools.*;
 
 /** Deliberately narrow native HTTP JMX profile. Refuse unsupported plans rather than silently rewriting. */
 final class ManagedPlanPolicy {
-    record Plan(String sha256, int users,int maxRequests,int maxTransactions, String origin, Set<String> requests,Set<String> transactions) {
+    record CsvSpec(List<String> variables,int requiredRows) {}
+    static final String DATA_FILENAME="${__P(mcp.data.file)}";
+    record Plan(String sha256, int users,int maxRequests,int maxTransactions, String origin, Set<String> requests,Set<String> transactions,CsvSpec csv) {
         ObjectNode preview(){
             var o=JSON.createObjectNode().put("planSha256",sha256).put("configuredUsers",users).put("maximumHttpRequests",maxRequests).put("maximumTransactions",maxTransactions).put("origin",origin).put("profile","bounded_loopback_http_parent_transactions").put("reviewRequired",true);
+            o.put("csvRequired",csv!=null);if(csv!=null){o.put("requiredDataRowsPerWorker",csv.requiredRows);var vars=o.putArray("csvVariables");csv.variables.forEach(vars::add);}
             var r=o.putArray("requestLabels");requests.stream().sorted().forEach(r::add);var t=o.putArray("transactionLabels");transactions.stream().sorted().forEach(t::add);return o;
         }
     }
@@ -29,6 +32,7 @@ final class ManagedPlanPolicy {
         "JSONPathAssertion",Set.of("JSON_PATH","EXPECTED_VALUE","JSONVALIDATION","EXPECT_NULL","INVERT","ISREGEX"),
         "HeaderManager",Set.of("HeaderManager.headers")));
     static {
+        PROPS.put("CSVDataSet",Set.of("filename","fileEncoding","variableNames","delimiter","quotedData","recycle","stopThread","shareMode","ignoreFirstLine"));
         PROPS.put("CookieManager",Set.of("CookieManager.clearEachIteration","CookieManager.cookies","CookieManager.policy","CookieManager.implementation","CookieManager.controlledByThreadGroup"));
         PROPS.put("BoundaryExtractor",Set.of("BoundaryExtractor.refname","BoundaryExtractor.match_number","BoundaryExtractor.lboundary","BoundaryExtractor.rboundary","BoundaryExtractor.default_empty_value","BoundaryExtractor.default","BoundaryExtractor.useHeaders","Sample.scope"));
         PROPS.put("RegexExtractor",Set.of("RegexExtractor.refname","RegexExtractor.regex","RegexExtractor.template","RegexExtractor.default","RegexExtractor.default_empty_value","RegexExtractor.match_number","RegexExtractor.useHeaders","Sample.scope"));
@@ -60,9 +64,11 @@ final class ManagedPlanPolicy {
         Element loop=property(group,"ThreadGroup.main_controller");require(loop!=null&&loop.getAttribute("elementType").equals("LoopController"),"Expected native LoopController");
         require(!Boolean.parseBoolean(prop(loop,"LoopController.continue_forever","false")),"Infinite loops are refused");
         int loops=number(prop(loop,"LoopController.loops","1"),1,50,"Loops");
-        var txns=pair(groups.get(1),null);
-        if(!txns.isEmpty()&&txns.get(0).getTagName().equals("CookieManager")){
-            Element cookie=txns.get(0);validateElement(cookie);require(children(txns.get(1)).isEmpty(),"Cookie Manager subtree must be empty");
+        var txns=pair(groups.get(1),null);CsvSpec csv=null;boolean cookies=false;
+        while(!txns.isEmpty()&&Set.of("CookieManager","CSVDataSet").contains(txns.get(0).getTagName())){
+            Element config=txns.get(0);validateElement(config);require(children(txns.get(1)).isEmpty(),"Config subtree must be empty");
+            if(config.getTagName().equals("CookieManager")){require(!cookies,"Only one Cookie Manager allowed");cookies=true;}
+            else{require(csv==null,"Only one CSV Data Set allowed");csv=new CsvSpec(csvVariables(prop(config,"variableNames","")),users*loops);}
             txns=new ArrayList<>(txns.subList(2,txns.size()));
         }
         require(!txns.isEmpty()&&txns.size()<=40,"Expected 1..20 transaction controllers");
@@ -89,7 +95,13 @@ final class ManagedPlanPolicy {
             }
         }
         long http=(long)users*loops*requestCount,txn=(long)users*loops*txnNames.size();require(http<=2000&&txn<=2000,"Managed profile caps each population at 2000 samples");
-        return new Plan(hash(bytes),users,(int)http,(int)txn,origin,reqNames,txnNames);
+        return new Plan(hash(bytes),users,(int)http,(int)txn,origin,reqNames,txnNames,csv);
+    }
+    static List<String> csvVariables(String names){
+        List<String> result=Arrays.asList(names.split(",",-1));Set<String> unique=new HashSet<>();
+        require(result.size()<=128,"CSV variable limit");
+        for(String name:result)require(name.matches("[A-Za-z_][A-Za-z0-9_]{0,63}")&&!name.startsWith("corr_")&&!name.startsWith("HAR_")&&!name.startsWith("__")&&unique.add(name),"CSV variable names must be unique simple names, not reserved correlation/internal names");
+        return List.copyOf(result);
     }
     private static void validateAttributes(Element e,int depth){
         require(depth<=20,"XML nesting exceeds managed profile");
@@ -111,10 +123,15 @@ final class ManagedPlanPolicy {
             if(key.equals("ThreadGroup.main_controller")){require(n.getTagName().equals("elementProp")&&n.getAttribute("elementType").equals("LoopController"),"Unsupported loop controller");Set<String> loopProps=new HashSet<>();for(Element x:children(n)){require(Set.of("LoopController.loops","LoopController.continue_forever").contains(x.getAttribute("name"))&&loopProps.add(x.getAttribute("name")),"Unsupported or duplicate loop property");scalar(x,false);}continue;}
             if(key.equals("TestPlan.user_defined_variables")||key.equals("HTTPsampler.Arguments")){arguments(n,key.equals("TestPlan.user_defined_variables"));continue;}
             if(key.equals("HeaderManager.headers")){headers(n);continue;}
+            if(tag.equals("CSVDataSet")&&key.equals("filename")){require(n.getTagName().equals("stringProp")&&children(n).isEmpty()&&n.getAttributes().getLength()==1&&DATA_FILENAME.equals(n.getTextContent()),"CSV filename must use exact managed per-worker data property");continue;}
             if(key.equals("CookieManager.cookies")){require(n.getTagName().equals("collectionProp")&&children(n).isEmpty(),"Recorded/static cookies are not permitted");continue;}
             if(key.equals("Asserion.test_strings")){require(n.getTagName().equals("collectionProp"),"Invalid assertion values");for(Element x:children(n))scalar(x,false);continue;}
             scalar(n,false);
             if(key.equals("TestPlan.user_define_classpath"))require(n.getTextContent().isBlank(),"Custom classpaths are refused");
+        }
+        if(tag.equals("CSVDataSet")){
+            require(DATA_FILENAME.equals(prop(e,"filename",""))&&prop(e,"fileEncoding","").equals("UTF-8")&&prop(e,"delimiter","").equals(",")&&prop(e,"quotedData","").equals("true")&&prop(e,"recycle","").equals("false")&&prop(e,"stopThread","").equals("true")&&prop(e,"shareMode","").equals("shareMode.all")&&prop(e,"ignoreFirstLine","").equals("true"),"CSV must be UTF-8 comma quoted, explicit matching header, all-thread sharing, no recycle and stop on EOF");
+            csvVariables(prop(e,"variableNames",""));
         }
         if(tag.equals("CookieManager")){
             require(prop(e,"CookieManager.clearEachIteration","false").equals("true")&&prop(e,"CookieManager.policy","standard").equals("standard")&&Set.of("","org.apache.jmeter.protocol.http.control.HC4CookieHandler").contains(prop(e,"CookieManager.implementation",""))&&!Boolean.parseBoolean(prop(e,"CookieManager.controlledByThreadGroup","false")),"Only empty native per-iteration Cookie Manager allowed");

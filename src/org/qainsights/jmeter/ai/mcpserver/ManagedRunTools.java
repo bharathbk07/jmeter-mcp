@@ -18,9 +18,9 @@ final class ManagedRunTools implements AutoCloseable {
     ManagedRunTools(){Runtime.getRuntime().addShutdownHook(hook);}
     void register(ToolRegistry r){
         var plan=p("plan_file",ParamType.STRING,true,"Scoped saved JMX in explicit workspace");
-        add(r,"preview_managed_run","Read and validate the exact saved JMX and digest; no execution. Bounded local HTTP profile only; operator must configure the exact authorized origin.",a->inspect(a).preview(),plan);
+        add(r,"preview_managed_run","Read and validate the exact saved JMX and digest; no execution. Bounded local HTTP profile only; operator must configure the exact authorized origin.",a->{var reviewed=inspect(a);var out=reviewed.preview();var data=ManagedDataStaging.single(reviewed,a,false);if(data!=null)out.put("dataSha256",data.parsed().sha()).put("dataRows",data.parsed().rows().size()).put("uniqueKeyColumn",ManagedDataStaging.key(a));return out;},plan,p("data_file",ParamType.STRING,false,"Scoped CSV for managed data plan"),p("unique_key_column",ParamType.STRING,false,"Optional unique identity column"));
         add(r,"start_managed_run","Start an explicitly approved native JMeter child run from exact reviewed plan digest; bounded local HTTP profile, separate GUI/session, reconnectable ID and native JTL.",this::start,plan,
-            p("plan_sha256",ParamType.STRING,true,"Exact reviewed preview digest"),p("output_dir",ParamType.STRING,true,"New scoped private result directory"),p("timeout_seconds",ParamType.INTEGER,true,"5..120 second native hard deadline"),p("trace_context",ParamType.BOOLEAN,false,"Explicit opt-in: generate unique W3C sampled traceparent headers and private trace-link metadata; default false"));
+            p("plan_sha256",ParamType.STRING,true,"Exact reviewed preview digest"),p("output_dir",ParamType.STRING,true,"New scoped private result directory"),p("timeout_seconds",ParamType.INTEGER,true,"5..120 second native hard deadline"),p("trace_context",ParamType.BOOLEAN,false,"Explicit opt-in: generate unique W3C sampled traceparent headers and private trace-link metadata; default false"),p("data_file",ParamType.STRING,false,"Scoped CSV for managed data plan"),p("data_sha256",ParamType.STRING,false,"Exact reviewed dataset digest"),p("unique_key_column",ParamType.STRING,false,"Optional unique identity column"));
         add(r,"get_managed_run_status","Poll exact owned run ID: active threads, separate parent transaction TPS and HTTP RPS, observed errors, p95 and native JTL.",this::status,p("run_id",ParamType.STRING,true,"Exact run ID"));
         add(r,"stop_managed_run","Gracefully stop only the exact MCP-owned child run.",this::stop,p("run_id",ParamType.STRING,true,"Exact run ID"));
     }
@@ -34,6 +34,7 @@ final class ManagedRunTools implements AutoCloseable {
         boolean trace=Boolean.TRUE.equals(a.get("trace_context"));
         byte[] bytes=ManagedPlanPolicy.read(path(a,"plan_file",".jmx",true));String origin=authorized();var review=ManagedPlanPolicy.inspect(bytes,origin);
         if(!review.sha256().equals(str(a,"plan_sha256")))throw new IllegalArgumentException("Plan changed after review; obtain a new preview");
+        var data=ManagedDataStaging.single(review,a,true);
         Path output=path(a,"output_dir","",false);
         Path home=Path.of(JMeterUtils.getJMeterHome()).toRealPath();
         Path java=Path.of(System.getProperty("java.home"),"bin","java");
@@ -41,8 +42,8 @@ final class ManagedRunTools implements AutoCloseable {
         String sep=System.getProperty("path.separator");
         String cp=plugin+sep+home.resolve("lib/*")+sep+home.resolve("lib/ext/*");
         Files.createDirectory(output,PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------")));
-        Files.write(output.resolve("approved.jmx"),bytes,StandardOpenOption.CREATE_NEW);
-        Process proc=new ProcessBuilder(java.toString(),"-Djava.awt.headless=true","-Xms128m","-Xmx512m","-cp",cp,ManagedNativeRun.class.getName(),home.toString(),output.toString(),origin,review.sha256(),Integer.toString(timeout),Boolean.toString(trace)).directory(output.toFile()).redirectErrorStream(true).redirectOutput(output.resolve("native.log").toFile()).start();
+        Files.write(output.resolve("approved.jmx"),bytes,StandardOpenOption.CREATE_NEW);if(data!=null)ManagedDataStaging.write(output,data);
+        Process proc=new ProcessBuilder(java.toString(),"-Djava.awt.headless=true","-Xms128m","-Xmx512m","-cp",cp,ManagedNativeRun.class.getName(),home.toString(),output.toString(),origin,review.sha256(),Integer.toString(timeout),Boolean.toString(trace),data!=null?data.parsed().sha():"").directory(output.toFile()).redirectErrorStream(true).redirectOutput(output.resolve("native.log").toFile()).start();
         current=new Run(UUID.randomUUID().toString(),output,proc,System.nanoTime()+TimeUnit.SECONDS.toNanos(timeout+35));
         Run run=current;
         Thread watchdog=new Thread(()->{try{if(!proc.waitFor(timeout+35L,TimeUnit.SECONDS)){proc.descendants().forEach(ProcessHandle::destroyForcibly);proc.destroyForcibly();}}catch(InterruptedException ignored){Thread.currentThread().interrupt();}},"mcp-run-watchdog");watchdog.setDaemon(true);watchdog.start();

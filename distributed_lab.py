@@ -59,12 +59,21 @@ def inventory(jm):
 def read_review(output,review_file,workers):
     if review_file!=output/'review.json' or review_file.is_symlink() or not review_file.is_file() or review_file.stat().st_size>65536:raise ValueError('Expected MCP-owned review file')
     if output.is_symlink() or not output.is_dir() or output.stat().st_mode&0o077:raise ValueError('Expected private review directory')
-    if set(x.name for x in output.iterdir())!={'approved.jmx','review.json'}:raise ValueError('Review directory must be new and isolated')
     review=json.loads(review_file.read_text());snapshot=output/'approved.jmx'
+    expected={'approved.jmx','review.json'}|({'worker-data'} if review.get('csvRequired') else set())
+    if set(x.name for x in output.iterdir())!=expected:raise ValueError('Review directory must be new and isolated')
     if snapshot.is_symlink() or not snapshot.is_file() or snapshot.stat().st_size>1024*1024:raise ValueError('Invalid reviewed plan')
     if hashlib.sha256(snapshot.read_bytes()).hexdigest()!=review['planSha256']:raise ValueError('Snapshot digest mismatch')
     if review['workerCount']!=workers or not (5<=review['timeoutSeconds']<=120) or review['aggregateUsers']!=workers*review['usersPerWorker'] or not (1<=review['aggregateUsers']<=20):raise ValueError('Invalid approved worker allocation')
     if not (1<=workers*review['maximumHttpRequestsPerWorker']<=2000 and 1<=workers*review['maximumTransactionsPerWorker']<=2000):raise ValueError('Aggregate sample limits exceeded')
+    if review.get('csvRequired'):
+        directory=output/'worker-data';shards=review.get('dataShards',[])
+        if directory.is_symlink() or not directory.is_dir() or directory.stat().st_mode&0o077 or len(shards)!=workers:raise ValueError('Invalid private worker shard directory')
+        if set(x.name for x in directory.iterdir())!={f'worker-{i+1:03d}.csv' for i in range(workers)}:raise ValueError('Unexpected worker shard files')
+        for i,shard in enumerate(shards):
+            name=f'worker-{i+1:03d}.csv';path=directory/name
+            if shard['csvFile']!=name or shard['workerId']!=f'worker-{i+1:03d}' or path.is_symlink() or not path.is_file() or path.stat().st_size>8*1024*1024 or path.stat().st_mode&0o077:raise ValueError('Invalid staged shard')
+            if hashlib.sha256(path.read_bytes()).hexdigest()!=shard['dataSha256'] or shard['records']<review['requiredDataRowsPerWorker']:raise ValueError('Worker dataset changed or insufficient')
     return review,snapshot
 
 def populations(jtl,registries,review,started,final=False):
@@ -100,7 +109,10 @@ def populations(jtl,registries,review,started,final=False):
     per_worker=[]
     for label,v in worker_rows.items():
         h=metrics(v['http']);t=metrics(v['transactions'])
-        per_worker.append({'workerId':label,'configuredUsers':review['usersPerWorker'],'expectedHttp':expected_h,'expectedTransactions':expected_t,'http':h,'transactions':t,'reconciled':h['count']==expected_h and t['count']==expected_t})
+        item={'workerId':label,'configuredUsers':review['usersPerWorker'],'expectedHttp':expected_h,'expectedTransactions':expected_t,'http':h,'transactions':t,'reconciled':h['count']==expected_h and t['count']==expected_t}
+        if review.get('csvRequired'):
+            shard=review['dataShards'][int(label.split('-')[-1])-1];item.update({'dataShardId':shard['workerId'],'stagedDataSha256':shard['dataSha256'],'stagedDataRows':shard['records'],'requiredDataRows':review['requiredDataRowsPerWorker']})
+        per_worker.append(item)
     return {'elapsedSeconds':seconds,'configuredAggregateUsers':review['aggregateUsers'],'http':metrics([v for g in worker_rows.values() for v in g['http']]),'transactions':metrics([v for g in worker_rows.values() for v in g['transactions']]),'workers':per_worker,'unattributedRows':unexplained,'observedJtlRows':len(rows),'reconciled':unexplained==0 and all(w['reconciled'] for w in per_worker),'note':'Observed native controller JTL rows only; worker result flush and network delivery can lag. Parent TPS and HTTP RPS are separate populations.'}
 
 def run(jm,java,output,workers,review_file=None):
@@ -140,8 +152,19 @@ def run(jm,java,output,workers,review_file=None):
             if review is None:native_plan=plan(output,http.server_port)
             for i,ident in enumerate(ids):
                 work=folder/ident;work.mkdir(mode=0o700)
+                data_args=[]
+                if review is not None and review.get('csvRequired'):
+                    shard=review['dataShards'][i];source=output/'worker-data'/shard['csvFile'];target=work/'worker-data.csv'
+                    payload=source.read_bytes()
+                    if hashlib.sha256(payload).hexdigest()!=shard['dataSha256']:raise RuntimeError('Source shard changed before worker staging')
+                    fd=os.open(target,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
+                    with os.fdopen(fd,'wb') as handle:handle.write(payload)
+                    if hashlib.sha256(target.read_bytes()).hexdigest()!=shard['dataSha256']:raise RuntimeError('Worker staged bytes differ')
+                    # RMI sets FileServer base to the controller script location. Native __P resolves
+                    # the worker-local absolute file instead, even when worker JVMs share a machine.
+                    data_args=['-Jmcp.data.file='+str(target)]
                 with (work/'stdout').open('w') as out:
-                    p=subprocess.Popen([*native,'-s','-q',str(props),'-Jserver_port='+str(registries[i]),'-Jserver.rmi.localport='+str(engines[i]),'-Jmcp.worker.id='+ident,'-j',str(work/'native.log')],cwd=work,env=env,stdout=out,stderr=subprocess.STDOUT,start_new_session=True)
+                    p=subprocess.Popen([*native,'-s','-q',str(props),'-Jserver_port='+str(registries[i]),'-Jserver.rmi.localport='+str(engines[i]),'-Jmcp.worker.id='+ident,*data_args,'-j',str(work/'native.log')],cwd=work,env=env,stdout=out,stderr=subprocess.STDOUT,start_new_session=True)
                 processes.append(p)
             for i,p in enumerate(processes):
                 end=time.monotonic()+30
@@ -164,6 +187,10 @@ def run(jm,java,output,workers,review_file=None):
             if review is not None:
                 if inventory(jm)!=stock_inventory:raise RuntimeError('Stock inventory changed before execution')
                 if hashlib.sha256(native_plan.read_bytes()).hexdigest()!=review['planSha256']:raise RuntimeError('Plan changed before execution')
+                if review.get('csvRequired'):
+                    for i,ident in enumerate(ids):
+                        data=folder/ident/'worker-data.csv'
+                        if hashlib.sha256(data.read_bytes()).hexdigest()!=review['dataShards'][i]['dataSha256']:raise RuntimeError('Worker dataset changed before execution')
                 atomic_status(output,{'stage':'workers_ready','configuredAggregateUsers':review['aggregateUsers'],'readyWorkers':workers})
                 jtl=output/'distributed.jtl';started=time.monotonic()
                 with (folder/'controller.stdout').open('w') as out:

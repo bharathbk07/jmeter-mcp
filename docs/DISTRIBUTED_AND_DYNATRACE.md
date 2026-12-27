@@ -1,4 +1,4 @@
-# Native distributed execution and Dynatrace trace evidence (v0.8–v0.12)
+# Native distributed execution and Dynatrace trace evidence (v0.8–v0.13)
 
 This is a bounded local, experimental extension, not a general independent-machine remote load-generator service. JMeter continues to own execution.
 
@@ -45,6 +45,6 @@ python3 worker_inventory.py --jmeter-home /path/to/jmeter \
   --output worker-001-inventory.json
 ```
 
-This exports measured JMeter version, Java feature, extension/full-runtime SHA-256 inventory and local shard digest. Assemble the actual worker JSON files under the `workers` array in a controller manifest, with controller `pluginInventorySha256` and optional `runtimeInventorySha256` recorded from the clean native controller installation. Add each `expectedDataSha256` from the approved shard manifest, then run `validate_distributed_manifest` with the explicit aggregate thread allocation. Mismatched dataset/full runtime digests are rejected. Never include raw CSV data or secrets in the inventory. This is actual local file evidence, not authenticated remote identity, automated file transfer, or worker health. The bounded managed JMX executor still refuses CSV Data Set Config and cannot run arbitrary CSV-bearing JMX against independent machines.
+This exports measured JMeter version, Java feature, extension/full-runtime SHA-256 inventory and local shard digest. Assemble the actual worker JSON files under the `workers` array in a controller manifest, with controller `pluginInventorySha256` and optional `runtimeInventorySha256` recorded from the clean native controller installation. Add each `expectedDataSha256` from the approved shard manifest, then run `validate_distributed_manifest` with the explicit aggregate thread allocation. Mismatched dataset/full runtime digests are rejected. Never include raw CSV data or secrets in the inventory. This is actual local file evidence, not authenticated remote identity, automated file transfer, or worker health. The v0.13 bounded managed JMX executor accepts one exact managed native CSV Data Set config. It stages verified shards locally to each actual worker JVM; arbitrary CSV paths and independent-machine transfer are not enabled. See [managed CSV staging](MANAGED_CSV_DATA.md).
 
 In v0.12, `preview_dynatrace_rca_query` and approved `export_dynatrace_rca_spans` provide a normalized span-ID/parent-ID/timing export with the same exact trace, timeframe, tenant and token guards. The result is a private local JSON for [trace-linked investigation](TRACE_INVESTIGATION.md). Mock response and unconfigured-tenant refusal verified; no actual tenant contacted.

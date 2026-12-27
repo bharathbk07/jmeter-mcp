@@ -13,7 +13,7 @@ import static org.qainsights.jmeter.ai.mcpserver.EngineeringTools.*;
 
 /** Local test-data inspection and consistent worker partitioning, without sending values to MCP. */
 final class WorkerDataTools {
-    private record Data(String sha,List<String[]> rows,String[] header,int columns,int duplicateRows){}
+    record Data(String sha,List<String[]> rows,String[] header,int columns,int duplicateRows){}
     static void register(ToolRegistry r){
         var file=p("csv_file",ParamType.STRING,true,"Scoped UTF-8 comma-delimited test-data CSV");
         var workers=p("worker_count",ParamType.INTEGER,true,"2..100 intended worker shards");
@@ -23,14 +23,20 @@ final class WorkerDataTools {
         },file,workers,header);
         add(r,"partition_worker_csv","Create private local round-robin worker CSV shards and a checksum manifest after exact reviewed source digest. No files overwritten or transmitted.",a->split(a),file,workers,header,
             p("source_sha256",ParamType.STRING,true,"Exact preview SHA-256"),p("output_dir",ParamType.STRING,true,"New scoped private directory"));
+        ManagedDataStaging.register(r);
     }
     private static Data read(Map<String,Object>a)throws Exception{
-        Path input=path(a,"csv_file",".csv",true);
+        if(!(a.get("has_header") instanceof Boolean hasHeader))throw new IllegalArgumentException("Specify whether CSV has header");
+        return parse(readBytes(path(a,"csv_file",".csv",true)),hasHeader);
+    }
+    static byte[] readBytes(Path input)throws IOException{
         byte[] bytes;try(var in=Files.newInputStream(input,LinkOption.NOFOLLOW_LINKS)){bytes=in.readNBytes(8*1024*1024+1);}
         if(bytes.length==0||bytes.length>8*1024*1024)throw new IllegalArgumentException("CSV must be 1 byte..8 MiB");
+        return bytes;
+    }
+    static Data parse(byte[] bytes,boolean hasHeader)throws Exception{
         String s=StandardCharsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT).onUnmappableCharacter(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(bytes)).toString();
         if(s.startsWith("\uFEFF")||s.indexOf(0)>=0)throw new IllegalArgumentException("CSV must be UTF-8 without BOM or NUL");
-        if(!(a.get("has_header") instanceof Boolean hasHeader))throw new IllegalArgumentException("Specify whether CSV has header");
         List<String[]> rows=new ArrayList<>();Set<List<String>> distinct=new HashSet<>();int duplicates=0,width=0;String[] header=null;
         try(var reader=new BufferedReader(new StringReader(s))){
             while(true){
