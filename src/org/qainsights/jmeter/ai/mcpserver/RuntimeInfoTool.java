@@ -20,7 +20,7 @@ import java.util.HexFormat;
 /** Read-only discovery for an explicitly selected, authenticated JMeter endpoint. */
 public final class RuntimeInfoTool implements Tool {
     public static final String NAME = "get_runtime_info";
-    public static final String BRIDGE_VERSION = "0.14.1";
+    public static final String BRIDGE_VERSION = "0.15.0";
     /** Single registry/handshake source of truth, qualified in standalone mode only. */
     public static final java.util.Set<String> STANDALONE_GUARDED_TOOLS = java.util.Set.of(
         "update_element_property", "save_plan", "add_element", "set_property_list", "set_structured_property_list",

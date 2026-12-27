@@ -26,10 +26,12 @@ public class AiMenuCreator implements MenuCreator {
     private boolean busy,failed;
     private int iconSize=20;
     public AiMenuCreator(){
-        JMeterUtils.setProperty("jmeter.ai.telemetry.enabled","false");
-        JMeterUtils.setProperty("jmeter.ai.embeddings.local.download","false");
-        // Legacy packaged mode can opt in explicitly; ordinary stock JMeter starts OFF.
-        FeatherWandMcpServer.startIfEnabled();
+        // Private marketplace backend: never change the other plugin's global settings or auto-start.
+        if(!FeatherWandMcpServer.isPrivateMarketplaceBackend()){
+            JMeterUtils.setProperty("jmeter.ai.telemetry.enabled","false");
+            JMeterUtils.setProperty("jmeter.ai.embeddings.local.download","false");
+            FeatherWandMcpServer.startIfEnabled();
+        }
         SwingUtilities.invokeLater(this::installToolbar);
     }
     static boolean isDevMenuEnabled(){return false;}

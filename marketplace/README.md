@@ -1,6 +1,6 @@
 # Publishing JMeter MCP to JMeter Plugins Manager
 
-**Status: submission preparation, not yet listed.** The current single-JAR experimental build is qualified on a disposable stock JMeter 5.6.3/Java 21 GUI. It is an overlay of MIT-licensed Feather Wand, not an independently installable marketplace plugin yet.
+**Status: candidate built and local qualification passed; not yet listed.** The v0.14.1 public JAR is a legacy overlay with shared global Feather Wand classes and must not be submitted as an independent plugin. The v0.15.0 candidate adds a unique native menu-service provider and checksum-verified private backend loader. Source remains in our separate repository and preserves the pinned MIT upstream notices.
 
 ## Official procedure
 
@@ -8,20 +8,23 @@
 - [Descriptor format](https://jmeter-plugins.org/wiki/PluginRepositoryDescriptorFormat/)
 - [Community catalogue](https://github.com/undera/jmeter-plugins/blob/master/site/dat/repo/various.json)
 
-The project stays in our own GitHub repository. A new descriptor goes in the existing community catalogue array. Each version must link to a permanent public GitHub release asset or Maven Central, and the version must match the JAR filename. Format via the upstream repository's `python3 format_repo.py` and submit a pull request for maintainer review. The marketplace maintainers decide acceptance; GitHub Actions artifacts are not permanent release downloads.
+Publish a permanent GitHub Release JAR whose version matches the descriptor, then add a single entry to the existing `site/dat/repo/various.json` array. Run the upstream formatter and open a catalogue PR. Only maintainers can approve and merge it.
 
-## Technical blocker discovered
+## Independent packaging
 
-The official catalogue already lists `feather-wand-jmeter-ai-agent`, detected by `org.qainsights.jmeter.ai.gui.AI`. Our current JAR contains that marker, its menu classes, and 4,077 shared Feather Wand application class entries with the pinned upstream JAR. In total 43,222 bytecode entries overlap (including dependencies). Plugin Manager may misidentify it as Feather Wand; installing both can produce classloader conflicts, duplicate menus or wrong runtime implementations. Do not publish this overlay as a separately installable plugin.
+The original catalogue entry is `feather-wand-jmeter-ai-agent`, identified by `org.qainsights.jmeter.ai.gui.AI`. The old overlay shares that marker. Our candidate exposes only `io.github.bharathbk07.jmetermcp.gui.McpMenuCreator` and no shared top-level bytecode classes. A nested backend archive retains the original MIT-derived implementation and its notices, extracts to an owner-private temporary directory, verifies SHA-256, and is loaded in a dedicated child loader. Native JMeter classes remain shared through the parent boundary. The private backend does not change the upstream plugin's global telemetry/embedding preferences or auto-start its MCP server. The independent port property is `jmeter.mcp.server.port`; default 7397, choose a different port if using the original Feather Wand server at the same time. Do not allow two assistants to edit the same live plan concurrently.
 
-The catalogue also lists an MCP **sampler** for testing MCP services. Our distinct value is an external assistant controlling JMeter's own native test plan and execution, not generating load against an MCP target. Preserve that distinction and MIT upstream attribution.
+No separate AI chat, cloud model credential, installer or pasted token is required. The one public plugin JAR targets JMeter 5.6.3 and Java 21. The existing direct JAR flow and standalone source-build helper remain distinct advanced workflows. The temporary nested backend is not another globally installed JMeter plugin.
 
-## Release gates
+## Qualification
 
-1. Extract or reimplement the MCP-native authoring/runtime components under the independent namespace `io.github.bharathbk07.jmetermcp`; no Feather Wand UI marker or service provider. Trim unused chat/model/pet and telemetry dependencies. Relocate third-party libraries where needed; avoid conflicts with JMeter's own dependencies. Preserve MIT and other library notices.
-2. Keep the single JAR with a unique discovery marker (the independent native menu creator), an explicit manual Start/Stop icon, ready status and tool count, native pairing, revision checks, and all 60 existing tool contracts. The scope is local JMeter control, not a bundled AI model.
-3. Run package/GUI/standalone regression, two-plugin coexistence in clean JMeter, both plugin load orders, ordinary test execution, and Plugin Manager install/update/uninstall (plans and settings preserved). Repeat on actual Windows and macOS or corresponding native CI; check Linux if supported. No automatic server start.
-4. Verify artifact and release license/SBOM; publish a versioned JAR and checksum to our public GitHub Releases, using a filename like `jmeter-mcp-0.15.0.jar`. The draft descriptor is explicitly not live until that release exists.
-5. Use the verified artifact in a temporary custom repository, test Plugins Manager discovery/install/uninstall, then append the approved descriptor to the upstream array, format, and submit the PR. Only after merge and live catalogue verification claim it is listed.
+[Actual macOS evidence](../evidence/macos-marketplace-isolation-2026-12-27.md): native coexistence, two separate menus, 60 tools, approval dialog and local restart, and actual Plugins Manager 2.0 install/update/uninstall from a loopback catalogue with original plugin and plan preserved. The old upstream source is retained and acknowledged; our distinct purpose is external MCP control, guarded native authoring and broader managed data/execution and analysis tools, not an MCP load sampler or model chat.
 
-Run `python3 marketplace/check_isolation.py --candidate DIST_JAR --upstream FEATHER_WAND_JAR` to detect application namespace/marker conflicts before submission. This deliberately fails for the current overlay; passing is necessary but not sufficient for coexistence.
+- [x] Unique catalogue marker; zero globally overlapping classes and verified nested digest.
+- [x] Native stock and coinstalled Mac GUI, actual approvals.
+- [x] Actual manager 2.0 local catalogue discover/install/update/uninstall, both plugin identities recognised.
+- [ ] macOS, Linux and Windows CI qualification of the candidate.
+- [ ] Permanent versioned GitHub release and checksum.
+- [ ] Official catalogue PR and maintainer approval.
+
+`marketplace/check_isolation.py` inspects the outer marker and nested digest; the nested shared classes must remain private. The check is not a substitute for the real coexistence test.

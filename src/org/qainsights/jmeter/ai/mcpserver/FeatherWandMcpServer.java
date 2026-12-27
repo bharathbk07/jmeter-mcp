@@ -21,6 +21,10 @@ public final class FeatherWandMcpServer {
 
     public static final String ENABLED_KEY = "jmeter.ai.mcp.server.enabled";
     public static final String PORT_KEY = "jmeter.ai.mcp.server.port";
+    public static boolean isPrivateMarketplaceBackend(){
+        return FeatherWandMcpServer.class.getClassLoader().getClass().getName()
+                .equals("io.github.bharathbk07.jmetermcp.gui.McpMenuCreator$BackendLoader");
+    }
     public static final int DEFAULT_PORT = 7397;
 
     private static McpHttpServer running;
@@ -136,7 +140,7 @@ public final class FeatherWandMcpServer {
 
     static int configuredPort() {
         try {
-            int port = Integer.parseInt(AiConfig.getProperty(PORT_KEY, String.valueOf(DEFAULT_PORT)).trim());
+            int port = Integer.parseInt(AiConfig.getProperty(isPrivateMarketplaceBackend()?"jmeter.mcp.server.port":PORT_KEY, String.valueOf(DEFAULT_PORT)).trim());
             return port > 0 && port <= 65535 ? port : DEFAULT_PORT;
         } catch (NumberFormatException e) {
             return DEFAULT_PORT;
