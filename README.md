@@ -1,10 +1,10 @@
 # JMeter MCP
 
-**Local-first AI integration for Apache JMeter · Experimental v0.14.0**
+**Local-first AI integration for Apache JMeter · Experimental v0.14.1**
 
 A companion to the original JMeter GUI and CLI, not a new load-testing engine. Connect an MCP-compatible assistant to JMeter to inspect, author, review, execute and analyze native test plans. The embedded endpoint starts only when you click the native MCP toolbar icon; standalone operation is optional.
 
-[Download JAR](https://github.com/bharathbk07/jmeter-mcp/releases/download/v0.14.0/jmeter-mcp-foundation-0.14.0-experimental.jar) · [Release notes](https://github.com/bharathbk07/jmeter-mcp/releases/tag/v0.14.0) · [Install](docs/setup/JAR_PLUGIN.md) · [Getting started](docs/setup/GETTING_STARTED.md) · [60-tool reference](docs/reference/TOOLS.md) · [Evidence & screenshots](docs/project/QUALIFICATION.md) · [Architecture](docs/project/ARCHITECTURE.md) · [Security](docs/project/SECURITY.md) · [Build/install](docs/setup/SOURCE_INSTALL.md) · [Changelog](CHANGELOG.md)
+[Download JAR](https://github.com/bharathbk07/jmeter-mcp/releases/download/v0.14.1/jmeter-mcp-foundation-0.14.1-experimental.jar) · [Release notes](https://github.com/bharathbk07/jmeter-mcp/releases/tag/v0.14.1) · [Install](docs/setup/JAR_PLUGIN.md) · [Getting started](docs/setup/GETTING_STARTED.md) · [60-tool reference](docs/reference/TOOLS.md) · [Evidence & screenshots](docs/project/QUALIFICATION.md) · [Architecture](docs/project/ARCHITECTURE.md) · [Security](docs/project/SECURITY.md) · [Build/install](docs/setup/SOURCE_INSTALL.md) · [Changelog](CHANGELOG.md)
 
 ## See it working
 
@@ -34,10 +34,10 @@ A companion to the original JMeter GUI and CLI, not a new load-testing engine. C
 
 **Same-plan workflows:** build multiple user journeys as native Thread Groups, reuse one Transaction Controller through Test Fragments and Module Controllers, run concurrently, and analyze separate group and combined HTTP/TPS results. [Guide](docs/guides/MULTI_GROUP_PLAN.md).
 
-**Verified:** Apache JMeter 5.6.3, Java 21, Feather Wand 4.1.1 on Apple Silicon macOS; 60 tools, latest native API/engineering tests passed, original GUI opened generated plan. Remaining: independent remote workers, actual Dynatrace tenant, wider version compatibility, destructive GUI edit coverage, broader GUI correlation profiles, concurrent multi-group managed execution and normal menu Quit. The exact release JAR passed the Apple Silicon GUI lifecycle and read-only connection from a real MCP client; Linux CI also passed. Not production qualification.
+**Verified:** Apache JMeter 5.6.3, Java 21, Feather Wand 4.1.1 on Apple Silicon macOS; 60 tools, latest native API/engineering tests passed, original GUI opened generated plan. Remaining: independent remote workers, actual Dynatrace tenant, wider version compatibility, destructive GUI edit coverage, broader GUI correlation profiles, concurrent multi-group managed execution and normal menu Quit. v0.14.1 fixes the native protected-action approval and passed the actual macOS GUI Allow/Deny, restart and standalone regression. v0.14.0 passed Linux CI; hotfix CI is separate. Not production qualification.
 
 ## Quick start: one JAR
-1. Download the [plugin JAR](https://github.com/bharathbk07/jmeter-mcp/releases/download/v0.14.0/jmeter-mcp-foundation-0.14.0-experimental.jar) and [checksum](https://github.com/bharathbk07/jmeter-mcp/releases/download/v0.14.0/jmeter-mcp-foundation-0.14.0-experimental.jar.sha256), or build it locally.
+1. Download the [plugin JAR](https://github.com/bharathbk07/jmeter-mcp/releases/download/v0.14.1/jmeter-mcp-foundation-0.14.1-experimental.jar) and [checksum](https://github.com/bharathbk07/jmeter-mcp/releases/download/v0.14.1/jmeter-mcp-foundation-0.14.1-experimental.jar.sha256), or build it locally.
 2. Copy the JAR into stock JMeter 5.6.3's `lib/ext` and launch with Java 21.
 3. Click the compact MCP icon. A green check indicates readiness; hover shows the actual tools exposed.
 4. Connect your local assistant to `http://127.0.0.1:7397/mcp` and approve the native session prompt. No manual token or separate server.

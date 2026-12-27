@@ -47,7 +47,7 @@ Stale source digest, unsafe path, unsupported declared status, false business re
 Build using [PACKAGING](../setup/SOURCE_INSTALL.md), then use disposable local fixtures:
 
 ```sh
-PLUGIN_JAR="$PWD/dist/jmeter-mcp-foundation-0.14.0-experimental.jar"
+PLUGIN_JAR="$PWD/dist/jmeter-mcp-foundation-0.14.1-experimental.jar"
 python3 tests/labs/api_definition_lab.py --jmeter-home "$JMETER_HOME" --plugin-jar "$PLUGIN_JAR" --java "$JAVA_HOME/bin/java"
 python3 tests/labs/engineering_lab.py --jmeter-home "$JMETER_HOME" --plugin-jar "$PLUGIN_JAR" --java "$JAVA_HOME/bin/java"
 python3 tests/labs/gui_lab.py --jmeter-home "$JMETER_HOME" --plugin-jar "$PLUGIN_JAR" --java-home "$JAVA_HOME"
@@ -81,3 +81,6 @@ Two actual fresh native loopback probes identified one changing JSON session ID.
 ![Native JMeter compact MCP icon](../media/v0.14/native-mcp-toolbar.png)
 
 Actual stock JMeter 5.6.3, Java 21 on Apple Silicon: icon size unchanged across states, green check after readiness checks, tooltip reports 60 tools, default off, local pairing allow/deny, origin/host rejection, native edit, stop/restart and session revocation passed. [Measured evidence](../../evidence/macos-native-jar-controls-2026-12-27.md). Actual read-only MCP client connection to the installed exact JAR returned embedded-gui, manual local-session mode and 60 tools. Linux CI passed package, unit and native Xvfb GUI lifecycle checks. Windows JAR GUI and official Plugins Manager coexistence remain pending.
+
+## v0.14.1 protected-action regression
+Actual native approval dialog Deny left the exact tree unchanged; Allow on a dirty fixture without force retained the dirty-plan protection; explicit Allow with force on the disposable fixture opened the replacement JMX. Manual-local lifecycle and standalone regression passed. [Hotfix evidence](../../evidence/macos-native-approval-hotfix-2026-12-27.md) · [Release notes](RELEASE_V0.14.1.md).

@@ -17,6 +17,8 @@ def main():
         home=root/'home';home.mkdir(mode=0o700);folder=root/'fixture';folder.mkdir()
         xml=E.Element('jmeterTestPlan',version='1.2',properties='5.0',jmeter='5.6.3');jmx.node(E.SubElement(xml,'hashTree'),'TestPlan','TestPlanGui','Local MCP lifecycle fixture')
         E.ElementTree(xml).write(folder/'blank.jmx',encoding='utf-8',xml_declaration=True)
+        replacement=E.Element('jmeterTestPlan',version='1.2',properties='5.0',jmeter='5.6.3');jmx.node(E.SubElement(replacement,'hashTree'),'TestPlan','TestPlanGui','Approved replacement fixture')
+        E.ElementTree(replacement).write(folder/'replacement.jmx',encoding='utf-8',xml_declaration=True)
         with socket.socket() as s:s.bind(('127.0.0.1',0));port=s.getsockname()[1]
         url=f'http://127.0.0.1:{port}/mcp';java=a.java_home.resolve();classes=root/'classes';classes.mkdir()
         cp=os.pathsep.join([str(jm/'bin/ApacheJMeter.jar'),str(jm/'lib/ext'/a.plugin_jar.name),str(jm/'lib/*'),str(jm/'lib/ext/*')])
@@ -85,7 +87,26 @@ def main():
             assert request(method='GET',session=sid)[0]==405
             assert request(rpc_method='tools/list',session=sid,extra={'MCP-Protocol-Version':'unsupported'})[0]==400
             assert request(rpc_method='tools/list',session='x'*43)[0]==404
-            before=snapshot();result=tool('add_element',{'parent_id':'Local MCP lifecycle fixture','element_type':'ThreadGroup','name':'Session fixture group','expected_instance_id':before['instanceId'],'expected_revision':before['planRevision']})
+            original=snapshot()
+            open_args={'file_path':str(folder/'replacement.jmx'),'expected_instance_id':original['instanceId'],'expected_revision':original['planRevision']}
+            (root/'approval.txt').write_text('Deny')
+            denied=tool('open_plan',open_args)
+            assert denied['isError'] and not (root/'approval.txt').exists(),denied
+            assert snapshot()==original,'Denied open changed the native plan'
+            (root/'approval.txt').write_text('Allow')
+            approved=tool('open_plan',open_args)
+            assert not (root/'approval.txt').exists(),approved
+            if approved['isError']:
+                assert 'confirm_required' in approved['content'][0]['text'],approved
+                assert snapshot()==original,'Non-force dirty open changed fixture'
+                # The initial synthetic native fixture may be dirty. Only here, explicitly
+                # authorize discarding its disposable contents; never force a user plan.
+                (root/'approval.txt').write_text('Allow')
+                approved=tool('open_plan',{**open_args,'force':True})
+            assert not approved['isError'] and not (root/'approval.txt').exists(),approved
+            before=snapshot();assert 'Approved replacement fixture' in before['tree'] and before['planRevision']>original['planRevision']
+            print('Actual native open_plan approval dialog: Deny preserved exact tree; Allow opened replacement plan.',flush=True)
+            result=tool('add_element',{'parent_id':'Approved replacement fixture' ,'element_type':'ThreadGroup','name':'Session fixture group','expected_instance_id':before['instanceId'],'expected_revision':before['planRevision']})
             assert not result['isError'],result
             after=snapshot();assert 'Session fixture group' in after['tree'] and after['planRevision']>before['planRevision']
             print('Allowed native session, negotiated ID, 60 tools, live bounded native edit and missing-version/session negatives.',flush=True)

@@ -8,7 +8,7 @@ import argparse, hashlib, json, os, pathlib, re, shutil, subprocess, tempfile, z
 UPSTREAM_SHA256='1ac86dd1259aec6a7d54c7981ae91ea1394fab38c3f2355406ddae08858227a3'
 UPSTREAM_VERSION='4.1.1'
 BASELINE_JMETER='5.6.3'
-BRIDGE_VERSION='0.14.0'
+BRIDGE_VERSION='0.14.1'
 ARTIFACT_NAME=f'jmeter-mcp-foundation-{BRIDGE_VERSION}-experimental.jar'
 META='META-INF/jmeter-mcp-foundation.properties'
 NOTICE='META-INF/jmeter-mcp-foundation-LICENSE.txt'

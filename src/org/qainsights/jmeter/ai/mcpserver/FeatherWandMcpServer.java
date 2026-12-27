@@ -80,7 +80,8 @@ public final class FeatherWandMcpServer {
         GuiRevisionGuard guard=new GuiRevisionGuard();
         AtomicBoolean live=new AtomicBoolean(true);
         SwingToolConfirmationGate nativeGate=new SwingToolConfirmationGate(false);
-        ToolConfirmationGate gate=(name,args)->live.get()&&nativeGate.confirm(name,args,live::get)&&live.get();
+        // Upstream's third parameter is isCancelled, not isLive.
+        ToolConfirmationGate gate=(name,args)->live.get()&&nativeGate.confirm(name,args,()->!live.get())&&live.get();
         McpServerProtocol protocol=new McpServerProtocol(guard.wrap(AgentToolRegistry.createDefault()),
                 JMeterAgent.destructiveTools(),gate,"4.1.1","embedded-gui",guard::state);
         try{

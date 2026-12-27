@@ -34,4 +34,4 @@ New here? Start with the first three links. You do not need to read Java source 
 - [Architecture](project/ARCHITECTURE.md), [security and privacy](project/SECURITY.md), [roadmap](project/ROADMAP.md), [acknowledgements and licensing](project/ACKNOWLEDGEMENTS.md).
 - [Repository map and developer testing](project/REPOSITORY_MAP.md).
 
-[Release notes](project/RELEASE_V0.14.0.md) · [Marketplace preparation](../marketplace/README.md). Older setup and demo material is available in Git history, not the current installation guide.
+[Release notes](project/RELEASE_V0.14.1.md) · [Marketplace preparation](../marketplace/README.md). Older setup and demo material is available in Git history, not the current installation guide.

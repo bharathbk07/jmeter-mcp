@@ -20,3 +20,5 @@ Reload the client, then approve the native connection prompt if you initiated it
 If the port is unavailable, close your conflicting MCP instance or set `jmeter.ai.mcp.server.port` in JMeter user.properties and restart JMeter. Stopping the server invalidates sessions; reconnect and approve a new one. Protected edits and execution may still prompt separately.
 
 Advanced authenticated legacy and standalone modes remain available in the [source guide](SOURCE_INSTALL.md). Do not silently switch to a disk copy when GUI owns unsaved work. See [security](../project/SECURITY.md).
+
+**Known v0.14.0 issue:** protected actions such as open_plan were mistakenly cancelled before the native approval dialog appeared. Upgrade to [v0.14.1](https://github.com/bharathbk07/jmeter-mcp/releases/tag/v0.14.1). Protected actions still require native **Allow**; if a plan is dirty, save first instead of discarding it.

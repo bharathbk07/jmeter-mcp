@@ -1,5 +1,7 @@
 # JMeter MCP v0.14.0 — native plugin preview
 
+**Superseded:** v0.14.0 inverted the native cancellation flag, so protected actions such as open_plan returned declined before displaying approval. Use [v0.14.1](RELEASE_V0.14.1.md) instead. Historical checksum and evidence below refer to v0.14.0.
+
 **Release date:** 27 December 2026. Experimental prerelease, not an Apache or Feather Wand official release.
 
 ## Download

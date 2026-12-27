@@ -14,6 +14,13 @@ public final class GuiLocalControlFixtureMain {
         if(node instanceof Container c)for(Component ch:c.getComponents()){T found=find(ch,cls,name);if(found!=null)return found;}
         return null;
     }
+    private static AbstractButton actionButton(Component node,String text){
+        if(node instanceof AbstractButton b&&text.equals(b.getText()))return b;
+        if(node instanceof Container c)for(Component ch:c.getComponents()){
+            AbstractButton found=actionButton(ch,text);if(found!=null)return found;
+        }
+        return null;
+    }
     public static void main(String[] args)throws Exception{
         if(args.length!=2)throw new IllegalArgumentException();
         Path root=Path.of(args[0]).toRealPath(),home=root.resolve("jmeter"),plan=root.resolve("fixture/blank.jmx");
@@ -48,6 +55,16 @@ public final class GuiLocalControlFixtureMain {
                         java.awt.image.BufferedImage img=new java.awt.image.BufferedImage(view.getWidth(),view.getHeight(),java.awt.image.BufferedImage.TYPE_INT_RGB);
                         Graphics2D g=img.createGraphics();view.printAll(g);g.dispose();
                         javax.imageio.ImageIO.write(img,"png",root.resolve("capture.png").toFile());
+                    }
+                    // Only in the guarded disposable fixture: choose the actual native action dialog.
+                    Path approval=root.resolve("approval.txt");
+                    if(Files.isRegularFile(approval))for(Window w:Window.getWindows()){
+                        if(w instanceof JDialog d&&d.isVisible()&&"Confirm agent action".equals(d.getTitle())){
+                            String choice=Files.readString(approval).trim();
+                            if(!choice.equals("Allow")&&!choice.equals("Deny"))throw new IllegalArgumentException("fixture choice");
+                            AbstractButton action=actionButton(d,choice);
+                            if(action!=null){Files.delete(approval);action.doClick();break;}
+                        }
                     }
                     Path consent=root.resolve("consent.txt");
                     if(Files.isRegularFile(consent)){

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.1 — native protected-action confirmation hotfix (2026-12-27)
+
+- Correct inverted cancellation supplier in manual native MCP session gate. Protected operations now show the actual approval dialog, and explicit Deny leaves the plan untouched.
+- Regression uses the actual native dialog in a disposable GUI: Deny, approved open, dirty-plan guard, explicit synthetic force, restart and session revocation. Standalone package regression passed. [Release notes](docs/project/RELEASE_V0.14.1.md).
+
 ## 0.14.0 — native JAR and 60-tool MCP (2026-12-27)
 
 - Single plugin JAR, native compact Start/Stop toolbar icon, green readiness and dynamic tool count, loopback session pairing without pasted tokens. Old desktop installers and bridge are retired.
