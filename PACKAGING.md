@@ -1,6 +1,6 @@
 # Experimental MCP plugin and standalone launcher
 
-**Development handoff:** scripts target the experimental v0.13 code and pinned upstream Feather Wand 4.1.1, Apache JMeter 5.6.3, JDK 21. A source-only checkout is not itself a runnable plugin. These instructions build a separate experimental JAR locally; no upstream executable or JMeter binary is included in the repository. Original JMeter remains the engine and GUI. This is not an official Apache release and a bounded native GUI smoke test passed on Apple Silicon macOS (see below).
+**Development handoff:** scripts target the experimental v0.14 code and pinned upstream Feather Wand 4.1.1, Apache JMeter 5.6.3, JDK 21. A source-only checkout is not itself a runnable plugin. These instructions build a separate experimental JAR locally; no upstream executable or JMeter binary is included in the repository. Original JMeter remains the engine and GUI. This is not an official Apache release and a bounded native GUI smoke test passed on Apple Silicon macOS (see below).
 
 ## Build the artifact
 
@@ -15,7 +15,7 @@ python3 package_plugin.py --jmeter-home "$JMETER_HOME" \
   --feather-wand-jar "$FEATHER_WAND_JAR" --output ./dist
 ```
 
-The expected artifact is `dist/jmeter-mcp-foundation-0.13.0-experimental.jar` plus `.sha256`. The original third-party binary is not modified. The package preserves the upstream daemon and GUI discovery metadata, copies only this project's compiled overlay classes, and carries its own experimental bridge identity. A local checksum detects unintentional changes; it is not a digital signature or a substitute for trusting the build source.
+The expected artifact is `dist/jmeter-mcp-foundation-0.14.0-experimental.jar` plus `.sha256`. The original third-party binary is not modified. The package preserves the upstream daemon and GUI discovery metadata, copies only this project's compiled overlay classes, and carries its own experimental bridge identity. A local checksum detects unintentional changes; it is not a digital signature or a substitute for trusting the build source.
 
 ## Standalone mode (no JMeter GUI required)
 
@@ -24,7 +24,7 @@ Use a separate clean JMeter distribution, an authorized local JMX and a private 
 ```sh
 mkdir -m 700 ./private-mcp
 python3 run_standalone.py --jmeter-home "$JMETER_HOME" \
-  --plugin-jar ./dist/jmeter-mcp-foundation-0.13.0-experimental.jar \
+  --plugin-jar ./dist/jmeter-mcp-foundation-0.14.0-experimental.jar \
   --plan /absolute/path/authorized-local-plan.jmx \
   --token-file ./private-mcp/token
 ```
@@ -56,7 +56,7 @@ Also launch with the environment variable `FEATHER_WAND_TELEMETRY=0`. Open JMete
 
 ```sh
 python3 -m unittest package_unit_test.py
-python3 package_lab.py --jmeter-home "$JMETER_HOME" --plugin-jar ./dist/jmeter-mcp-foundation-0.13.0-experimental.jar
+python3 package_lab.py --jmeter-home "$JMETER_HOME" --plugin-jar ./dist/jmeter-mcp-foundation-0.14.0-experimental.jar
 ```
 
 The archive unit test exercises duplicate/signature rejection and deterministic archive entry writing. The integration lab exercises the actual packaged standalone launcher against a localhost fixture: version and capability discovery, owner-only token file, stale session failure, reviewed native correlation and fresh playback, plus clean shutdown. It is not a GUI test.
@@ -67,7 +67,7 @@ Use a desktop-capable session and a clean stock JMeter directory. `gui_lab.py` c
 
 ```sh
 python3 gui_lab.py --jmeter-home "$JMETER_HOME" \
-  --plugin-jar ./dist/jmeter-mcp-foundation-0.13.0-experimental.jar \
+  --plugin-jar ./dist/jmeter-mcp-foundation-0.14.0-experimental.jar \
   --java-home "$JAVA_HOME"
 ./build.sh
 python3 correlation_lab.py --jmeter-home "$JMETER_HOME" \

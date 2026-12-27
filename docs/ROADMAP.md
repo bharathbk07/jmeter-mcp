@@ -22,3 +22,5 @@ The project is currently an experimental foundation, not a production release.
 - Demonstrate native CLI report generation and distributed worker configuration with controlled local fixtures before production release.
 
 The v0.8/v0.12 Dynatrace adapters support bounded trace-ID preview, approved execute/poll and normalized span export. The contracts are mock-tested; actual tenant permission and live query qualification remain pending. v0.12 trace-linked investigation is native local-fixture qualified; causal inference and independent remote instrumentation remain pending.
+
+v0.14 adds native API authoring from local OpenAPI JSON/YAML or Postman v2.1 JSON. Native replay of OpenAPI JSON and Postman, expected HTTP 404 and URL-encoded form cases verified. Complex auth, dynamic paths, scripts, unsupported body formats and broad compatibility remain pending.

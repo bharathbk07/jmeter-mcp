@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.0 — native API definition authoring (2026-12-27)
+
+- Added local OpenAPI JSON/YAML and Postman v2.1 JSON preview and reviewed native JMX generation.
+- Ordered named parent transactions, explicit status and JSON business assertions, query/form/JSON string bindings and JSON extractors; no automatic execution or imported collection scripts.
+- Native managed replay passed for both formats, including CSV and fresh token correlation, expected HTTP 404 and URL-encoded form. 60-tool engineering and GUI regression passed.
+
 ## 0.13.0 — managed CSV data staging checkpoint (2026-12-27)
 
 - Native CSV Data Set draft on managed saved plans, exact reviewed CSV/manifest digests, header/row capacity and duplicate-record/optional key validation.
