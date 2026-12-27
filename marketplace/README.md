@@ -1,6 +1,6 @@
 # Publishing JMeter MCP to JMeter Plugins Manager
 
-**Status: v0.15.0 candidate qualified on macOS, Linux and Windows; official listing pending.** The v0.14.1 public JAR is a legacy overlay with shared global Feather Wand classes and must not be submitted as an independent plugin. The v0.15.0 candidate adds a unique native menu-service provider and checksum-verified private backend loader. Source remains in our separate repository and preserves the pinned MIT upstream notices.
+**Status: v0.15.0 candidate qualified on macOS, Linux and Windows; [Official catalogue PR #949](https://github.com/undera/jmeter-plugins/pull/949) submitted and open; maintainer acceptance pending.** The v0.14.1 public JAR is a legacy overlay with shared global Feather Wand classes and must not be submitted as an independent plugin. The v0.15.0 candidate adds a unique native menu-service provider and checksum-verified private backend loader. Source remains in our separate repository and preserves the pinned MIT upstream notices.
 
 ## Official procedure
 
@@ -27,6 +27,7 @@ No separate AI chat, cloud model credential, installer or pasted token is requir
 - [x] Actual manager 2.0 local catalogue discover/install/update/uninstall, both plugin identities recognised.
 - [x] macOS, Linux and Windows native qualification of the **same release digest** ([macOS](https://github.com/bharathbk07/jmeter-mcp/actions/runs/52150716595/job/161260757413), [Linux](https://github.com/bharathbk07/jmeter-mcp/actions/runs/52150813844/job/161261068095), [Windows exact asset](https://github.com/bharathbk07/jmeter-mcp/actions/runs/52151335645)).
 - [Release v0.15.0 and checksum](https://github.com/bharathbk07/jmeter-mcp/releases/tag/v0.15.0).
-- [ ] Official catalogue PR and maintainer approval.
+- [x] Official catalogue PR [#949](https://github.com/undera/jmeter-plugins/pull/949) opened.
+- [ ] Maintainer acceptance and live catalogue verification.
 
 `marketplace/check_isolation.py` inspects the outer marker and nested digest; the nested shared classes must remain private. The check is not a substitute for the real coexistence test.

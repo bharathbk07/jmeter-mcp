@@ -84,7 +84,7 @@ Native post-processors execute before assertions regardless of visual sibling or
 
 ## JMeter Plugins Manager marketplace
 
-[Marketplace qualification and status](marketplace/README.md) — the independently detected v0.15.0 plugin passes actual manager install/update/uninstall and native coexistence with Feather Wand. Official listing depends on maintainer review.
+[Marketplace qualification and status](marketplace/README.md) — the independently detected v0.15.0 plugin passes actual manager install/update/uninstall and native coexistence with Feather Wand. [Official marketplace PR #949](https://github.com/undera/jmeter-plugins/pull/949) is submitted; catalogue availability depends on maintainer approval.
 
 ## Acknowledgements and license
 
