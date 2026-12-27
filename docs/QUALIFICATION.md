@@ -65,7 +65,7 @@ Five checksum verifier regression cases passed (valid, modified, wrong filename,
 
 ### Windows installer lifecycle candidate
 
-The previous native Windows app-image test did not cover default installation layout. OpenJDK's per-user default could overlap the application data directory. Installer metadata 1.14.1 fixes the install subdirectory and adds a hosted CI test for real EXE installation, normal default-location launch and uninstall preserving a synthetic workspace. Local source compilation and checksum tests passed. Native lifecycle result pending; not a qualification claim. Prior Windows EXEs should not be used for installation.
+The previous native Windows app-image test did not cover default installation layout. OpenJDK's per-user default could overlap the application data directory. Installer metadata 1.14.1 fixes the install subdirectory and adds a hosted CI test for real EXE installation, normal default-location launch and uninstall preserving a synthetic workspace. Local source compilation and checksum tests passed. The first nested program-path candidate built its app image but failed the WiX linker (exit 204), before install/uninstall. The revised single-level program directory retains separation from data, with verbose diagnostics enabled; native lifecycle result pending, not a qualification claim. Prior Windows EXEs should not be used for installation.
 
 ## Native GUI authoring follow-up
 

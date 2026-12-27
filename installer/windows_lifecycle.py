@@ -34,7 +34,7 @@ def main():
     package = args.package.resolve()
     verify(package)
     local = pathlib.Path(os.environ["LOCALAPPDATA"])
-    installed = local / "Programs" / "JMeter MCP"
+    installed = local / "JMeter MCP Program"
     data = local / "JMeter MCP"
     if installed.exists() or data.exists():
         raise RuntimeError("Refusing to touch an existing installation or workspace")

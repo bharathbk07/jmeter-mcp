@@ -45,7 +45,7 @@ def main():
    (disk_source/'Applications').symlink_to('/Applications',target_is_directory=True)
    run('/usr/bin/hdiutil','create','-volname',NAME,'-srcfolder',disk_source,'-fs','HFS+','-format','UDZO',pkgdir/'JMeter MCP.dmg')
   else:
-   run(tool('jpackage'),'--type','exe','--app-image',image,'--dest',pkgdir,'--name',NAME,'--app-version',INSTALLER_VERSION,'--vendor','JMeter MCP community','--win-per-user-install','--win-menu','--win-shortcut','--win-menu-group','JMeter MCP','--install-dir',r'Programs\JMeter MCP','--win-upgrade-uuid','464e4384-14a0-4a31-9e01-d8cc53424a11')
+   run(tool('jpackage'),'--type','exe','--app-image',image,'--dest',pkgdir,'--name',NAME,'--app-version',INSTALLER_VERSION,'--vendor','JMeter MCP community','--win-per-user-install','--win-menu','--win-shortcut','--win-menu-group','JMeter MCP','--install-dir','JMeter MCP Program','--verbose','--win-upgrade-uuid','464e4384-14a0-4a31-9e01-d8cc53424a11')
   files=list(pkgdir.glob('*.dmg' if system=='Darwin' else '*.exe'));assert len(files)==1
   pkg=files[0]; platform_name='macos' if system=='Darwin' else 'windows'; arch={'aarch64':'arm64','arm64':'arm64','AMD64':'x64','x86_64':'x64'}.get(platform.machine(),platform.machine());target=pkgdir/f'JMeter-MCP-{BRIDGE_VERSION}-{platform_name}-{arch}{pkg.suffix}';pkg.rename(target);pkg=target; checksum=pkg.with_name(pkg.name+'.sha256');checksum.write_text(sha256(pkg)+'  '+pkg.name+'\n')
   print('Installer:',pkg.name,'SHA-256:',sha256(pkg),flush=True)

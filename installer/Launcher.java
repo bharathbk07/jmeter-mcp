@@ -62,7 +62,7 @@ public final class Launcher {
         Path normalizedApp = app.toAbsolutePath().normalize();
         Path normalizedData = data.toAbsolutePath().normalize();
         if (normalizedApp.startsWith(normalizedData) || normalizedData.startsWith(normalizedApp))
-            throw new IOException("Application and data paths overlap. Back up your workspace and reinstall into the separate Programs directory.");
+            throw new IOException("Application and data paths overlap. Back up your workspace and reinstall into the separate JMeter MCP Program directory.");
         privateDirectory(data);
         Path home = data.resolve("private-home"), workspace = data.resolve("workspace"), logs = data.resolve("logs");
         for (Path p : List.of(home, workspace, logs)) privateDirectory(p);
