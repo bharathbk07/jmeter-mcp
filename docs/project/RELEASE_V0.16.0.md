@@ -17,7 +17,7 @@
 
 - [Exact outer JAR local Mac qualification](../../evidence/macos-central-integrations-2026-12-28.md): actual GUI, native approval and coexistence, manager lifecycle, 85 tools, read-only SSE progress. The inner backend passed all five cumulative native fixture stages.
 - [Linux cumulative backend regression](https://github.com/bharathbk07/jmeter-mcp/actions/runs/52155810111): passed.
-- [Cross-platform candidate jobs](https://github.com/bharathbk07/jmeter-mcp/actions/runs/52155810114): Linux and Windows native candidate tests passed. The downloaded Linux artifact has the exact release SHA-256; the separately compiled Windows candidate passed but has different SHA-256 `ae98373c269e9bb8d709b9cf514ae1b350ea4e347bcc0afa26a7bcafa90e7a94`. Hosted macOS and exact-release Windows verification remain pending at release preparation.
+- [Cross-platform candidate jobs](https://github.com/bharathbk07/jmeter-mcp/actions/runs/52155810114): Linux and Windows native candidate tests passed. The downloaded Linux artifact has the exact release SHA-256; the separately compiled Windows candidate passed but has different SHA-256 `ae98373c269e9bb8d709b9cf514ae1b350ea4e347bcc0afa26a7bcafa90e7a94`. Hosted macOS also passed; [exact-release Windows verification](https://github.com/bharathbk07/jmeter-mcp/actions/runs/52156663596) passed the same portable JAR digest, Plugins Manager lifecycle, and native GUI alone/co-installed.
 - Native two-local-worker run reconciled 32 HTTP samples and 16 parent transactions; stop/cancellation and incorrect inventory/approval cases verified. Configurations for independent hosts are generated offline, not deployed.
 
 ## Important limits
