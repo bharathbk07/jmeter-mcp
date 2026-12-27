@@ -1,0 +1,56 @@
+# Qualification and evidence — v0.14.0
+
+**2026-12-27 · Apple Silicon macOS · Apache JMeter 5.6.3 · JDK 21 · Feather Wand 4.1.1.** Experimental source checkpoint, not production qualification. Source checkpoint `8ab3fb53c79f8cc056692f795d7ebbd9403ac79e`. Tested JAR SHA-256 `69e676c1e0f9c447a1708d7a5f9259cdc679f258a97296f38aed44fef077be46`.
+
+## Actual native GUI and reports
+
+![Actual native JMeter GUI with generated named API transactions, CSV, assertions and session extractor](media/v0.14/native-gui-api-tree.png)
+
+Native JMeter GUI reopened the real generated OpenAPI CSV draft; authenticated embedded MCP returned all 60 tools. Title bar cropped to exclude the local filesystem path. Both parent controllers have Generate parent sample enabled, verified in the actual saved JMX.
+
+![Actual native API report from fresh managed replay](media/v0.14/native-api-dashboard.png)
+
+![Original native API report statistics](media/v0.14/native-api-statistics.png)
+
+![Native HAR CLI replay report](media/v0.14/native-har-dashboard.png)
+
+Actual original JMeter reports rendered in Chromium. Native report Total excludes aggregate parent rows in these fixtures; use managed counters to report distinct parent TPS and HTTP RPS. Small functional localhost fixtures, not capacity benchmarks.
+
+## Fresh reruns for this documentation update
+
+[Sanitized observed run counts](../evidence/v0.14-docs-run.json) · [Actual assertion transcript excerpt](../evidence/v0.14-docs-run.txt) · [60 live schemas](tools-v0.14.json)
+
+| Scenario | HTTP samples | Parent transactions | Errors | Result |
+| --- | ---: | ---: | ---: | --- |
+| OpenAPI login/order with CSV and fresh token | 2 | 2 | 0 | Passed |
+| Postman login/order with CSV and fresh token | 2 | 2 | 0 | Passed |
+| Explicit expected 404 and false business flag | 1 | 1 | 0 | Passed expected-negative assertion |
+| URL-encoded form, special characters | 1 | 1 | 0 | Passed |
+| HAR managed fresh replay | 2 | 1 | 0 | Passed |
+
+Stale source digest, unsafe path, unsupported declared status, false business response HTTP 200, SLA failure and a +600 ms baseline delta were exercised as intentional controls. Native fresh CLI replay, native HTML, workload and live active-thread checks passed.
+
+## End-to-end scope and previous evidence
+
+| Domain | Verified | Still pending |
+| --- | --- | --- |
+| Runtime/packaging | [v0.6 Mac](../evidence/macos-packaging-2026-12-27.md), current 60-tool GUI startup and launcher | Broader JMeter/JDK compatibility; normal menu Quit |
+| GUI | [Native GUI rename/save/restart](../evidence/macos-engineering-2026-12-27.md), v0.14 real plan screenshot | Broader GUI mutation and live correlation apply |
+| Browser/HAR | [v0.7 browser](../evidence/macos-engineering-2026-12-27.md), [v0.11 three sessions](../evidence/macos-advanced-correlation-2026-12-27.md), current fresh HAR replay | Native wildcard proxy; broader extraction/auth formats; browser recording not rerun v0.14 |
+| API | [v0.14 native authoring](../evidence/macos-api-authoring-2026-12-27.md) and fresh tests above | Complex authentication, dynamic paths and body formats |
+| Execution/results | [v0.9 managed](../evidence/macos-managed-2026-12-27.md), fresh JTL/report/SLA/baseline/live threads | Large-load and broader plan qualification |
+| Distribution/CSV | [v0.8 TLS](../evidence/macos-distributed-2026-12-27.md), [v0.10 workers](../evidence/macos-managed-distributed-2026-12-27.md), [v0.13 CSV](../evidence/macos-csv-staging-2026-12-27.md) | Independent remote hosts, authenticated transfer; native worker runs not rerun v0.14 |
+| Dynatrace/RCA | [v0.12 trace evidence](../evidence/macos-trace-investigation-2026-12-27.md), offline and mocked bounded adapter | Actual authorized tenant; correlation is not causal proof |
+
+## Reproduce
+
+Build using [PACKAGING](../PACKAGING.md), then use disposable local fixtures:
+
+```sh
+PLUGIN_JAR="$PWD/dist/jmeter-mcp-foundation-0.14.0-experimental.jar"
+python3 api_definition_lab.py --jmeter-home "$JMETER_HOME" --plugin-jar "$PLUGIN_JAR" --java "$JAVA_HOME/bin/java"
+python3 engineering_lab.py --jmeter-home "$JMETER_HOME" --plugin-jar "$PLUGIN_JAR" --java "$JAVA_HOME/bin/java"
+python3 gui_lab.py --jmeter-home "$JMETER_HOME" --plugin-jar "$PLUGIN_JAR" --java-home "$JAVA_HOME"
+```
+
+No production endpoint, independent worker or live tenant was contacted. No raw HAR, JTL, private test data, token file or credential is included.

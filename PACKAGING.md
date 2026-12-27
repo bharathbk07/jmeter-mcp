@@ -48,7 +48,7 @@ jmeter.ai.mcp.server.port=7397
 jmeter.ai.telemetry.enabled=false
 ```
 
-Also launch with the environment variable `FEATHER_WAND_TELEMETRY=0`. Open JMeter normally via its own `bin/jmeter` (macOS/Linux) or `bin/jmeter.bat` (Windows). The upstream plugin discovery code starts the embedded authenticated loopback MCP server automatically with the GUI; no separately running standalone server is required. Select the correct endpoint rather than switching to a disk copy when the GUI owns unsaved edits. On macOS this has been tested using the normal launcher, actual live GUI-owned tree rename, explicit save and process-group shutdown/restart. v0.7 additionally qualifies a revision-checked rename and explicit save in the native GUI; other guarded operations, menu Quit, visual proof, and compatibility beyond the pinned baseline remain unqualified. Avoid unattended GUI mutation. Compatibility checks alone do not verify the full lifecycle.
+Also launch with the environment variable `FEATHER_WAND_TELEMETRY=0`. Open JMeter normally via its own `bin/jmeter` (macOS/Linux) or `bin/jmeter.bat` (Windows). The upstream plugin discovery code starts the embedded authenticated loopback MCP server automatically with the GUI; no separately running standalone server is required. Select the correct endpoint rather than switching to a disk copy when the GUI owns unsaved edits. On macOS this has been tested using the normal launcher, actual live GUI-owned tree rename, explicit save and process-group shutdown/restart. v0.7 additionally qualifies a revision-checked rename and explicit save in the native GUI; other guarded operations, menu Quit and compatibility beyond the pinned baseline remain unqualified. Actual native v0.14 GUI screenshot and 60-tool discovery are [documented](docs/QUALIFICATION.md). Avoid unattended GUI mutation. Compatibility checks alone do not verify the full lifecycle.
 
 **Rollback:** close JMeter, remove only the experimental JAR from the disposable copy, remove the three added user-property settings (or restore your backup copy), and restart stock JMeter. Do not overwrite an existing Feather Wand plugin or a personal JMeter installation. On an existing installed app, make a backup and ask before changing it. A GUI issue is distinct from standalone daemon status.
 
@@ -106,3 +106,7 @@ Managed local runs can explicitly opt in with `trace_context: true` in the confi
 ## v0.13 native CSV staging
 
 Use `prepare_managed_csv_plan` to add a native CSV Data Set Config with explicit header names to a saved managed-profile JMX, or author the equivalent supported config yourself. The single-run preview requires a scoped CSV; the distributed preview requires the partition manifest. Both require matching digests at start. No recycling, exact headers and row capacity, no duplicate rows across worker shards, and optional unique identity column. See [native CSV staging](docs/MANAGED_CSV_DATA.md).
+
+## v0.14 API authoring
+
+Same embedded or standalone JAR; configure a scoped workspace for reviewed new JMX drafts. No network/LLM key needed to preview or convert local definitions. [API authoring](docs/API_AUTHORING.md) · [Client workflow](docs/GETTING_STARTED.md) · [Qualification](docs/QUALIFICATION.md).

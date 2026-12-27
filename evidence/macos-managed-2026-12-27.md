@@ -11,3 +11,5 @@ Apple Silicon macOS, Corretto 21, Apache JMeter 5.6.3, pinned Feather Wand 4.1.1
 - Previous v0.8 distributed and Dynatrace qualification remains separate. Independent remote worker setup, arbitrary distributed JMX, actual Dynatrace tenant, wider managed profile, and causal RCA remain unqualified.
 
 All tests used synthetic local endpoints. No real production plan, credentials, private JTL or executable binary was committed.
+
+**Evidence index:** [Current v0.14 qualification](../docs/QUALIFICATION.md). This preserves the original milestone scope, not a rerun of every scenario.

@@ -8,3 +8,5 @@ Apple Silicon macOS, Corretto 21, stock Apache JMeter 5.6.3, pinned Feather Wand
 - Deliberately uncorrelated negative control failed parent/business assertions despite final HTTP 200. Incomplete/overlapping transaction ranges were rejected without draft creation. Duplicate-header ambiguity and cross-origin producer-consumer links were excluded.
 - Final regression: two archive unit tests passed; 54 actual MCP tools discovered; older JSON-to-query native and managed replay, native reporting/JTL/SLA/pacing/error checks, active thread metrics, two actual isolated Chrome recording sessions and reconnect, native GUI revision-checked rename/save/restart passed.
 - This lab does not qualify complex arbitrary HTML, dynamic paths, bearer/auth header imports, cross-origin redirects, mixed query/body, arbitrary JSON types, independent distributed hosts or live Dynatrace tenant. Captures are synthetic and local. No raw HAR, token, JTL, production data or executable binary was committed.
+
+**Evidence index:** [Current v0.14 qualification](../docs/QUALIFICATION.md). This preserves the original milestone scope, not a rerun of every scenario.

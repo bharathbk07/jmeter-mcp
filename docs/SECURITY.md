@@ -23,7 +23,7 @@ This repository is a development experiment. Do not deploy the overlay in a prod
 
 ## Outstanding controls
 
-Authentication does not by itself make destructive or arbitrary test actions safe. The compatibility tool does not authorize execution, and supports only the tested JMeter/Java/backend baseline. Complete loaded-class/dependency inventory, approval handoff for headless mutations, runtime target allowlisting, native HTTP proxy recorder qualification, and authenticated independent distributed-worker identification are still under development.
+Authentication does not by itself make destructive or arbitrary test actions safe. The compatibility tool does not authorize execution, and supports only the tested JMeter/Java/backend baseline. Complete loaded-class/dependency inventory, general-purpose approval UI, broader target/plan allowlisting beyond bounded managed local runs, native HTTP proxy recorder qualification, and authenticated independent distributed-worker identification are still under development.
 
 JMX may include passwords, authorization headers, proprietary URLs, executable Groovy/Java elements, and sensitive test data. Do not include real plans or data, token files, JTLs, keystores, user properties or logs containing secrets in commits. Confirm the upstream telemetry setting is disabled before running a private experiment. A 200 response or process exit code 0 does not guarantee business success.
 
@@ -43,3 +43,7 @@ Report a suspected vulnerability privately to the repository owner; do not post 
 - v0.13 CSV Data Set Config allows only an exact reserved per-worker file property, explicit reviewed header schema, no recycle, stop on EOF and all-thread sharing. Staging checks exact source/manifest/shard digests, row capacity and duplicate rows; optional unique key enforced across all workers. Dataset values are not printed or sent; native JTL may include scoped request URLs, so keep it private. No external upload or arbitrary CSV path.
 
 - v0.14 API definition conversion requires the exact reviewed source digest, explicit target origin, ordered steps and expected HTTP statuses. Preview omits payload values and credentials; Postman scripts, saved auth and unreviewed headers are not imported. Known sensitive literals are replaced by placeholders. Payload import is opt-in; review generated drafts locally before execution. No source server access or automatic execution occurs.
+
+get_test_results and find_correlation_candidates execute the current plan, not passive reads. GUI correlation apply is disabled. Published v0.14 screenshots capture only the isolated synthetic plan/report, with local title path cropped; static schemas and aggregate evidence contain no private raw data or tokens.
+
+**Current v0.14 checkpoint:** [qualification, screenshots and measured results](QUALIFICATION.md).

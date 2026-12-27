@@ -1,0 +1,1809 @@
+[
+  {
+    "name": "add_element",
+    "description": "Adds a new JMeter element of the given type under the specified parent element. GUI mutation requires current expected_instance_id and expected_revision from get_runtime_info.\nPreconditions: parent_id must reference an element returned by get_tree_state; element_type must be a type from the provided schema hierarchy",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "element_type": {
+          "type": "string",
+          "description": "Type from the schema hierarchy, e.g. HTTPSamplerProxy (HTTP Request). Call get_element_schema with that type for valid parent types."
+        },
+        "parent_id": {
+          "type": "string",
+          "description": "Tree-path id of the parent, e.g. 'Test Plan/Thread Group'."
+        },
+        "name": {
+          "type": "string",
+          "description": "Optional name for the new element; a sensible default is used if omitted."
+        },
+        "classname": {
+          "type": "string",
+          "description": "Java Request only: a full JavaSamplerClient class name from list_java_sampler_clients. Defaults to the bundled JavaTest if omitted."
+        },
+        "config": {
+          "type": "object",
+          "description": "Initial properties keyed by their JMeter names or supported aliases. Use scalar values, arrays of strings, or arrays of objects as described by get_element_schema. Required intent must be configured before adding."
+        },
+        "expected_instance_id": {
+          "type": "string",
+          "description": "GUI instance ID"
+        },
+        "expected_revision": {
+          "type": "integer",
+          "description": "Observed GUI plan revision"
+        }
+      },
+      "required": [
+        "element_type",
+        "parent_id",
+        "expected_instance_id",
+        "expected_revision"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "analyze_dynatrace_evidence",
+    "description": "Summarize supplied local JSON trace evidence (normalized rows: traceId, service, durationMs, error). No tenant requests or credentials.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "trace_file": {
+          "type": "string",
+          "description": "Normalized local export JSON"
+        }
+      },
+      "required": [
+        "trace_file"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "analyze_jtl",
+    "description": "Analyze local JMeter CSV JTL response-time percentiles, failures, throughput and per-label results.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "jtl_file": {
+          "type": "string",
+          "description": "Relative CSV JTL path under configured test workspace"
+        },
+        "exclude_labels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Exact sampler labels to exclude, e.g. aggregate transaction rows"
+        }
+      },
+      "required": [
+        "jtl_file"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "analyze_multi_session_correlation",
+    "description": "Compare two or three clean-session HAR captures of the same ordered flow. Report exact same-origin changing JSON strings, response header, unique HTML boundary and cookie candidates propagated downstream, without raw values. Review and holdout business replay required.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "har_files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Two or three independently captured, ordered HAR paths"
+        }
+      },
+      "required": [
+        "har_files"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "apply_correlation",
+    "description": "GUI apply is disabled until the native correlation scan is session-bound. Use the reviewable multi-session HAR analyzer or guarded standalone mode.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true
+    }
+  },
+  {
+    "name": "calculate_workload",
+    "description": "Closed workload sizing using entire measured iteration execution, additional think/post delay or minimum-cycle pacing. No load is executed.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "iteration_seconds": {
+          "type": "number",
+          "description": "Measured whole iteration excluding additional delays"
+        },
+        "think_seconds": {
+          "type": "number",
+          "description": "Extra think time per iteration"
+        },
+        "pacing_seconds": {
+          "type": "number",
+          "description": "Pacing duration"
+        },
+        "pacing_mode": {
+          "type": "string",
+          "description": "minimum_cycle or post_delay"
+        },
+        "target_per_second": {
+          "type": "number",
+          "description": "Target transaction rate"
+        },
+        "transactions_per_iteration": {
+          "type": "integer",
+          "description": "Number of counted transactions per iteration"
+        },
+        "duration_seconds": {
+          "type": "integer",
+          "description": "Steady-state seconds"
+        }
+      },
+      "required": [
+        "iteration_seconds",
+        "think_seconds",
+        "pacing_seconds",
+        "pacing_mode",
+        "target_per_second",
+        "transactions_per_iteration",
+        "duration_seconds"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "compare_baseline",
+    "description": "Compare exact selected baseline and candidate JTL populations. Reports deltas; not statistical proof or automatic release approval.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "baseline_jtl": {
+          "type": "string",
+          "description": "Baseline CSV JTL"
+        },
+        "candidate_jtl": {
+          "type": "string",
+          "description": "Candidate CSV JTL"
+        },
+        "exclude_labels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Exact sampler labels to exclude, e.g. aggregate transaction rows"
+        }
+      },
+      "required": [
+        "baseline_jtl",
+        "candidate_jtl"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "convert_api_definition_to_jmx",
+    "description": "Generate native JMeter draft from an explicitly ordered reviewed API operation selection. Named parent transactions, explicit status/business assertions, JSON extractors, simple parameter bindings; no playback, source credential import or Postman script execution.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "source_file": {
+          "type": "string",
+          "description": "Scoped local OpenAPI JSON/YAML or Postman v2.1 JSON definition"
+        },
+        "source_kind": {
+          "type": "string",
+          "description": "openapi or postman"
+        },
+        "source_sha256": {
+          "type": "string",
+          "description": "Exact reviewed source digest"
+        },
+        "target_origin": {
+          "type": "string",
+          "description": "Explicit reviewed HTTP(S) origin; overrides source hosts, keeps reviewed paths"
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "description": "Ordered steps: request_index, transaction_name, expected_status; optional path_values, bindings, extractors, business_assertions"
+        },
+        "include_payloads": {
+          "type": "boolean",
+          "description": "Explicit opt-in to supported JSON and form payload import"
+        },
+        "output_jmx": {
+          "type": "string",
+          "description": "New scoped native JMX draft"
+        }
+      },
+      "required": [
+        "source_file",
+        "source_kind",
+        "source_sha256",
+        "target_origin",
+        "steps",
+        "output_jmx"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "convert_har_to_jmx",
+    "description": "Use the existing HAR importer and native JMeter SaveService to generate a new one-user JMX draft, without opening or running it. Credentials omitted; payload import opt-in.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "har_file": {
+          "type": "string",
+          "description": "Scoped HAR input"
+        },
+        "output_jmx": {
+          "type": "string",
+          "description": "New JMX draft output"
+        },
+        "include_payloads": {
+          "type": "boolean",
+          "description": "Opt in to redacted JSON and form payload import; non-JSON raw bodies omitted"
+        },
+        "transaction_name": {
+          "type": "string",
+          "description": "Business transaction name; default TXN_01_Recorded_Journey"
+        },
+        "transaction_ranges": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "description": "Named ranges: name, start_request, end_request inclusive original HAR indexes; cover imported requests in order"
+        },
+        "har_files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Optional 2 or 3 fresh-session HARs, conversion HAR first; generate exact native correlation drafts"
+        },
+        "business_assertions": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "description": "Explicit business assertion objects: request_index, json_path, expected string"
+        }
+      },
+      "required": [
+        "har_file",
+        "output_jmx"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "delete_element",
+    "description": "Deletes an element (and, with force, its subtree) from the test plan. GUI mutation requires current expected_instance_id and expected_revision from get_runtime_info.\nPreconditions: element_id must reference an element returned by get_tree_state; the Test Plan (tree root) cannot be deleted",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "element_id": {
+          "type": "string",
+          "description": "Tree-path id of the element to delete, e.g. 'Test Plan/Thread Group/HTTP Request'."
+        },
+        "force": {
+          "type": "boolean",
+          "description": "Set true to delete an element that still has children (deletes the whole subtree)."
+        },
+        "expected_instance_id": {
+          "type": "string",
+          "description": "GUI instance ID"
+        },
+        "expected_revision": {
+          "type": "integer",
+          "description": "Observed GUI plan revision"
+        }
+      },
+      "required": [
+        "element_id",
+        "expected_instance_id",
+        "expected_revision"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true
+    }
+  },
+  {
+    "name": "duplicate_element",
+    "description": "Duplicates an element (and its subtree) as a new sibling immediately after it, under the same parent - the same result as JMeter's own Copy+Paste/Duplicate menu command. GUI mutation requires current expected_instance_id and expected_revision from get_runtime_info.\nPreconditions: element_id must reference an element returned by get_tree_state; the Test Plan (tree root) cannot be duplicated",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "element_id": {
+          "type": "string",
+          "description": "Tree-path id of the element to duplicate."
+        },
+        "expected_instance_id": {
+          "type": "string",
+          "description": "GUI instance ID"
+        },
+        "expected_revision": {
+          "type": "integer",
+          "description": "Observed GUI plan revision"
+        }
+      },
+      "required": [
+        "element_id",
+        "expected_instance_id",
+        "expected_revision"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "export_dynatrace_rca_spans",
+    "description": "With explicit approval, export only normalized scoped span IDs, parent IDs, service, start/duration and error flag for exact trace IDs from the configured tenant. Writes a new private local JSON, no raw response/logs returned.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "trace_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "1-20 exact 32-hex trace IDs from authorized tests"
+        },
+        "start_time": {
+          "type": "string",
+          "description": "ISO-8601 UTC start, at most 1 hour before end"
+        },
+        "end_time": {
+          "type": "string",
+          "description": "ISO-8601 UTC end"
+        },
+        "output_file": {
+          "type": "string",
+          "description": "New private scoped JSON for investigate_trace_linked_results"
+        }
+      },
+      "required": [
+        "trace_ids",
+        "start_time",
+        "end_time",
+        "output_file"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true
+    }
+  },
+  {
+    "name": "find_correlation_candidates",
+    "description": "Replays the current test plan once (forced to 1 thread/1 loop, regardless of its own configured thread/loop counts) and detects dynamic values - session ids, CSRF tokens, auth codes, etc. - whose value from one sampler's response is reused by a later sampler's request. Returns each finding with a 1-based candidate id, the variable name it would be extracted into, its source sampler, and which later sampler(s) reuse it. Does not modify the test plan - call apply_correlation afterwards with the ids you want to keep to actually add the extractor and rewrite the reusing sampler(s).\nPreconditions: A test plan must be open (see get_tree_state); no test may currently be running (see stop_test) - this tool runs its own probe",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "generate_html_dashboard",
+    "description": "Generate the original Apache JMeter HTML report from a local completed CSV JTL, into a new workspace directory. No load execution.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "jtl_file": {
+          "type": "string",
+          "description": "Relative CSV JTL path under configured test workspace"
+        },
+        "output_dir": {
+          "type": "string",
+          "description": "New directory relative to configured workspace"
+        }
+      },
+      "required": [
+        "jtl_file",
+        "output_dir"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "get_distributed_check_status",
+    "description": "Get reconnectable status and separate parent/HTTP counts for the selected local distributed check.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "description": "Exact run ID"
+        }
+      },
+      "required": [
+        "run_id"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "get_element_children",
+    "description": "Returns the direct children of the element identified by element_id.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "element_id": {
+          "type": "string",
+          "description": "Tree-path id of the target element, e.g. 'Test Plan/Thread Group'."
+        }
+      },
+      "required": [
+        "element_id"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true
+    }
+  },
+  {
+    "name": "get_element_config",
+    "description": "Returns the properties of the element identified by element_id.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "element_id": {
+          "type": "string",
+          "description": "Tree-path id of the target element, e.g. 'Test Plan/Thread Group'."
+        }
+      },
+      "required": [
+        "element_id"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true
+    }
+  },
+  {
+    "name": "get_element_schema",
+    "description": "Returns valid parents and common property keys for a catalogued JMeter element type.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "element_type": {
+          "type": "string",
+          "description": "Type from the schema hierarchy, e.g. HTTPSamplerProxy (HTTP Request), not an element name or tree-path id. For an existing element's actual properties, use get_element_config with its element_id."
+        }
+      },
+      "required": [
+        "element_type"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true
+    }
+  },
+  {
+    "name": "get_execution_metrics",
+    "description": "Live native JVM thread counters and optional observed CSV JTL snapshot. JTL metrics are flushed rows only; without a JTL no sample rates are claimed.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "jtl_file": {
+          "type": "string",
+          "description": "Optional currently written CSV JTL in configured workspace"
+        },
+        "exclude_labels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Exact sampler labels to exclude, e.g. aggregate transaction rows"
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "get_managed_distributed_status",
+    "description": "Poll exact managed distributed run ID for native controller and per-worker observed HTTP/transaction results.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "description": "Exact distributed run ID"
+        }
+      },
+      "required": [
+        "run_id"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "get_managed_run_status",
+    "description": "Poll exact owned run ID: active threads, separate parent transaction TPS and HTTP RPS, observed errors, p95 and native JTL.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "description": "Exact run ID"
+        }
+      },
+      "required": [
+        "run_id"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "get_recording_status",
+    "description": "Read reconnectable browser capture status. Does not read HAR payloads.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "get_runtime_info",
+    "description": "Read JMeter runtime version, Java version, bridge version, instance ID, mode and tool capabilities. Does not edit or run a plan.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    },
+    "annotations": {
+      "readOnlyHint": true
+    }
+  },
+  {
+    "name": "get_test_results",
+    "description": "Runs the current test plan in a private embedded engine (independent of whatever listeners are already in the plan) and blocks until it finishes or times out, then reports back total/passed/failed sample counts and up to 20 failure details directly. Runs Thread Groups exactly as configured (no forced thread/loop overrides) - unlike run_test, this does not return immediately, so use it when you need actual pass/fail results back rather than just triggering a run. Fails if a test (started via this tool or run_test) is already in progress - call stop_test first.\nPreconditions: A test plan must be open (see get_tree_state); no other test may currently be running (see stop_test)",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "timeout_seconds": {
+          "type": "integer",
+          "description": "Max seconds to wait for the run to finish (default 300, max 3600). If exceeded, the run is stopped and whatever results were collected so far are reported, flagged as timed out."
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "get_tree_state",
+    "description": "Returns a compact, depth-limited snapshot of the test plan tree with element ids.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "depth": {
+          "type": "integer",
+          "description": "Levels below root to include (default 2; negative = full)."
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": true
+    }
+  },
+  {
+    "name": "import_plan_content",
+    "description": "Replaces the entire current test plan with a complete JMX document passed as text (the XML a .jmx file contains, root element <jmeterTestPlan>). Use it to create a whole plan in one step instead of many add_element calls. The imported plan has no file until save_plan is called with a file_path. If the current plan has unsaved changes, call save_plan first, or re-call this with force=true to discard them. Fails while a test is running - call stop_test first. Content is limited to 1 MiB. GUI mutation requires current expected_instance_id and expected_revision from get_runtime_info.\nPreconditions: no test may currently be running (see stop_test)",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "jmx_content": {
+          "type": "string",
+          "description": "Complete JMX XML document with root element <jmeterTestPlan>. Must not contain a DOCTYPE."
+        },
+        "force": {
+          "type": "boolean",
+          "description": "Set true to discard unsaved changes in the current test plan and open anyway."
+        },
+        "expected_instance_id": {
+          "type": "string",
+          "description": "GUI instance ID"
+        },
+        "expected_revision": {
+          "type": "integer",
+          "description": "Observed GUI plan revision"
+        }
+      },
+      "required": [
+        "jmx_content",
+        "expected_instance_id",
+        "expected_revision"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true
+    }
+  },
+  {
+    "name": "investigate_errors",
+    "description": "Group failed samples by sampler and response code, with ranked p95 evidence. No raw response body or speculative root cause.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "jtl_file": {
+          "type": "string",
+          "description": "Relative CSV JTL path under configured test workspace"
+        },
+        "exclude_labels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Exact sampler labels to exclude, e.g. aggregate transaction rows"
+        }
+      },
+      "required": [
+        "jtl_file"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "investigate_trace_linked_results",
+    "description": "Join managed trace-link metadata or explicit trace-ID JTL to normalized backend span export using exact trace IDs and request time windows; compare same-label impacted/healthy evidence, dependency overlap, optional correlated log/resource observations. No tenant calls, raw log content or causal proof.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "trace_links_file": {
+          "type": "string",
+          "description": "Scoped managed trace-links.json; choose this or jtl_file"
+        },
+        "jtl_file": {
+          "type": "string",
+          "description": "Scoped CSV JTL with unique trace_id column"
+        },
+        "trace_id_column": {
+          "type": "string",
+          "description": "Explicit JTL trace column; defaults to trace_id"
+        },
+        "timestamp_convention": {
+          "type": "string",
+          "description": "JTL epoch milliseconds: start (default) or end"
+        },
+        "span_file": {
+          "type": "string",
+          "description": "Scoped normalized span JSON array or object with spans array"
+        },
+        "slow_ms": {
+          "type": "number",
+          "description": "Slow HTTP threshold; failures always included"
+        },
+        "clock_tolerance_ms": {
+          "type": "integer",
+          "description": "0..5000 ms clock tolerance (default 250)"
+        },
+        "resource_file": {
+          "type": "string",
+          "description": "Optional normalized service metric breach windows"
+        },
+        "log_file": {
+          "type": "string",
+          "description": "Optional normalized exact trace/service/error log timestamps"
+        }
+      },
+      "required": [
+        "span_file",
+        "slow_ms"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "list_java_sampler_clients",
+    "description": "Lists the full class names of loadable Java Request clients on this JMeter installation and the current Test Plan's classpath. Use before choosing a classname.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    },
+    "annotations": {
+      "readOnlyHint": true
+    }
+  },
+  {
+    "name": "move_element",
+    "description": "Moves an element to become the last child of another element. GUI mutation requires current expected_instance_id and expected_revision from get_runtime_info.\nPreconditions: both ids must reference elements returned by get_tree_state; an element cannot be moved onto itself or one of its descendants",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "element_id": {
+          "type": "string",
+          "description": "Tree-path id of the element to move."
+        },
+        "new_parent_id": {
+          "type": "string",
+          "description": "Tree-path id of the destination parent element."
+        },
+        "expected_instance_id": {
+          "type": "string",
+          "description": "GUI instance ID"
+        },
+        "expected_revision": {
+          "type": "integer",
+          "description": "Observed GUI plan revision"
+        }
+      },
+      "required": [
+        "element_id",
+        "new_parent_id",
+        "expected_instance_id",
+        "expected_revision"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true
+    }
+  },
+  {
+    "name": "open_plan",
+    "description": "Opens a .jmx file, replacing the entire current test plan - the same action as JMeter's own 'Open' toolbar button. This is destructive to whatever is currently in the tree: if it has unsaved changes, call save_plan first, or re-call this with force=true to discard them. Fails while a test is running - call stop_test first. GUI mutation requires current expected_instance_id and expected_revision from get_runtime_info.\nPreconditions: no test may currently be running (see stop_test)",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "file_path": {
+          "type": "string",
+          "description": "Path to the .jmx file to open."
+        },
+        "force": {
+          "type": "boolean",
+          "description": "Set true to discard unsaved changes in the current test plan and open anyway."
+        },
+        "expected_instance_id": {
+          "type": "string",
+          "description": "GUI instance ID"
+        },
+        "expected_revision": {
+          "type": "integer",
+          "description": "Observed GUI plan revision"
+        }
+      },
+      "required": [
+        "file_path",
+        "expected_instance_id",
+        "expected_revision"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true
+    }
+  },
+  {
+    "name": "parameterize_values",
+    "description": "Scans a selected element and subtree for hard-coded parameterization candidates. Without values (or with an empty array), returns candidates without changing the plan or files. To apply, provide values as [{value: string, variableName: string}] and filename. Writes a UTF-8 CSV header and data row, replaces bounded values with ${variableName}, and adds or reuses a core CSV Data Set Config. Existing CSV rows are preserved when appending columns. File changes require confirmation; failed applies restore the file and plan. Disk files are not undone by Ctrl+Z. GUI mutation requires current expected_instance_id and expected_revision from get_runtime_info.\nPreconditions: The scope must be inside a Thread Group. Scan first and select current candidate values.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "element_id": {
+          "type": "string",
+          "description": "Tree-path id of the scope, as returned by get_tree_state."
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "description": "Optional selected candidates: [{value: string, variableName: string}]. Omit for a dry run."
+        },
+        "filename": {
+          "type": "string",
+          "description": "Required for apply. Relative to the saved .jmx directory; unsaved plans require an absolute path."
+        },
+        "delimiter": {
+          "type": "string",
+          "description": "One delimiter character, default comma."
+        },
+        "recycle": {
+          "type": "boolean",
+          "description": "Recycle on EOF, default true."
+        },
+        "stopThread": {
+          "type": "boolean",
+          "description": "Stop thread on EOF, default false."
+        },
+        "shareMode": {
+          "type": "string",
+          "description": "Sharing mode, default shareMode.all. Reused configs preserve their consumer settings.",
+          "enum": [
+            "shareMode.all",
+            "shareMode.group",
+            "shareMode.thread"
+          ]
+        },
+        "expected_instance_id": {
+          "type": "string",
+          "description": "GUI instance ID"
+        },
+        "expected_revision": {
+          "type": "integer",
+          "description": "Observed GUI plan revision"
+        }
+      },
+      "required": [
+        "element_id"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true
+    }
+  },
+  {
+    "name": "partition_worker_csv",
+    "description": "Create private local round-robin worker CSV shards and a checksum manifest after exact reviewed source digest. No files overwritten or transmitted.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "csv_file": {
+          "type": "string",
+          "description": "Scoped UTF-8 comma-delimited test-data CSV"
+        },
+        "worker_count": {
+          "type": "integer",
+          "description": "2..100 intended worker shards"
+        },
+        "has_header": {
+          "type": "boolean",
+          "description": "Whether first record is the header"
+        },
+        "source_sha256": {
+          "type": "string",
+          "description": "Exact preview SHA-256"
+        },
+        "output_dir": {
+          "type": "string",
+          "description": "New scoped private directory"
+        }
+      },
+      "required": [
+        "csv_file",
+        "worker_count",
+        "has_header",
+        "source_sha256",
+        "output_dir"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true
+    }
+  },
+  {
+    "name": "prepare_managed_csv_plan",
+    "description": "Create a new native JMX draft with one managed CSV Data Set Config and reviewed header variable names; original JMX unchanged. Existing request values may reference matching variables. No data copied or test run.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "plan_file": {
+          "type": "string",
+          "description": "Saved JMX matching managed local profile without CSV config"
+        },
+        "output_jmx": {
+          "type": "string",
+          "description": "New scoped JMX output"
+        },
+        "variable_names": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Exact ordered CSV header/variable names"
+        }
+      },
+      "required": [
+        "plan_file",
+        "output_jmx",
+        "variable_names"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "preview_api_definition",
+    "description": "Read bounded local API definition metadata and exact source digest, without fetching URLs, script execution, variable values, request bodies or auth credentials.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "source_file": {
+          "type": "string",
+          "description": "Scoped local OpenAPI JSON/YAML or Postman v2.1 JSON definition"
+        },
+        "source_kind": {
+          "type": "string",
+          "description": "openapi or postman"
+        }
+      },
+      "required": [
+        "source_file",
+        "source_kind"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "preview_dynatrace_rca_query",
+    "description": "Preview exact bounded Grail query for normalized span IDs, parent IDs and timing for trace-linked RCA; no tenant access.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "trace_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "1-20 exact 32-hex trace IDs from authorized tests"
+        },
+        "start_time": {
+          "type": "string",
+          "description": "ISO-8601 UTC start, at most 1 hour before end"
+        },
+        "end_time": {
+          "type": "string",
+          "description": "ISO-8601 UTC end"
+        }
+      },
+      "required": [
+        "trace_ids",
+        "start_time",
+        "end_time"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "preview_dynatrace_trace_query",
+    "description": "Preview bounded read-only Grail DQL and requested time window; does not contact a tenant.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "trace_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "1-20 exact 32-hex trace IDs from authorized tests"
+        },
+        "start_time": {
+          "type": "string",
+          "description": "ISO-8601 UTC start, at most 1 hour before end"
+        },
+        "end_time": {
+          "type": "string",
+          "description": "ISO-8601 UTC end"
+        }
+      },
+      "required": [
+        "trace_ids",
+        "start_time",
+        "end_time"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "preview_managed_distributed_run",
+    "description": "Review the exact saved JMX and multiply the bounded per-worker workload across the selected local workers; no execution.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "plan_file": {
+          "type": "string",
+          "description": "Saved scoped native JMX, managed loopback HTTP profile"
+        },
+        "worker_count": {
+          "type": "integer",
+          "description": "1 or 2 local TLS workers; full group per worker"
+        },
+        "data_manifest_file": {
+          "type": "string",
+          "description": "Scoped worker CSV partition manifest"
+        },
+        "unique_key_column": {
+          "type": "string",
+          "description": "Optional unique identity column"
+        }
+      },
+      "required": [
+        "plan_file",
+        "worker_count"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "preview_managed_run",
+    "description": "Read and validate the exact saved JMX and digest; no execution. Bounded local HTTP profile only; operator must configure the exact authorized origin.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "plan_file": {
+          "type": "string",
+          "description": "Scoped saved JMX in explicit workspace"
+        },
+        "data_file": {
+          "type": "string",
+          "description": "Scoped CSV for managed data plan"
+        },
+        "unique_key_column": {
+          "type": "string",
+          "description": "Optional unique identity column"
+        }
+      },
+      "required": [
+        "plan_file"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "preview_worker_csv_partition",
+    "description": "Read local CSV metadata only; no row values returned. Preview deterministic balanced non-overlapping record allocation and duplicate-row count.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "csv_file": {
+          "type": "string",
+          "description": "Scoped UTF-8 comma-delimited test-data CSV"
+        },
+        "worker_count": {
+          "type": "integer",
+          "description": "2..100 intended worker shards"
+        },
+        "has_header": {
+          "type": "boolean",
+          "description": "Whether first record is the header"
+        }
+      },
+      "required": [
+        "csv_file",
+        "worker_count",
+        "has_header"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "query_dynatrace_trace_evidence",
+    "description": "With explicit approval, query only the supplied trace IDs and timeframe in the operator-configured Dynatrace SaaS tenant. Returns aggregate service evidence, not raw spans or causal proof.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "trace_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "1-20 exact 32-hex trace IDs from authorized tests"
+        },
+        "start_time": {
+          "type": "string",
+          "description": "ISO-8601 UTC start, at most 1 hour before end"
+        },
+        "end_time": {
+          "type": "string",
+          "description": "ISO-8601 UTC end"
+        }
+      },
+      "required": [
+        "trace_ids",
+        "start_time",
+        "end_time"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true
+    }
+  },
+  {
+    "name": "rename_element",
+    "description": "Renames an element. GUI mutation requires current expected_instance_id and expected_revision from get_runtime_info.\nPreconditions: element_id must reference an element returned by get_tree_state; new_name must not be blank",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "element_id": {
+          "type": "string",
+          "description": "Tree-path id of the element to rename, e.g. 'Test Plan/Thread Group'."
+        },
+        "new_name": {
+          "type": "string",
+          "description": "The new name for the element."
+        },
+        "expected_instance_id": {
+          "type": "string",
+          "description": "GUI instance ID"
+        },
+        "expected_revision": {
+          "type": "integer",
+          "description": "Observed GUI plan revision"
+        }
+      },
+      "required": [
+        "element_id",
+        "new_name",
+        "expected_instance_id",
+        "expected_revision"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "reorder_element",
+    "description": "Repositions an element among its current siblings (0-based new_index), without changing its parent. Complements move_element, which always appends as the last child of a (possibly different) parent. GUI mutation requires current expected_instance_id and expected_revision from get_runtime_info.\nPreconditions: element_id must reference an element returned by get_tree_state; new_index must be within [0, sibling count - 1]",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "element_id": {
+          "type": "string",
+          "description": "Tree-path id of the element to reposition."
+        },
+        "new_index": {
+          "type": "integer",
+          "description": "0-based position among the element's current siblings to move it to."
+        },
+        "expected_instance_id": {
+          "type": "string",
+          "description": "GUI instance ID"
+        },
+        "expected_revision": {
+          "type": "integer",
+          "description": "Observed GUI plan revision"
+        }
+      },
+      "required": [
+        "element_id",
+        "new_index",
+        "expected_instance_id",
+        "expected_revision"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "run_test",
+    "description": "Starts running the current test plan - the same action as JMeter's own 'Start' toolbar button. Returns immediately once the run is triggered; it does not wait for the test to finish or report pass/fail results itself. Check whatever listeners (View Results Tree, Summary Report, ...) are in the plan for outcomes, and use stop_test to stop it. Fails if a test is already running - call stop_test first. There is no wait/sleep tool: do NOT call stop_test right after this to fake a fixed duration - it will stop the test within milliseconds, before anything meaningful runs. For a timed run, set the Thread Group's 'ThreadGroup.scheduler'=true and 'ThreadGroup.duration'=<seconds> via update_element_property before calling run_test, and let JMeter stop it itself.\nPreconditions: A test plan must be open (see get_tree_state)",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "save_plan",
+    "description": "Saves the current test plan to a .jmx file - the same action as JMeter's own 'Save'/'Save As' toolbar buttons. If file_path is omitted, saves back to the plan's already-associated file (fails if it has never been saved before). Adds a .jmx extension automatically if missing. GUI mutation requires current expected_instance_id and expected_revision from get_runtime_info.\nPreconditions: A test plan must be open (see get_tree_state)",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "file_path": {
+          "type": "string",
+          "description": "Absolute or relative path to save the .jmx file to. Optional if the plan already has an associated file (e.g. it was opened via open_plan or saved before)."
+        },
+        "expected_instance_id": {
+          "type": "string",
+          "description": "GUI instance ID"
+        },
+        "expected_revision": {
+          "type": "integer",
+          "description": "Observed GUI plan revision"
+        }
+      },
+      "required": [
+        "expected_instance_id",
+        "expected_revision"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "set_property_list",
+    "description": "Replaces a flat string-list property (currently ResponseAssertion's Asserion.test_strings patterns) with the given values, in full. For structured lists (HeaderManager.headers, Arguments.arguments, HTTPsampler.Arguments, AuthManager.auth_list), use set_structured_property_list instead. GUI mutation requires current expected_instance_id and expected_revision from get_runtime_info.\nPreconditions: element_id must reference an element returned by get_tree_state; property must be a flat string-list property for that element type (see get_element_schema); structured lists like headers or arguments are not supported",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "element_id": {
+          "type": "string",
+          "description": "Tree-path id of the element, e.g. 'Test Plan/Thread Group/HTTP Request/Response Assertion'."
+        },
+        "property": {
+          "type": "string",
+          "description": "JMeter list property key, e.g. Asserion.test_strings."
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The full JSON array of strings, e.g. [\"200\", \"201\"]; replaces existing entries. An empty array clears it."
+        },
+        "expected_instance_id": {
+          "type": "string",
+          "description": "GUI instance ID"
+        },
+        "expected_revision": {
+          "type": "integer",
+          "description": "Observed GUI plan revision"
+        }
+      },
+      "required": [
+        "element_id",
+        "property",
+        "values",
+        "expected_instance_id",
+        "expected_revision"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "set_structured_property_list",
+    "description": "Replaces a structured list property (HTTP headers, User Defined Variables/HTTP parameters, an HTTP Request's own parameters, or HTTP Authorization entries) with the given entries, in full. Each entry's expected fields depend on 'property': HeaderManager.headers, Arguments.arguments and HTTPsampler.Arguments expect {name, value} (header names cannot be blank); AuthManager.auth_list expects {url, username, password, domain, realm, mechanism} (mechanism is one of BASIC_DIGEST, BASIC, DIGEST, KERBEROS). GUI mutation requires current expected_instance_id and expected_revision from get_runtime_info.\nPreconditions: element_id must reference an element returned by get_tree_state; property must be a supported structured list property for that element type (see get_element_schema); flat string lists like a Response Assertion's patterns are not supported here - use set_property_list",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "element_id": {
+          "type": "string",
+          "description": "Tree-path id of the element, e.g. 'Test Plan/Thread Group/HTTP Request/HTTP Header Manager'."
+        },
+        "property": {
+          "type": "string",
+          "description": "JMeter structured list property key, e.g. HeaderManager.headers."
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "description": "A JSON array of objects, e.g. [{\"name\":\"Accept\",\"value\":\"application/json\"}] for headers. Replaces existing entries; [] clears the list. See the tool description for the fields each entry needs."
+        },
+        "expected_instance_id": {
+          "type": "string",
+          "description": "GUI instance ID"
+        },
+        "expected_revision": {
+          "type": "integer",
+          "description": "Observed GUI plan revision"
+        }
+      },
+      "required": [
+        "element_id",
+        "property",
+        "entries",
+        "expected_instance_id",
+        "expected_revision"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "start_browser_recording",
+    "description": "Start an approved disposable Playwright browser HAR recording. Local loopback by default; explicit operator-configured origin for other test hosts. No global proxy changes. Returns reconnectable recording ID.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "start_url": {
+          "type": "string",
+          "description": "Authorized starting URL"
+        },
+        "har_file": {
+          "type": "string",
+          "description": "New HAR output in configured workspace"
+        },
+        "duration_seconds": {
+          "type": "integer",
+          "description": "10..120 second recording window"
+        },
+        "headless": {
+          "type": "boolean",
+          "description": "True for scripted recording; default visible browser"
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "description": "Optional approved click/fill/wait_text steps; no script evaluation"
+        }
+      },
+      "required": [
+        "start_url",
+        "har_file",
+        "duration_seconds"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true
+    }
+  },
+  {
+    "name": "start_local_distributed_check",
+    "description": "Run an approved native JMeter TLS RMI smoke test with 1-2 separate local worker processes, one user each, fixed generated localhost test and missing-worker negative. Does not execute a user plan.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "worker_count": {
+          "type": "integer",
+          "description": "1 or 2 loopback workers"
+        },
+        "output_dir": {
+          "type": "string",
+          "description": "New scoped result directory"
+        }
+      },
+      "required": [
+        "worker_count",
+        "output_dir"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true
+    }
+  },
+  {
+    "name": "start_managed_distributed_run",
+    "description": "Execute an exact reviewed and explicitly approved saved JMX on 1 or 2 owned local native TLS workers. Reconcile every worker independently; no external hosts.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "plan_file": {
+          "type": "string",
+          "description": "Saved scoped native JMX, managed loopback HTTP profile"
+        },
+        "worker_count": {
+          "type": "integer",
+          "description": "1 or 2 local TLS workers; full group per worker"
+        },
+        "plan_sha256": {
+          "type": "string",
+          "description": "Exact reviewed digest"
+        },
+        "expected_total_threads": {
+          "type": "integer",
+          "description": "Explicit aggregate users after multiplication"
+        },
+        "output_dir": {
+          "type": "string",
+          "description": "New private scoped result directory"
+        },
+        "timeout_seconds": {
+          "type": "integer",
+          "description": "5..120 second controller budget"
+        },
+        "data_manifest_file": {
+          "type": "string",
+          "description": "Scoped worker CSV partition manifest"
+        },
+        "data_manifest_sha256": {
+          "type": "string",
+          "description": "Exact reviewed manifest digest"
+        },
+        "unique_key_column": {
+          "type": "string",
+          "description": "Optional unique identity column"
+        }
+      },
+      "required": [
+        "plan_file",
+        "worker_count",
+        "plan_sha256",
+        "expected_total_threads",
+        "output_dir",
+        "timeout_seconds"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true
+    }
+  },
+  {
+    "name": "start_managed_run",
+    "description": "Start an explicitly approved native JMeter child run from exact reviewed plan digest; bounded local HTTP profile, separate GUI/session, reconnectable ID and native JTL.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "plan_file": {
+          "type": "string",
+          "description": "Scoped saved JMX in explicit workspace"
+        },
+        "plan_sha256": {
+          "type": "string",
+          "description": "Exact reviewed preview digest"
+        },
+        "output_dir": {
+          "type": "string",
+          "description": "New scoped private result directory"
+        },
+        "timeout_seconds": {
+          "type": "integer",
+          "description": "5..120 second native hard deadline"
+        },
+        "trace_context": {
+          "type": "boolean",
+          "description": "Explicit opt-in: generate unique W3C sampled traceparent headers and private trace-link metadata; default false"
+        },
+        "data_file": {
+          "type": "string",
+          "description": "Scoped CSV for managed data plan"
+        },
+        "data_sha256": {
+          "type": "string",
+          "description": "Exact reviewed dataset digest"
+        },
+        "unique_key_column": {
+          "type": "string",
+          "description": "Optional unique identity column"
+        }
+      },
+      "required": [
+        "plan_file",
+        "plan_sha256",
+        "output_dir",
+        "timeout_seconds"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true
+    }
+  },
+  {
+    "name": "stop_browser_recording",
+    "description": "Stop the exact selected browser recording and flush its HAR.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "recording_id": {
+          "type": "string",
+          "description": "Exact recording ID from status/start"
+        }
+      },
+      "required": [
+        "recording_id"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "stop_local_distributed_check",
+    "description": "Stop only the selected owned local test and its ephemeral native workers.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "description": "Exact run ID"
+        }
+      },
+      "required": [
+        "run_id"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "stop_managed_distributed_run",
+    "description": "Stop exact owned distributed controller and all its ephemeral worker processes.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "description": "Exact distributed run ID"
+        }
+      },
+      "required": [
+        "run_id"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "stop_managed_run",
+    "description": "Gracefully stop only the exact MCP-owned child run.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "description": "Exact run ID"
+        }
+      },
+      "required": [
+        "run_id"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "stop_test",
+    "description": "Stops the currently running test - the same action as JMeter's own 'Stop'/'Shutdown' toolbar buttons. If nothing is running, reports that instead of dispatching anything. Do not call this immediately after run_test to approximate a fixed run duration - there is no delay between the two calls, so the test would be stopped within milliseconds of starting. For a timed run, configure the Thread Group's scheduler duration instead (see run_test's description).\nPreconditions: A test plan must be open (see get_tree_state)",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "force": {
+          "type": "boolean",
+          "description": "false (default): graceful Stop, waits for in-flight samples to finish. true: Shutdown, interrupts in-flight samples immediately."
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "toggle_element",
+    "description": "Enables or disables a JMeter element (disabled elements are skipped when the test runs). GUI mutation requires current expected_instance_id and expected_revision from get_runtime_info.\nPreconditions: element_id must reference an element returned by get_tree_state",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "element_id": {
+          "type": "string",
+          "description": "Tree-path id of the element, e.g. 'Test Plan/Thread Group/HTTP Request'."
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "true to enable the element, false to disable it."
+        },
+        "expected_instance_id": {
+          "type": "string",
+          "description": "GUI instance ID"
+        },
+        "expected_revision": {
+          "type": "integer",
+          "description": "Observed GUI plan revision"
+        }
+      },
+      "required": [
+        "element_id",
+        "enabled",
+        "expected_instance_id",
+        "expected_revision"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "update_element_property",
+    "description": "Sets a single scalar property on an existing JMeter element. Use set_property_list for Response Assertion patterns or set_structured_property_list for headers, arguments and authorization entries. GUI mutation requires current expected_instance_id and expected_revision from get_runtime_info.\nPreconditions: element_id must reference an element returned by get_tree_state; property must be a valid property key for that element type (see get_element_schema)",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "element_id": {
+          "type": "string",
+          "description": "Tree-path id of the element, e.g. 'Test Plan/Thread Group/HTTP Request'."
+        },
+        "property": {
+          "type": "string",
+          "description": "JMeter property key, e.g. HTTPSampler.path or HTTPSampler.domain."
+        },
+        "value": {
+          "type": "string",
+          "description": "New value for the property. Blank is allowed for text and some optional settings (e.g. HTTP port or ThreadGroup.delay); required numeric and boolean keys need a value."
+        },
+        "expected_instance_id": {
+          "type": "string",
+          "description": "GUI instance ID"
+        },
+        "expected_revision": {
+          "type": "integer",
+          "description": "Observed GUI plan revision"
+        }
+      },
+      "required": [
+        "element_id",
+        "property",
+        "value",
+        "expected_instance_id",
+        "expected_revision"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "validate_distributed_manifest",
+    "description": "Check explicit local controller/worker manifest compatibility and thread allocation. Does not contact hosts or verify RMI/TLS health.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "manifest_file": {
+          "type": "string",
+          "description": "Scoped worker manifest JSON"
+        },
+        "expected_total_threads": {
+          "type": "integer",
+          "description": "Approved aggregate threads"
+        }
+      },
+      "required": [
+        "manifest_file",
+        "expected_total_threads"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "validate_sla",
+    "description": "Evaluate run-level SLA on a selected CSV JTL, with minimum sample evidence and no mutation.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "jtl_file": {
+          "type": "string",
+          "description": "Relative CSV JTL path under configured test workspace"
+        },
+        "exclude_labels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Exact sampler labels to exclude, e.g. aggregate transaction rows"
+        },
+        "min_samples": {
+          "type": "integer",
+          "description": "Minimum eligible rows"
+        },
+        "max_p95_ms": {
+          "type": "number",
+          "description": "Maximum p95 milliseconds"
+        },
+        "max_error_pct": {
+          "type": "number",
+          "description": "Maximum error percent"
+        },
+        "min_samples_per_second": {
+          "type": "number",
+          "description": "Minimum samples per second"
+        }
+      },
+      "required": [
+        "jtl_file",
+        "min_samples"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false
+    }
+  }
+]

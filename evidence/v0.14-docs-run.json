@@ -1,0 +1,95 @@
+{
+  "checkpoint": "0.14.0",
+  "date": "2026-12-27",
+  "runtime": "Apache JMeter 5.6.3 / Java 21 / Apple Silicon macOS",
+  "bridgeToolsDiscovered": 60,
+  "syntheticLoopbackOnly": true,
+  "artifactSha256": "69e676c1e0f9c447a1708d7a5f9259cdc679f258a97296f38aed44fef077be46",
+  "runs": {
+    "openapi": {
+      "state": "completed",
+      "businessPassed": true,
+      "http": {
+        "count": 2,
+        "errors": 0,
+        "p95Ms": 25,
+        "averageMs": 13.0
+      },
+      "transactions": {
+        "count": 2,
+        "errors": 0,
+        "p95Ms": 25,
+        "averageMs": 13.0
+      },
+      "activeThreadsAtEnd": 0
+    },
+    "postman": {
+      "state": "completed",
+      "businessPassed": true,
+      "http": {
+        "count": 2,
+        "errors": 0,
+        "p95Ms": 25,
+        "averageMs": 13.5
+      },
+      "transactions": {
+        "count": 2,
+        "errors": 0,
+        "p95Ms": 25,
+        "averageMs": 13.5
+      },
+      "activeThreadsAtEnd": 0
+    },
+    "expected_404": {
+      "state": "completed",
+      "businessPassed": true,
+      "http": {
+        "count": 1,
+        "errors": 0,
+        "p95Ms": 17,
+        "averageMs": 17.0
+      },
+      "transactions": {
+        "count": 1,
+        "errors": 0,
+        "p95Ms": 17,
+        "averageMs": 17.0
+      },
+      "activeThreadsAtEnd": 0
+    },
+    "urlencoded_form": {
+      "state": "completed",
+      "businessPassed": true,
+      "http": {
+        "count": 1,
+        "errors": 0,
+        "p95Ms": 23,
+        "averageMs": 23.0
+      },
+      "transactions": {
+        "count": 1,
+        "errors": 0,
+        "p95Ms": 23,
+        "averageMs": 23.0
+      },
+      "activeThreadsAtEnd": 0
+    },
+    "har": {
+      "state": "completed",
+      "businessPassed": true,
+      "http": {
+        "count": 2,
+        "errors": 0,
+        "p95Ms": 523,
+        "averageMs": 514.5
+      },
+      "transactions": {
+        "count": 1,
+        "errors": 0,
+        "p95Ms": 1029,
+        "averageMs": 1029.0
+      },
+      "activeThreadsAtEnd": 0
+    }
+  }
+}

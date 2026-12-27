@@ -9,3 +9,5 @@ Environment: Apple Silicon macOS; Corretto 21; unmodified JMeter 5.6.3; pinned F
 - Independent remote workers, arbitrary distributed user plans and real tenant queries are not qualified. Native source/package remains experimental.
 
 See [v0.7 full native acceptance](macos-engineering-2026-12-27.md).
+
+**Evidence index:** [Current v0.14 qualification](../docs/QUALIFICATION.md). This preserves the original milestone scope, not a rerun of every scenario.

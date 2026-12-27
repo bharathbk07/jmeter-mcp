@@ -23,3 +23,7 @@ See `managed_run_lab.py --help` and `engineering_lab.py --help` for repeatable s
 Remaining: independent distributed user-plan execution; broader managed plan support, live tenant Dynatrace qualification, and causal RCA. No production endpoint is contacted by the lab.
 
 In v0.12, optional `trace_context: true` in approved start arguments enables per-HTTP-request sampled W3C traceparent propagation in the child only and writes a private trace-links.json. The saved JMX is unchanged, and tracing is off by default. The final linkage includes original native HTTP success and parent transaction association. Use [trace investigation](TRACE_INVESTIGATION.md) for exact backend evidence.
+
+v0.14 API drafts use the same profile. An intentional expected error code uses explicit exact status assertion, never blanket error suppression. [API authoring](API_AUTHORING.md).
+
+**Current v0.14 checkpoint:** [qualification, screenshots and measured results](QUALIFICATION.md).

@@ -1,10 +1,20 @@
-# Working standalone demonstration (v0.5)
+# Demonstration and screenshots
+
+## Current v0.14
+
+![Actual native API tree](media/v0.14/native-gui-api-tree.png)
+
+![Actual native API report](media/v0.14/native-api-dashboard.png)
+
+See [current fresh qualification, screenshot gallery and evidence](QUALIFICATION.md). The original video below is historical.
+
+## Historical standalone demonstration (v0.5)
 
 [Watch or download the 49-second demo video (MP4)](media/jmeter-mcp-demo.mp4)
 
 ![Actual MCP run: authentication and runtime discovery, rendered from recorded output](media/mcp-discovery.png)
 
-This demonstration is captured from an actual **local** Apache JMeter 5.6.3 / Java 21 / Feather Wand 4.1.1 overlay run. The video is a silent, time-compressed transcript replay with genuine Chromium screenshots of the native JMeter report, not a live GUI recording or a simulated result. The embedded Swing GUI is not yet qualified in the isolated lab because the virtual display could not start. The generated JMeter HTML report is a real native report, not a redesigned dashboard.
+This demonstration is captured from an actual **local** Apache JMeter 5.6.3 / Java 21 / Feather Wand 4.1.1 overlay run. The video is a silent, time-compressed transcript replay with genuine Chromium screenshots of the native JMeter report, not a live GUI recording or a simulated result. At historical v0.5 the isolated virtual display could not start; current native macOS GUI evidence is above. The generated JMeter HTML report is a real native report, not a redesigned dashboard.
 
 ## What happened in the demonstration
 

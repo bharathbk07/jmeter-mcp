@@ -1,48 +1,44 @@
-# Architecture
+# Architecture — v0.14
 
-## Design goal
-
-A local, authenticated Model Context Protocol (MCP) interface to Apache JMeter. JMeter remains the sole test engine. The foundation extends the existing Feather Wand MCP implementation rather than duplicating its JMeter integrations.
+JMeter remains the native engine and plan owner. The pinned Feather Wand overlay adds guarded/scoped MCP operations, without a new always-running process when running the GUI.
 
 ```mermaid
 flowchart LR
-    A[AI client] -->|Authenticated loopback MCP| C{Explicitly selected endpoint}
-    C --> G[Embedded GUI server]
-    C --> S[Standalone JVM]
-    G --> T[Native GUI test tree]
-    S --> J[Native JMX test tree]
-    T --> E[JMeter engine]
-    J --> E
-    E --> R[Sample results]
+    A[AI MCP client] -->|Authenticated loopback| C{Selected endpoint}
+    C --> G[Embedded JMeter GUI]
+    C --> S[Standalone JMeter JVM]
+    G --> T[Live native tree]
+    S --> J[Native JMX tree]
+    G --> M[Scoped toolkit]
+    S --> M
+    M --> P[Reviewed native JMX draft]
+    M --> B[Isolated Playwright browser]
+    M --> R[Approved local child engine / TLS RMI workers]
+    R --> E[Native JTL and trace metadata]
+    E --> H[Native reports and evidence analysis]
+    M --> D[Optional bounded Dynatrace read]
 ```
 
-### Operating modes
+| Mode | Owner and evidence |
+| --- | --- |
+| Embedded | Native JMeter GUI automatically owns MCP endpoint; guarded live rename/save, owned process termination and restart verified; menu Quit pending. |
+| Standalone | Separate native JMeter JVM with selected plan, guarded edits/validation and clean stop. |
+| External client + GUI | Authenticated client checks instance, runtime, mode, tools and installed inventory. Version match alone is insufficient. |
 
-| Mode | Owner | Current evidence |
-| --- | --- | --- |
-| Embedded | The running JMeter GUI; endpoint lifecycle follows GUI | Native macOS startup, edit/save and process restart verified; normal menu Quit pending |
-| Standalone | Independent JMeter runtime with a selected JMX | Actual test verified with JMeter 5.6.3 and Java 21 |
-| Standalone client + GUI | Separately launched client connects to an authorized compatible GUI endpoint | External authenticated client inspected and renamed live native GUI-owned tree on macOS; revision guard pending |
+Never silently fall back to a disk copy when GUI owns unsaved changes.
 
-The GUI mode does not require an additional server process. The standalone daemon is optional. A compatible JMeter version alone does not grant access to the GUI; the embedded bridge must be present and listening, authentication must succeed, and the instance, mode and capability inventory must match the selected target. Do not silently fall back to a disk copy when a GUI owns unsaved edits.
+## Major modules
 
-### Module map
+- RuntimeInfoTool, McpServerProtocol, FeatherWandMcpServer: discovery, mode, instance and GUI lifecycle.
+- DaemonHttpServer, DaemonAgentRunner, DaemonEventBus, HeadlessPlanSession: authenticated standalone, revisions and bounded approval.
+- GuiRevisionGuard: live tree revision checks; GUI correlation apply disabled pending session binding.
+- EngineeringTools, HarEngineeringTools, HarCorrelation, ApiDefinitionTools: JMX drafts, differential evidence, native assertions, API definition preview and explicit safe bindings.
+- BrowserRecordingTools and browser/record-har.cjs: isolated disposable Playwright HAR, exact capture ID, stop and reconnect. OS proxy/CA unchanged; wildcard native proxy not yet qualified.
+- ManagedPlanPolicy, ManagedRunTools, ManagedNativeRun, ManagedDataStaging: immutable reviewed digest, native child engine, scoped local origin, private staged CSV.
+- DistributedTools, WorkerDataTools, distributed_lab.py, worker_inventory.py: local TLS RMI workers, private shards and inventory; independent host identity/transfer not qualified.
+- TraceRunCapture, TraceInvestigationTools, DynatraceTraceTools: explicit opt-in propagation, exact-ID/time joins, matched evidence, approved bounded normalized tenant export (mock-tested).
+- package_plugin.py, run_standalone.py, compatibility.py and lab scripts: build, runtime identity and integration checks.
 
-- `src/.../mcpserver/RuntimeInfoTool.java`: read-only runtime/version/capability tool, standalone atomic read-only state and installed extension fingerprint.
-- `src/.../mcpserver/McpServerProtocol.java`: registers the discovery tool in the shared MCP protocol.
-- `src/.../mcpserver/FeatherWandMcpServer.java`: passes explicit embedded GUI ownership.
-- `src/.../daemon/DaemonHttpServer.java`: passes explicit standalone ownership and enforces external destructive approval.
-- `src/.../daemon/DaemonAgentRunner.java`, `DaemonEventBus.java`: bounded external approval and original subscriber health checks; existing in-app agent behavior remains separate.
-- `src/.../daemon/HeadlessPlanSession.java`: native lock-consistent plan revision and dirty snapshot.
-- `compatibility.py`: validates endpoint, protocol, backend, runtime, instance and tools.
-- `verify.py`, `fixtures/`: local synthetic API, real native execution and regression checks.
+## Data and control boundary
 
-The Java source is a pinned overlay experiment. Experimental local package and standalone launcher are implemented and smoke-tested on Apple Silicon; source-only repository. The client is a compatibility verifier, not a replacement for the MCP server.
-
-### Recording isolation (planned)
-
-Only a dedicated test browser uses the JMeter HTTP(S) recorder proxy. The MCP channel is direct loopback, independent of browser proxy settings. Scope CA trust to the disposable test profile, do not change OS-wide proxy or CA settings, bound capture size/time, and provide reconnection/status/stop/export by recording ID. HTTPS and reconnect tests are pending.
-
-### Data ownership and test execution (planned)
-
-Native JMeter adapters retain unknown supported elements and refuse unavailable plugin types. A run manifest binds plan revision, target, data, virtual users, time and worker distribution to approval. Native JTL and HTML reports remain authoritative; keep HTTP sample metrics separate from aggregate transaction metrics. RMI readiness must check identity, JMeter/Java/plugin compatibility and data shards, not just TCP reachability.
+Loopback bearer authentication, revision and explicit approval are distinct controls. A draft never runs automatically. Isolated browser traffic does not route the MCP connection through a proxy. Generated JMX and data snapshots remain private; native JMeter results authoritative. Report distinct observed HTTP RPS and parent TPS. Separate managed child JVM and workers exist only for explicit execution. Local manifest does not attest external workers; real Dynatrace requires operator-configured exact host and owner-only token. [Security](SECURITY.md) · [Qualification](QUALIFICATION.md).

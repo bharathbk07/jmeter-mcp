@@ -51,3 +51,5 @@ See [v0.12 trace-linked investigation](TRACE_INVESTIGATION.md).
 See [v0.13 native CSV staging](MANAGED_CSV_DATA.md) for approved dataset snapshots and actual isolated per-worker consumption.
 
 See [v0.14 API definition authoring](API_AUTHORING.md): 60 discovered tools, local OpenAPI/Postman imports with explicit target, native named parent transactions and reviewed assertions, bindings and extractors.
+
+**Current v0.14 checkpoint:** [qualification, screenshots and measured results](QUALIFICATION.md).

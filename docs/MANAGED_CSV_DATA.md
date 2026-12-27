@@ -28,3 +28,7 @@ Only record positions and optional user-defined key are guaranteed unique in the
 The actual local test ran two single-run users × two iterations, consuming four unique source records across eight requests. The actual TLS two-worker run used four aggregate users × two iterations: eight distinct records, eight parents and 16 HTTP requests. Each worker's native JTL showed its own disjoint set of four IDs, with quoted commas, quotes, multiline and Tamil data preserved. Missing data, insufficient rows, duplicate-key/cross-shard duplicates, mismatched headers, expression-like values, stale source and manifest digests, changed shard bytes and unapproved filename were rejected before execution. No external test target or data transfer was used.
 
 Reproduction: `native_csv_staging_lab.py --help`; see [qualification evidence](../evidence/macos-csv-staging-2026-12-27.md).
+
+v0.14 API authoring uses this same native managed CSV preparation; fresh OpenAPI and Postman replay passed. [API authoring](API_AUTHORING.md).
+
+**Current v0.14 checkpoint:** [qualification, screenshots and measured results](QUALIFICATION.md).

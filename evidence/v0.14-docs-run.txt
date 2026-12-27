@@ -1,0 +1,18 @@
+=== api.log (selected actual assertion output) ===
+Upstream OpenAPI YAML preview qualified without network access
+openapi: two exact named parent transactions, status 201/200 and JSON business assertions, local CSV credentials, fresh runtime session extractor consumed by second request; redacted credentials and ignored scripts
+postman: two exact named parent transactions, status 201/200 and JSON business assertions, local CSV credentials, fresh runtime session extractor consumed by second request; redacted credentials and ignored scripts
+Explicit expected HTTP 404 plus false business flag passed intentional negative API assertion
+Postman native URL-encoded form body passed with CSV value containing plus, slash and equals
+Stale definition, unsafe path and unsupported declared status refused without JMX output
+
+=== engineering.log (selected actual assertion output) ===
+Expanded actual MCP tool count: 60
+Differential: two real fresh-session captures; required propagated session ID identified, unused nonce not flagged, no values returned
+Native JMX: Test Plan → Thread Group → named parent Transaction Controller → 2 HTTP requests with sibling response assertion, JSON extractor and explicit business assertion
+Generated HAR-native JMX accepted by managed execution profile
+Actual managed HAR replay: fresh correlation, 2 HTTP samples + 1 parent transaction passed
+Fresh native CLI replay: parent transaction passed and a new session token was consumed successfully
+JTL, SLA negative, baseline delta +600ms, HTTP 200 business failure, native HTML dashboard and minimum-cycle pacing: verified
+Live native metrics: observed active thread during concurrent MCP execution and zero after completion
+Distributed manifest consistency/negative and offline trace evidence: verified; not live RMI or Dynatrace tenant tests

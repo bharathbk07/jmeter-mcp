@@ -8,3 +8,5 @@ Apple Silicon macOS, Corretto 21, stock JMeter 5.6.3, pinned Feather Wand 4.1.1.
 - Actual MCP bounded Dynatrace RCA preview constructed from impacted IDs. Explicitly approved export refused before external access/file creation when tenant configuration absent. Mock transport tested normalized exact IDs/time, parent IDs, duration and sampled coverage flags; raw response fields not exported. No live tenant, token or external query used.
 - Final native regression: 57 discovered tools, two package unit tests, previous managed run pass/fail/cancel/timeout, advanced three-session correlation/direct+managed replay and negative control, engineering/report/SLA/baseline live thread and native GUI rename/save/restart tests passed. Prior distributed and browser evidence remains historical.
 - Real independent workers, live Dynatrace queries and causal attribution remain unqualified. No raw trace, HAR, JTL, credential, private user plan or executable binary was committed.
+
+**Evidence index:** [Current v0.14 qualification](../docs/QUALIFICATION.md). This preserves the original milestone scope, not a rerun of every scenario.

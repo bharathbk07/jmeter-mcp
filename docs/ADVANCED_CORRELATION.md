@@ -46,3 +46,9 @@ The lab captures three actual independent synthetic HTTP sessions. Nine exact li
 Exact propagation is candidate evidence, not a proof every changing field is required. Cookie policy/path/domain behavior must still be verified in replay. Complex HTML markup/attributes, numeric JSON type changes, bearer/auth headers, path interpolation, redirects, multipart/xml/raw bodies, mixed query-and-body and cross-origin automatic replacements remain unsupported in this profile. Simple replacement strings must retain their expected token shape; an absent extractor uses a clear failure sentinel and requires replay validation. This is not a general automation for unreviewed production traffic or arbitrary protected payloads. No HAR, extracted value, or test credential should be committed.
 
 Reproduction: `advanced_correlation_lab.py --help`. See [native qualification](../evidence/macos-advanced-correlation-2026-12-27.md).
+
+### Recording
+
+Use start_browser_recording with approved start URL, scoped new HAR file and duration; get_recording_status; stop_browser_recording with exact recording ID. No system-wide proxy or CA changes. Record a second clean session for correlation. Native wildcard JMeter proxy capture remains unqualified.
+
+**Current v0.14 checkpoint:** [qualification, screenshots and measured results](QUALIFICATION.md).

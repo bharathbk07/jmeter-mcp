@@ -43,3 +43,7 @@ Results contain suggested bounded trace IDs and time window for a tenant query w
 An actual native traced JMeter test made 16 requests and linked each native result to the exact received traceparent plus business transaction. A separate opt-out run made 16 requests without trace headers. A synthetic backend used actual parallel timed database/cache operations (not a real database). Four HTTP-200 business assertions failed, three exact traces were joined and one deliberately removed trace reported missing. The slow database had larger observed exclusive time than healthy same-label requests; the overlapping cache/database intervals were not double-counted against the gateway parent. An unrelated trace and late span were excluded. External trace-ID JTL, duplicate ID rejection, sampled/incomplete export and actual MCP query preview were exercised. The approved export fails before network access if tenant configuration is absent. No actual Dynatrace tenant or production endpoint used.
 
 Reproduce with `trace_investigation_lab.py --help` and Java mock contract in `tests/java`. See [native qualification](../evidence/macos-trace-investigation-2026-12-27.md).
+
+v0.14 retained the tools; offline trace evidence rechecked. Detailed native trace tests above are earlier acceptance evidence, not a live tenant test.
+
+**Current v0.14 checkpoint:** [qualification, screenshots and measured results](QUALIFICATION.md).
