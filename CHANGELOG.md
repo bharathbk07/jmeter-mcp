@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 packaging and macOS checkpoint (2026-12-27)
+
+- Reproducible local JAR packaging, pinned dependencies and owner-only standalone token lifecycle.
+- Native Apple Silicon JMeter GUI startup, live tree rename, explicit save, owned process-group shutdown and restart tested. GUI revision guards and manual Quit remain pending.
+- Full Mac regression, packaged launcher correlation, relocated relative CSV fixture and missing CSV negative control passed.
+- Add setup instructions and sanitized evidence; no binaries committed.
+
 ## 0.6.0 — development checkpoint (2026-12-26)
 
 - Bind actual session correlation scan results to a unique scan ID and current plan revision, without exposing captured raw correlation values.

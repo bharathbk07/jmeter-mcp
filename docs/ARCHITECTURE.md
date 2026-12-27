@@ -20,9 +20,9 @@ flowchart LR
 
 | Mode | Owner | Current evidence |
 | --- | --- | --- |
-| Embedded | The running JMeter GUI; endpoint lifecycle follows GUI | Construction path compiled; actual GUI qualification pending |
+| Embedded | The running JMeter GUI; endpoint lifecycle follows GUI | Native macOS startup, edit/save and process restart verified; normal menu Quit pending |
 | Standalone | Independent JMeter runtime with a selected JMX | Actual test verified with JMeter 5.6.3 and Java 21 |
-| Standalone client + GUI | Separately launched client connects to an authorized compatible GUI endpoint | Compatibility API compiled; live attach not yet verified |
+| Standalone client + GUI | Separately launched client connects to an authorized compatible GUI endpoint | External authenticated client inspected and renamed live native GUI-owned tree on macOS; revision guard pending |
 
 The GUI mode does not require an additional server process. The standalone daemon is optional. A compatible JMeter version alone does not grant access to the GUI; the embedded bridge must be present and listening, authentication must succeed, and the instance, mode and capability inventory must match the selected target. Do not silently fall back to a disk copy when a GUI owns unsaved edits.
 
@@ -37,7 +37,7 @@ The GUI mode does not require an additional server process. The standalone daemo
 - `compatibility.py`: validates endpoint, protocol, backend, runtime, instance and tools.
 - `verify.py`, `fixtures/`: local synthetic API, real native execution and regression checks.
 
-The Java source is a pinned overlay experiment. A complete reproducible plugin build and standalone distribution with a distinct artifact identity are future gates. The client is a compatibility verifier, not a replacement for the MCP server.
+The Java source is a pinned overlay experiment. Experimental local package and standalone launcher are implemented and smoke-tested on Apple Silicon; source-only repository. The client is a compatibility verifier, not a replacement for the MCP server.
 
 ### Recording isolation (planned)
 

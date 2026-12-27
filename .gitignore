@@ -12,3 +12,6 @@ __pycache__/
 .DS_Store
 /demo-output/
 /demo-media/
+
+/.local-deps/
+/dist/

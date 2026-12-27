@@ -1,5 +1,5 @@
 """Actual MCP correlation + parameterization acceptance on a synthetic loopback API."""
-import argparse, json, csv, os, pathlib, queue, subprocess, threading, tempfile, uuid, concurrent.futures, xml.etree.ElementTree as ET, urllib.parse
+import argparse, json, csv, os, pathlib, queue, shutil, subprocess, threading, tempfile, uuid, concurrent.futures, xml.etree.ElementTree as ET, urllib.parse
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from compatibility import check,rpc
 from approval_lab import sse,next_prompt,decide
@@ -36,7 +36,7 @@ def make_plan(folder,port):
     ET.indent(r);f=folder/'correlation-fixture.jmx';ET.ElementTree(r).write(f,encoding='utf-8',xml_declaration=True);return f
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--jmeter-home',required=True,type=pathlib.Path);p.add_argument('--feather-wand-jar',required=True,type=pathlib.Path);a=p.parse_args();jm=a.jmeter_home.resolve();jar=a.feather_wand_jar.resolve()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--jmeter-home',required=True,type=pathlib.Path);p.add_argument('--feather-wand-jar',required=True,type=pathlib.Path);p.add_argument('--portable-native',action='store_true',help='Verify relocated relative CSV fixture in native JMeter CLI');a=p.parse_args();jm=a.jmeter_home.resolve();jar=a.feather_wand_jar.resolve()
     cp=os.pathsep.join([str(BASE/'classes'),str(jar),str(jm/'lib/*'),str(jm/'lib/ext/*')])
     with tempfile.TemporaryDirectory(prefix='mcp-correlation-fixture-') as t:
         folder=pathlib.Path(t);server=ThreadingHTTPServer(('127.0.0.1',0),Handler);server.state=State();threading.Thread(target=server.serve_forever,daemon=True).start();plan=make_plan(folder,server.server_port)
@@ -100,6 +100,32 @@ def main():
                 starts=[e for e in events if e['action']=='start'];checks=[e for e in events if e['action']=='check'];assert len(starts)==len(checks)==2 and {e['username'] for e in starts}=={'alice-demo','bob-demo'} and {e['token'] for e in starts}=={e['token'] for e in checks} and all(e['ok'] for e in checks),events
                 print('fresh multi-user playback',n+1,': 4/4 passed, distinct CSV users, each token propagated and consumed',flush=True)
             print('parameterization: preview read-only, stale apply wrote no CSV, approved apply generated native CSV config and data; saved XML verified',flush=True)
+            if a.portable_native:
+                # The MCP generator emits an absolute path. Make the portable test fixture
+                # explicitly relative before relocating; don't claim the tool does this automatically.
+                bundle=folder/'relocated fixture';bundle.mkdir();other=folder/'unrelated cwd';other.mkdir()
+                csv_element=xml.find('.//CSVDataSet/stringProp[@name="filename"]');assert csv_element is not None
+                csv_element.text=csvpath.name
+                relocated=bundle/'portable.jmx';ET.ElementTree(xml).write(relocated,encoding='utf-8',xml_declaration=True)
+                shutil.copyfile(csvpath,bundle/csvpath.name)
+                def native(label):
+                    jtl=other/(label+'.jtl')
+                    with server.state.lock:offset=len(server.state.events)
+                    outcome=subprocess.run(['bash',str(jm/'bin/jmeter'),'-n','-t',str(relocated),'-l',str(jtl),'-j',str(other/(label+'.log'))],cwd=other,capture_output=True,text=True,timeout=60)
+                    rows=list(csv.DictReader(jtl.open())) if jtl.is_file() else []
+                    with server.state.lock:events=server.state.events[offset:]
+                    return outcome.returncode,rows,events
+                status,rows,events=native('portable-positive')
+                assert status==0 and len(rows)==4 and all(r['success']=='true' for r in rows),rows
+                starts=[e for e in events if e['action']=='start'];checks=[e for e in events if e['action']=='check']
+                assert len(starts)==len(checks)==2 and {e['username'] for e in starts}=={'alice-demo','bob-demo'} and {e['token'] for e in starts}=={e['token'] for e in checks} and all(e['ok'] for e in checks)
+                print('relocated native CLI: 4/4; two expected synthetic users from relative CSV with unrelated working directory',flush=True)
+                (bundle/csvpath.name).rename(bundle/'withheld.csv')
+                status,rows,events=native('portable-negative')
+                assert not any(e['action']=='check' and e['ok'] for e in events), 'Missing CSV unexpectedly passed business check'
+                assert status!=0 or len(rows)!=4 or any(r['success']!='true' for r in rows), 'Missing CSV incorrectly passed the positive acceptance predicate'
+                print('missing CSV negative: never passed business check or positive 4-sample acceptance',flush=True)
+
         finally:
             proc.stdin.close()
             try:proc.wait(timeout=15)

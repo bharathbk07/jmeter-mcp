@@ -10,7 +10,7 @@ The project is currently an experimental foundation, not a production release.
 | 3 | Browser recording, correlation, complex parameterization, assertions, transaction naming, plugin and scripting workflows | Advanced fixture, actual MCP correlation and parameterization verified; isolated browser recording and broader workflows pending |
 | 4 | Approved async runs, stop/status, JTL, native HTML reports, workload and error summaries | Positive/negative smoke results verified; report/run lifecycle pending |
 | 5 | Distributed JMeter controller/worker verification, data distribution, TLS RMI and per-worker evidence | Pending |
-| 6 | Error investigation, macOS and GUI verification, packaging, compatibility matrix and end-to-end acceptance | Pending |
+| 6 | Error investigation, macOS and GUI verification, packaging, compatibility matrix and end-to-end acceptance | Mac package, GUI startup/live edit/save and restart, standalone and native CLI regression passed; normal Quit, GUI guards and broader matrix pending |
 
 ## Acceptance rules
 

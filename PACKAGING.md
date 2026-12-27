@@ -1,0 +1,77 @@
+# Experimental MCP plugin and standalone launcher
+
+**Development handoff:** scripts target the verified v0.6 code and pinned upstream Feather Wand 4.1.1, Apache JMeter 5.6.3, JDK 21. A source-only checkout is not itself a runnable plugin. These instructions build a separate experimental JAR locally; no upstream executable or JMeter binary is included in the repository. Original JMeter remains the engine and GUI. This is not an official Apache release and a bounded native GUI smoke test passed on Apple Silicon macOS (see below).
+
+## Build the artifact
+
+1. Obtain the unmodified Apache JMeter 5.6.3 distribution and verify Apache’s published SHA-512. Use a JDK 21 installation (`java -version` and `javac -version`).
+2. Obtain the exact upstream [Feather Wand 4.1.1 release JAR](https://github.com/QAInsights/jmeter-ai/releases/tag/v4.1.1). The packager rejects a digest mismatch, signed archives, duplicate entries and unexpected compiled classes. The MIT upstream license is included in the locally built artifact.
+3. From the repository root, select your paths and build:
+
+```sh
+export JMETER_HOME=/path/to/apache-jmeter-5.6.3
+export FEATHER_WAND_JAR=/path/to/jmeter-agent-4.1.1.jar
+python3 package_plugin.py --jmeter-home "$JMETER_HOME" \
+  --feather-wand-jar "$FEATHER_WAND_JAR" --output ./dist
+```
+
+The expected artifact is `dist/jmeter-mcp-foundation-0.6.0-experimental.jar` plus `.sha256`. The original third-party binary is not modified. The package preserves the upstream daemon and GUI discovery metadata, copies only this project's compiled overlay classes, and carries its own experimental bridge identity. A local checksum detects unintentional changes; it is not a digital signature or a substitute for trusting the build source.
+
+## Standalone mode (no JMeter GUI required)
+
+Use a separate clean JMeter distribution, an authorized local JMX and a private token directory. No token is printed by this launcher. The endpoint is local-only and the owner-only token file is removed on normal shutdown.
+
+```sh
+mkdir -m 700 ./private-mcp
+python3 run_standalone.py --jmeter-home "$JMETER_HOME" \
+  --plugin-jar ./dist/jmeter-mcp-foundation-0.6.0-experimental.jar \
+  --plan /absolute/path/authorized-local-plan.jmx \
+  --token-file ./private-mcp/token
+```
+
+The launcher reports the selected loopback MCP URL and token file path, then remains active. Use Ctrl-C to stop it, or `--watch-stdin` for an owning process to request shutdown by closing stdin. It rejects duplicate installed Feather Wand/MCP backends, incompatible JMeter/Java, digest mismatch and overwriting an existing token path. To inspect the endpoint from a second terminal, use the printed URL:
+
+```sh
+python3 compatibility.py --url http://127.0.0.1:<printed-port>/mcp \
+  --token-file ./private-mcp/token --mode standalone
+```
+
+Configure an MCP-compatible client with the printed Streamable HTTP endpoint and owner-local bearer token. Do not paste token values into source code, Git commits, screenshots, shared logs or chat. Approval-required destructive actions need the trusted local IDE/SSE approval workflow; without an approver, they are refused. The launcher does not run the loaded plan automatically. The current build is for local development; do not load or execute arbitrary untrusted JMX.
+
+## Embedded JMeter GUI (experimental smoke-qualified on Apple Silicon)
+
+Use a disposable copy of Apache JMeter 5.6.3 first. With its GUI stopped, copy the experimental JAR into that copy's `lib/ext/`; do **not** install the original `jmeter-agent-4.1.1.jar` alongside it. In that copy's `bin/user.properties` add these properties (avoid duplicating existing keys):
+
+```properties
+jmeter.ai.mcp.server.enabled=true
+jmeter.ai.mcp.server.port=7397
+jmeter.ai.telemetry.enabled=false
+```
+
+Also launch with the environment variable `FEATHER_WAND_TELEMETRY=0`. Open JMeter normally via its own `bin/jmeter` (macOS/Linux) or `bin/jmeter.bat` (Windows). The upstream plugin discovery code starts the embedded authenticated loopback MCP server automatically with the GUI; no separately running standalone server is required. Select the correct endpoint rather than switching to a disk copy when the GUI owns unsaved edits. On macOS this has been tested using the normal launcher, actual live GUI-owned tree rename, explicit save and process-group shutdown/restart. Manual menu Quit, visual proof, GUI revision/dirty protection, and compatibility beyond the pinned baseline remain unqualified. Avoid unattended GUI mutation. Compatibility checks alone do not verify the full lifecycle.
+
+**Rollback:** close JMeter, remove only the experimental JAR from the disposable copy, remove the three added user-property settings (or restore your backup copy), and restart stock JMeter. Do not overwrite an existing Feather Wand plugin or a personal JMeter installation. On an existing installed app, make a backup and ask before changing it. A GUI issue is distinct from standalone daemon status.
+
+## Validation
+
+```sh
+python3 -m unittest package_unit_test.py
+python3 package_lab.py --jmeter-home "$JMETER_HOME" --plugin-jar ./dist/jmeter-mcp-foundation-0.6.0-experimental.jar
+```
+
+The archive unit test exercises duplicate/signature rejection and deterministic archive entry writing. The integration lab exercises the actual packaged standalone launcher against a localhost fixture: version and capability discovery, owner-only token file, stale session failure, reviewed native correlation and fresh playback, plus clean shutdown. It is not a GUI test.
+
+### Native GUI smoke and relocated CSV test
+
+Use a desktop-capable session and a clean stock JMeter directory. `gui_lab.py` creates its own disposable copy and exits only its owned process group. It does not install into your normal JMeter.
+
+```sh
+python3 gui_lab.py --jmeter-home "$JMETER_HOME" \
+  --plugin-jar ./dist/jmeter-mcp-foundation-0.6.0-experimental.jar \
+  --java-home "$JAVA_HOME"
+./build.sh
+python3 correlation_lab.py --jmeter-home "$JMETER_HOME" \
+  --feather-wand-jar "$FEATHER_WAND_JAR" --portable-native
+```
+
+The relocated fixture deliberately changes the saved CSV path to a relative path; the parameterization tool currently emits an absolute path. The standalone launcher emitted SLF4J binding warnings on Mac (no SLF4J provider); assertions and MCP tests passed, but logging integration needs cleanup before a production release. See the [macOS run evidence](evidence/macos-packaging-2026-12-27.md).

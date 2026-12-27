@@ -1,14 +1,14 @@
 # JMeter MCP
 
-**Local-first AI-assisted Apache JMeter integration · v0.6.0 development checkpoint**
+**Local-first AI-assisted Apache JMeter integration · v0.6.0 packaging and macOS checkpoint**
 
-[Demo and screenshots](docs/DEMO.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) · [Tool reference](docs/TOOLS.md) · [Security](docs/SECURITY.md) · [Changelog](CHANGELOG.md)
+[Demo and screenshots](docs/DEMO.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) · [Tool reference](docs/TOOLS.md) · [Security](docs/SECURITY.md) · [Packaging and setup](PACKAGING.md) · [Changelog](CHANGELOG.md)
 
 | Capability | Evidence |
 |---|---|
-| Standalone MCP | Verified |
-| Embedded GUI | Compiled, live test pending |
-| Live GUI attachment | Pending |
+| Standalone MCP | Verified on Linux and Apple Silicon macOS; packaged launcher tested |
+| Embedded GUI | Native Apple Silicon GUI startup and live tree edit/save/restart verified |
+| Live GUI attachment | Authenticated compatibility client verified; GUI revision protection pending |
 | Advanced native script test | Verified locally |
 | Standalone revision & installed inventory | Verified |
 | Standalone guarded tree edits/save/replace | 13 core tree tools plus correlation and parameterization apply (15) |
@@ -28,6 +28,12 @@
 The demo captures v0.5 and uses a real synthetic localhost test. Transcript cards replay actual output; the dashboard is a genuine browser screenshot. No live embedded GUI screenshot is claimed yet.
 
 This is not a finished MCP release or a new load-testing engine. It is an experimentally compiled compatibility extension to Feather Wand 4.1.1, with a separate read-only compatibility client. It deliberately reuses JMeter's native test tree, sampler and engine functionality rather than cloning the 24 existing MCP tools.
+
+## Apple Silicon Mac qualification (2026-12-27)
+
+Using a clean Apache JMeter 5.6.3 distribution and Amazon Corretto 21.0.13.1 (aarch64), the packaged JAR built twice with identical SHA-256. The native `bin/jmeter` GUI started with the embedded MCP automatically; a separate authenticated client renamed an element in the running GUI-owned tree without writing the JMX, then explicitly saved and reopened it. The owned process group stopped the endpoint and a restart acquired a fresh instance. Normal menu Quit and visual screenshot verification remain untested; GUI revision/dirty guards are not implemented. Use only disposable fixtures for GUI mutations until those protections are qualified.
+
+The packaged standalone launcher passed the correlation lab, owner-only token and loopback shutdown checks. Full native regression: 16/16 positive, 3/5 deliberate negative, 8/8 edited-plan replay with HTML report, two independent 4/4 correlation/CSV runs. A relocated JMX with an explicitly relative CSV yielded both expected synthetic users; missing CSV did not pass. See [macOS evidence](evidence/macos-packaging-2026-12-27.md) and [packaging instructions](PACKAGING.md).
 
 ## Verified in the lab
 
@@ -91,7 +97,7 @@ bash build.sh
 python3 verify.py --jmeter-home "$JMETER_HOME" --feather-wand-jar "$FEATHER_WAND_JAR"
 ```
 
-`build.sh` compiles only the seven changed/new Java source files against the pinned release JAR and actual JMeter libraries. `verify.py` uses the compiled classes before the pinned JAR, starts a localhost-only synthetic API, launches actual standalone MCP, verifies tool discovery and version guards, runs positive/negative plans and stops the authorized local processes. Do not distribute compiled override classes as a production JMeter plugin. The GUI server construction path is patched and compiled in the same source, but has not yet been started in a real GUI. A separate source build/package with proper artifact identity is required before deployment. The GUI lifecycle and compatible later JMeter versions are not qualified.
+`build.sh` compiles only the seven changed/new Java source files against the pinned release JAR and actual JMeter libraries. `verify.py` uses the compiled classes before the pinned JAR, starts a localhost-only synthetic API, launches actual standalone MCP, verifies tool discovery and version guards, runs positive/negative plans and stops the authorized local processes. Do not distribute compiled override classes as a production JMeter plugin. The packaged GUI construction is now smoke-tested on macOS; see the dedicated section above. Normal menu Quit, GUI revision guards and later JMeter versions remain unqualified.
 
 The compatibility client itself is read-only:
 
@@ -103,7 +109,7 @@ That example requires a running endpoint built with this extension, not stock JM
 
 ## Open acceptance gates
 
-* Real GUI automatically starts/stops in-process endpoint; authenticated external connection and unsaved edits. Xvfb could not bind its Unix sockets in this isolated environment; Mac was offline. No actual live GUI test or installation.
+* Native GUI startup, live tree edit/save and restart passed on Mac; normal menu Quit and visual proof remain to be tested. No change to a personal installation.
 * Production approval UX and broader reconnect/recording handling, target allowlisting, stronger differential analysis and multi-candidate atomic rollback, live GUI revision and dirty state, complete loaded-class and dependency inventory, compatibility matrix, and ownership guards. Standalone now exposes a lock-consistent read-only revision/dirty snapshot and distinct installed lib/ext fingerprints; these are not mutation enforcement or loaded-class attestation.
 * Approval handoff for destructive headless MCP calls, qualified local recording and reconnect (HTTP/HTTPS), correlation and parameterization preview/apply, plugin installation, async run lifecycle, native HTML reports with typed transaction/request metrics, and distributed controller/worker readiness and shard verification.
 * Upstream has REST recording and additional IDE functionality; absence from current 24 MCP tools does not mean absent from its product. Do not implement another tool if an existing tested one meets the requirement.
