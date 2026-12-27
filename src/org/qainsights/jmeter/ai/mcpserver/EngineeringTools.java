@@ -59,7 +59,7 @@ public final class EngineeringTools {
     static JsonNode jsonFile(Map<String,Object> a,String key,String suffix) throws IOException {
         Path f=path(a,key,suffix,true);try(var in=Files.newInputStream(f,LinkOption.NOFOLLOW_LINKS)){return JSON.readTree(in);}
     }
-    record Sample(long start,long ms,String label,String code,boolean success) {}
+    record Sample(long start,long ms,String label,String code,boolean success,String threadName) {}
     record Results(List<Sample> samples,long min,long max) {}
     static Set<String> exclusions(Map<String,Object> a) {
         Object raw=a.get("exclude_labels");
@@ -70,7 +70,7 @@ public final class EngineeringTools {
         List<Sample> samples=new ArrayList<>();long min=Long.MAX_VALUE,max=Long.MIN_VALUE;
         try(var reader=Files.newBufferedReader(p,StandardCharsets.UTF_8)){
             String[] h=CSVSaveService.csvReadFile(reader,',');var keys=Arrays.asList(h==null?new String[0]:h);
-            int ts=keys.indexOf("timeStamp"),elapsed=keys.indexOf("elapsed"),label=keys.indexOf("label"),code=keys.indexOf("responseCode"),ok=keys.indexOf("success"),count=keys.indexOf("SampleCount");
+            int ts=keys.indexOf("timeStamp"),elapsed=keys.indexOf("elapsed"),label=keys.indexOf("label"),code=keys.indexOf("responseCode"),ok=keys.indexOf("success"),count=keys.indexOf("SampleCount"),thread=keys.indexOf("threadName");
             if(ts<0||elapsed<0||label<0||code<0||ok<0)throw new IllegalArgumentException("Expected standard timestamp/elapsed/label/responseCode/success JMeter CSV header");
             int limit=0;
             while(true){
@@ -84,7 +84,7 @@ public final class EngineeringTools {
                 if(!excluded.contains(line[label])){
                     if(line[label].length()>256)throw new IllegalArgumentException("Sampler label exceeds 256 characters");
                     String c=line[code].matches("[0-9]{3}")?line[code]:"non_http_or_exception";
-                    samples.add(new Sample(start,ms,line[label],c,Boolean.parseBoolean(line[ok])));
+                    samples.add(new Sample(start,ms,line[label],c,Boolean.parseBoolean(line[ok]),thread<0?null:line[thread]));
                 }
             }
         }
@@ -106,6 +106,74 @@ public final class EngineeringTools {
         if(groups.size()>1000)throw new IllegalArgumentException("Sampler label cardinality exceeds 1000");
         var labels=o.putArray("labels");for(var e:groups.entrySet()){var entry=stats(e.getValue(),duration);entry.put("label",e.getKey());labels.add(entry);}return o;
     }
+    private static Set<String> exactNames(Map<String,Object> a,String key,int max){
+        Object raw=a.get(key);if(!(raw instanceof List<?> list)||list.isEmpty()||list.size()>max)throw new IllegalArgumentException("Provide nonempty "+key);
+        Set<String> names=new LinkedHashSet<>();
+        for(Object value:list)if(!(value instanceof String name)||name.isBlank()||name.length()>256||name.chars().anyMatch(c->c<32)||!names.add(name))
+            throw new IllegalArgumentException("Invalid or duplicate name in "+key);
+        return names;
+    }
+    private static ObjectNode population(List<Sample> rows,long duration,String rateName){
+        ObjectNode node;
+        if(rows.isEmpty()){
+            node=JSON.createObjectNode().put("samples",0).put("errors",0);
+            for(String key:List.of("errorPct","averageMs","p50Ms","p90Ms","p95Ms","p99Ms","maxMs"))node.putNull(key);
+            node.putNull(rateName);node.put("observed",false);
+        }else{
+            node=stats(rows,duration);node.put("observed",true);
+            node.set(rateName,node.remove("samplesPerSecond"));
+        }
+        return node;
+    }
+    private static ObjectNode groupSummary(Results r,Map<String,Object> a){
+        if(!exclusions(a).isEmpty())throw new IllegalArgumentException("Do not exclude labels from a combined result; specify complete populations.");
+        var groups=exactNames(a,"thread_groups",100);
+        var txns=exactNames(a,"parent_transaction_labels",1000);
+        var http=exactNames(a,"http_request_labels",1000);
+        if(!Collections.disjoint(txns,http))throw new IllegalArgumentException("Parent transaction and HTTP labels must be disjoint.");
+        Map<String,List<Sample>> byGroup=new LinkedHashMap<>();
+        for(String group:groups)byGroup.put(group,new ArrayList<>());
+        Map<String,String> threadGroupCache=new HashMap<>();
+        List<Sample> allHttp=new ArrayList<>(),allTxn=new ArrayList<>();
+        for(Sample row:r.samples){
+            if(row.threadName==null||row.threadName.length()>512)throw new IllegalArgumentException("A standard local JMeter threadName column is required.");
+            String group=threadGroupCache.get(row.threadName);
+            if(group==null){
+                var matcher=java.util.regex.Pattern.compile("^(.+) [1-9][0-9]*-[1-9][0-9]*$").matcher(row.threadName);
+                if(!matcher.matches()||!groups.contains(matcher.group(1)))throw new IllegalArgumentException("Unmatched native local thread name; verify exact Thread Group names.");
+                group=matcher.group(1);threadGroupCache.put(row.threadName,group);
+            }
+            if(txns.contains(row.label))allTxn.add(row);
+            else if(http.contains(row.label))allHttp.add(row);
+            else throw new IllegalArgumentException("Unclassified JTL label; provide complete parent and HTTP labels.");
+            byGroup.get(group).add(row);
+        }
+        long duration=r.max-r.min;
+        ObjectNode report=JSON.createObjectNode().put("observedSpanMs",duration).put("rateBasis","common first sample start to last sample end; JTL rows only").put("populationBasis","explicit disjoint parent and HTTP labels; do not add parent and child counts");
+        report.set("http",population(allHttp,duration,"requestsPerSecond"));
+        report.set("transactions",population(allTxn,duration,"transactionsPerSecond"));
+        var out=report.putArray("threadGroups");
+        for(var entry:byGroup.entrySet()){
+            var group=out.addObject().put("threadGroup",entry.getKey()).put("observed",!entry.getValue().isEmpty());
+            List<Sample> h=entry.getValue().stream().filter(q->http.contains(q.label)).toList();
+            List<Sample> t=entry.getValue().stream().filter(q->txns.contains(q.label)).toList();
+            group.set("http",population(h,duration,"requestsPerSecond"));
+            group.set("transactions",population(t,duration,"transactionsPerSecond"));
+            var labels=group.putArray("labels");
+            Map<String,List<Sample>> byLabel=new TreeMap<>();
+            for(Sample row:entry.getValue())byLabel.computeIfAbsent(row.label,k->new ArrayList<>()).add(row);
+            for(var label:byLabel.entrySet()){
+                boolean parent=txns.contains(label.getKey());
+                var metrics=population(label.getValue(),duration,parent?"transactionsPerSecond":"requestsPerSecond");
+                metrics.put("label",label.getKey()).put("kind",parent?"parent_transaction":"http");labels.add(metrics);
+            }
+        }
+        var omittedHttp=report.putArray("unobservedHttpLabels");var omittedTxn=report.putArray("unobservedParentLabels");
+        Set<String> usedHttp=new HashSet<>(),usedTxn=new HashSet<>();for(Sample q:allHttp)usedHttp.add(q.label);for(Sample q:allTxn)usedTxn.add(q.label);
+        http.stream().filter(n->!usedHttp.contains(n)).forEach(omittedHttp::add);txns.stream().filter(n->!usedTxn.contains(n)).forEach(omittedTxn::add);
+        report.put("note","A group with no rows or a population with zero rows has no measured latency; CSV listeners may omit HTTP children. Local standard thread names only; no distributed name inference.");
+        return report;
+    }
     static Results results(Map<String,Object> a,String k)throws IOException{return readJtl(path(a,k,".jtl",true),exclusions(a));}
     public static void register(ToolRegistry reg,String mode) {
         ToolParameter file=p("jtl_file",ParamType.STRING,true,"Relative CSV JTL path under configured test workspace");
@@ -119,7 +187,12 @@ public final class EngineeringTools {
             else o.put("note","No JTL selected. Native thread counts only; sample latency/throughput unavailable.");
             return o;
         },p("jtl_file",ParamType.STRING,false,"Optional currently written CSV JTL in configured workspace"),exclude);
-        add(reg,"analyze_jtl","Analyze local JMeter CSV JTL response-time percentiles, failures, throughput and per-label results.",a->summary(results(a,"jtl_file")),file,exclude);
+        add(reg,"analyze_jtl","Analyze local JMeter CSV JTL. Optional same-plan groups and explicit HTTP/parent labels produce separate per-group and overall metrics using a common time interval.",a->{
+            var r=results(a,"jtl_file");
+            return a.containsKey("thread_groups")||a.containsKey("parent_transaction_labels")||a.containsKey("http_request_labels")?groupSummary(r,a):summary(r);
+        },file,exclude,p("thread_groups",ParamType.STRING_ARRAY,false,"Exact native local Thread Group names; supply with both label lists"),
+            p("parent_transaction_labels",ParamType.STRING_ARRAY,false,"Complete disjoint native parent transaction labels"),
+            p("http_request_labels",ParamType.STRING_ARRAY,false,"Complete disjoint HTTP request labels"));
         add(reg,"validate_sla","Evaluate run-level SLA on a selected CSV JTL, with minimum sample evidence and no mutation.",a->{
             var s=summary(results(a,"jtl_file"));int min=integer(a,"min_samples",1,MAX_SAMPLES);
             var o=JSON.createObjectNode();var checks=o.putArray("checks");boolean enough=s.path("samples").asInt()>=min,pass=enough;boolean specified=false;

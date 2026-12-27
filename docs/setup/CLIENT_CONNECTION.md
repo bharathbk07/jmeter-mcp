@@ -30,7 +30,7 @@ Ask your assistant:
 
 > Connect to my JMeter MCP. Run get_runtime_info and tools/list, then show the currently open tree. Do not run a test or edit anything yet.
 
-Expected: bridge 0.14.0, JMeter 5.6.3, Java 21, 60 tools, correct `ownerMode` (embedded-gui or standalone), instance ID and extension inventory. Newer source snapshots also advertise `atomicGuiTreeSnapshotSupported`. A matching version is insufficient if the endpoint belongs to a separate JMeter instance.
+Expected: bridge 0.14.0, JMeter 5.6.3, Java 21, 60 tools, correct `ownerMode` (embedded-gui or standalone), instance ID and extension inventory. Newer source snapshots also advertise `atomicGuiTreeSnapshotSupported`, `guiSharedTransactionModulesSupported` and `guiScopedCsvListenerSupported`; verify actual capabilities before using them. A matching version is insufficient if the endpoint belongs to a separate JMeter instance.
 
 POSIX/macOS developers can verify independently from the repo root (replace the port or token path if different):
 

@@ -14,6 +14,8 @@ This folder records **observed results** from disposable synthetic native JMeter
 
 ## Script authoring and data
 
+- [Same-plan concurrent Thread Groups, shared modules and listeners](macos-gui-multi-group-2026-12-27.md)
+
 - [Live GUI differential correlation](macos-gui-correlation-2026-12-27.md)
 
 - [Live GUI authoring and verified business replay](macos-gui-authoring-2026-12-27.md)

@@ -12,6 +12,10 @@ The project is currently an experimental foundation, not a production release.
 | 5 | Distributed JMeter controller/worker verification, data distribution, TLS RMI and per-worker evidence | Manifest validation, actual reviewed bounded local JMX across two native TLS workers, per-worker results, CSV shard/inventory preflight and missing-worker negative verified; v0.13 actual private per-worker native CSV staging and disjoint consumption qualified. Independent hosts, remote data transfer and broader plans pending |
 | 6 | Error investigation, macOS and GUI verification, packaging, compatibility matrix and end-to-end acceptance | Mac package, GUI startup/live edit/save and restart, standalone and native CLI regression passed; revision-checked GUI construction and editing, atomic tree/revision snapshot, native save/reopen and correlated replay verified; destructive GUI edits, broader GUI correlation profiles, normal Quit and compatibility matrix pending; approved two-session GUI JSON correlation verified using fixture-only gate |
 
+## Same-plan concurrent journeys
+
+Local GUI authoring, shared Test Fragment/Module Controller transaction, group and plan scoped CSV listeners, explicit approval/revision guard, concurrent native execution and per-group/overall JTL analysis are qualified on the synthetic macOS fixture. Multi-group managed execution, distributed worker partitioning, standalone-only authoring extensions, richer cross-group correlation and independent Windows feature qualification remain pending. [Guide](../guides/MULTI_GROUP_PLAN.md).
+
 ## Acceptance rules
 
 - Validate each newly supported JMeter version through actual integration tests; a newer version number is not sufficient.

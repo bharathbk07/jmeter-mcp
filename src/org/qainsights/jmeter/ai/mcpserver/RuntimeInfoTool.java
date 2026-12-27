@@ -72,6 +72,8 @@ public final class RuntimeInfoTool implements Tool {
             result.put("guiCorrelationApplySupported", true);
             result.put("guiCorrelationProfile", "approved_loopback_native_json_argument");
             result.put("guiCorrelationSessions", 2);
+            result.put("guiSharedTransactionModulesSupported", true);
+            result.put("guiScopedCsvListenerSupported", true);
             result.put("guiCorrelationIsolatedJvm", true);
             result.put("correlationScanIdRequired", true);
             result.put("externalDestructiveApprovalRequired", true);

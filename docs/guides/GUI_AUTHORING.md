@@ -37,7 +37,7 @@ Verified parent sample hierarchy, two native requests, response and business ass
 
 Still pending: native GUI destructive move/delete/import approval lifecycle, broader correlation profiles, normal Quit and wider JMeter versions. No production targets are tested.
 
-For a limited automatic two-session scan and reviewed apply, see [live GUI differential correlation](GUI_CORRELATION.md).
+For multiple journeys in one plan, use [same-plan workflows](MULTI_GROUP_PLAN.md). For a limited automatic two-session scan and reviewed apply, see [live GUI differential correlation](GUI_CORRELATION.md).
 
 ## Reproduce
 

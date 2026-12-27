@@ -77,6 +77,10 @@ Actual native JMeter 5.6.3 window, captured after reopening the saved JMX. Tempo
 
 Rebuilt identical native overlay SHA-256 `18a6c612a9b9b1f1d8dcc027b5e4fb9620e81745e92efc819bc0cf50e4ca46c9`. Seven unit tests, relocated standalone package/replay, native live GUI authoring/reopen/negative control, OpenAPI and Postman playback, two-worker managed distribution, and fresh Mac app-image launch passed. [Reorganization evidence](../../evidence/repository-reorganization-2026-12-27.md).
 
+## Native same-plan multi-group source follow-up
+
+One actual native Test Plan contains two concurrent Thread Groups, one shared parent transaction referenced by both, and three scoped CSV listeners. Two runs had four HTTP and four parent rows each, with one deliberate HTTP-200 business failure isolated to Journey B. Separate files reconciled, old results preserved, parent-only missing HTTP population reported unavailable, and native HTML dashboard generated. [Guide](../guides/MULTI_GROUP_PLAN.md) · [Evidence](../../evidence/macos-gui-multi-group-2026-12-27.md).
+
 ## Live GUI differential correlation source follow-up
 
 Two actual fresh native loopback probes identified one changing JSON session ID. The native plan remained unchanged until reviewed selection; stale scans and revisions, denied scan/apply and cancellation were verified. After explicit save, two HTTP and two parent rows passed in a fresh native replay. The test uses a fixture-only confirmation gate, not production dialog automation. [Guide](../guides/GUI_CORRELATION.md) · [Evidence](../../evidence/macos-gui-correlation-2026-12-27.md).

@@ -31,7 +31,7 @@ Never silently fall back to a disk copy when GUI owns unsaved changes.
 
 - RuntimeInfoTool, McpServerProtocol, FeatherWandMcpServer: discovery, mode, instance and GUI lifecycle.
 - DaemonHttpServer, DaemonAgentRunner, DaemonEventBus, HeadlessPlanSession: authenticated standalone, revisions and bounded approval.
-- GuiRevisionGuard: atomic native tree/revision snapshots, stale edit rejection, live non-destructive transactions and request authoring; GUI correlation probes run two fresh sessions in a private bounded child JVM; exact revision and reviewed scan ID guard the native JSON extractor mutation.
+- GuiRevisionGuard: atomic native tree/revision snapshots, stale edit rejection, live non-destructive transactions and request authoring; The GUI authoring overlay also creates native Test Fragments, exact module references and scoped group/plan CSV listeners. GUI execution checks the selected revision and requires explicit approval; the existing native engine runs the configured groups. GUI correlation probes run two fresh sessions in a private bounded child JVM; exact revision and reviewed scan ID guard the native JSON extractor mutation.
 - EngineeringTools, HarEngineeringTools, HarCorrelation, ApiDefinitionTools: JMX drafts, differential evidence, native assertions, API definition preview and explicit safe bindings.
 - BrowserRecordingTools and browser/record-har.cjs: isolated disposable Playwright HAR, exact capture ID, stop and reconnect. OS proxy/CA unchanged; wildcard native proxy not yet qualified.
 - ManagedPlanPolicy, ManagedRunTools, ManagedNativeRun, ManagedDataStaging: immutable reviewed digest, native child engine, scoped local origin, private staged CSV.

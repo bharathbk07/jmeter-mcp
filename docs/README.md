@@ -16,6 +16,7 @@ New here? Start with the first three links. You do not need to read Java source 
 
 | Goal | Step-by-step guide |
 | --- | --- |
+| Create multiple scripts in one plan, reuse transactions, run together and analyze | [Same-plan multi-group workflows](guides/MULTI_GROUP_PLAN.md) |
 | Create a script in the original JMeter window | [Live GUI authoring](guides/GUI_AUTHORING.md) |
 | Detect changing session values directly in the open plan | [Live GUI differential correlation](guides/GUI_CORRELATION.md) |
 | Convert OpenAPI or a Postman collection | [API authoring](guides/API_AUTHORING.md) |

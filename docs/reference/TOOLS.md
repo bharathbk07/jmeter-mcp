@@ -50,7 +50,7 @@
 
 | Tool | Required GUI-schema fields | Purpose |
 | --- | --- | --- |
-| `run_test` | None advertised; see conditional requirements | Starts running the current test plan - the same action as JMeter's own 'Start' toolbar button |
+| `run_test` | `expected_instance_id`, `expected_revision` | After native confirmation, starts the exact current GUI plan with its configured Thread Groups; returns immediately. |
 | `stop_test` | None advertised; see conditional requirements | Stops the currently running test - the same action as JMeter's own 'Stop'/'Shutdown' toolbar buttons |
 | `get_test_results` | None advertised; see conditional requirements | Runs the current test plan in a private embedded engine (independent of whatever listeners are already in the plan) and blocks until it finishes or times out, then reports back … |
 | `get_execution_metrics` | None advertised; see conditional requirements | Live native JVM thread counters and optional observed CSV JTL snapshot |
@@ -72,7 +72,7 @@
 | Tool | Required GUI-schema fields | Purpose |
 | --- | --- | --- |
 | `calculate_workload` | `iteration_seconds`, `think_seconds`, `pacing_seconds`, `pacing_mode`, `target_per_second`, `transactions_per_iteration`, `duration_seconds` | Closed workload sizing using entire measured iteration execution, additional think/post delay or minimum-cycle pacing |
-| `analyze_jtl` | `jtl_file` | Analyze local JMeter CSV JTL response-time percentiles, failures, throughput and per-label results. |
+| `analyze_jtl` | `jtl_file` | Analyze local JMeter CSV JTL; optionally specify exact group names and disjoint parent/HTTP labels for separate per-group and overall metrics. |
 | `validate_sla` | `jtl_file`, `min_samples` | Evaluate run-level SLA on a selected CSV JTL, with minimum sample evidence and no mutation. |
 | `compare_baseline` | `baseline_jtl`, `candidate_jtl` | Compare exact selected baseline and candidate JTL populations |
 | `generate_html_dashboard` | `jtl_file`, `output_dir` | Generate the original Apache JMeter HTML report from a local completed CSV JTL, into a new workspace directory |
@@ -106,7 +106,7 @@
 
 ## Conditional requirements
 
-- Native edit/save/replace tools use current instance/revision. GUI and standalone correlation apply require scan ID and selection; parameterization apply requires revision and approval. Preview is read-only.
+- Native edit/save/replace and GUI run tools use current instance/revision. GUI `add_element` supports native Test Fragments, Module Controllers with an exact target ID and Simple Data Writer listeners with new scoped filenames; see [same-plan workflows](../guides/MULTI_GROUP_PLAN.md). GUI and standalone correlation apply require scan ID and selection; parameterization apply requires revision and approval. Preview is read-only.
 - Managed CSV execution requires exact data or manifest digest as well as plan digest; optional unique key is reviewed. [CSV guide](../guides/MANAGED_CSV_DATA.md).
 - Trace investigation requires either trace_links_file or jtl_file plus span_file and slow_ms. Live tenant tools require approved explicit host, owner-only token and trusted approval.
 - Reconnect/poll/stop the same exact owned run ID. Use the trusted local approval workflow.

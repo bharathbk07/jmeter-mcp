@@ -1,7 +1,7 @@
 [
   {
     "name": "add_element",
-    "description": "Adds a new JMeter element of the given type under the specified parent element. GUI mutation requires current expected_instance_id and expected_revision from get_runtime_info.\nPreconditions: parent_id must reference an element returned by get_tree_state; element_type must be a type from the provided schema hierarchy",
+    "description": "Adds a new JMeter element of the given type under the specified parent element. GUI also supports TestFragmentController, ModuleController with config.ModuleController.target_id, and SimpleDataWriter with scoped filename. GUI mutation requires current expected_instance_id and expected_revision from get_runtime_info.\nPreconditions: parent_id must reference an element returned by get_tree_state; element_type must be a type from the provided schema hierarchy",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -68,7 +68,7 @@
   },
   {
     "name": "analyze_jtl",
-    "description": "Analyze local JMeter CSV JTL response-time percentiles, failures, throughput and per-label results.",
+    "description": "Analyze local JMeter CSV JTL. Optional same-plan groups and explicit HTTP/parent labels produce separate per-group and overall metrics using a common time interval.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -82,6 +82,27 @@
             "type": "string"
           },
           "description": "Exact sampler labels to exclude, e.g. aggregate transaction rows"
+        },
+        "thread_groups": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Exact native local Thread Group names; supply with both label lists"
+        },
+        "parent_transaction_labels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Complete disjoint native parent transaction labels"
+        },
+        "http_request_labels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Complete disjoint HTTP request labels"
         }
       },
       "required": [
@@ -1309,14 +1330,27 @@
   },
   {
     "name": "run_test",
-    "description": "Starts running the current test plan - the same action as JMeter's own 'Start' toolbar button. Returns immediately once the run is triggered; it does not wait for the test to finish or report pass/fail results itself. Check whatever listeners (View Results Tree, Summary Report, ...) are in the plan for outcomes, and use stop_test to stop it. Fails if a test is already running - call stop_test first. There is no wait/sleep tool: do NOT call stop_test right after this to fake a fixed duration - it will stop the test within milliseconds, before anything meaningful runs. For a timed run, set the Thread Group's 'ThreadGroup.scheduler'=true and 'ThreadGroup.duration'=<seconds> via update_element_property before calling run_test, and let JMeter stop it itself.\nPreconditions: A test plan must be open (see get_tree_state)",
+    "description": "Starts running the current test plan - the same action as JMeter's own 'Start' toolbar button. Returns immediately once the run is triggered; it does not wait for the test to finish or report pass/fail results itself. Check whatever listeners (View Results Tree, Summary Report, ...) are in the plan for outcomes, and use stop_test to stop it. Fails if a test is already running - call stop_test first. There is no wait/sleep tool: do NOT call stop_test right after this to fake a fixed duration - it will stop the test within milliseconds, before anything meaningful runs. For a timed run, set the Thread Group's 'ThreadGroup.scheduler'=true and 'ThreadGroup.duration'=<seconds> via update_element_property before calling run_test, and let JMeter stop it itself. GUI mutation requires current expected_instance_id and expected_revision from get_runtime_info.\nPreconditions: A test plan must be open (see get_tree_state)",
     "inputSchema": {
       "type": "object",
-      "properties": {}
+      "properties": {
+        "expected_instance_id": {
+          "type": "string",
+          "description": "GUI instance ID"
+        },
+        "expected_revision": {
+          "type": "integer",
+          "description": "Observed GUI plan revision"
+        }
+      },
+      "required": [
+        "expected_instance_id",
+        "expected_revision"
+      ]
     },
     "annotations": {
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": true
     }
   },
   {

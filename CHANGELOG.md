@@ -2,6 +2,8 @@
 
 ## 0.14.0 — native API definition authoring (2026-12-27)
 
+- Same-plan native multi-group GUI source follow-up: shared Test Fragment transactions, exact Module Controller references, scoped Simple Data Writer listeners, revision-bound confirmed native execution, separate per-group and overall parent TPS/HTTP RPS analysis and native HTML report. Local synthetic concurrent and business-negative tests; standalone-only authoring and managed/distributed multi-group qualification remain pending.
+
 - Live GUI differential correlation source follow-up: two approved isolated native sessions, exact-case top-level JSON field and unique later argument, metadata-only candidates, revision/scan-bound native extractor mutation; denial, cancellation, stale scan and fresh native business replay passed in fixture-only gate. Actual production dialog still requires a separate manual acceptance.
 
 - Repository organized into runtime scripts, integration/unit tests, examples, categorized setup/feature/reference/project guides and historical machine evidence. Updated commands, installer workflow and private helper staging. Rebuilt byte-identical JAR and reran native integration and app-image checks.

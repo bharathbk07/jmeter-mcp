@@ -13,6 +13,11 @@ import org.apache.jmeter.gui.tree.JMeterTreeNode;
 import org.apache.jmeter.save.SaveService;
 import org.apache.jmeter.testelement.TestElement;
 import org.apache.jmeter.control.TransactionController;
+import org.apache.jmeter.control.TestFragmentController;
+import org.apache.jmeter.control.ModuleController;
+import org.apache.jmeter.testelement.TestPlan;
+import org.apache.jmeter.threads.ThreadGroup;
+import org.apache.jmeter.reporters.ResultCollector;
 import org.apache.jmeter.protocol.http.sampler.HTTPSamplerProxy;
 import org.apache.jmeter.config.Argument;
 import org.apache.jmeter.extractor.json.jsonpath.JSONPostProcessor;
@@ -39,7 +44,7 @@ import org.qainsights.jmeter.ai.agent.tool.handlers.ParameterizeValuesHandler;
 /** GUI-owned snapshot and guard. Check and mutate on the same Swing EDT turn. */
 final class GuiRevisionGuard {
     static final Set<String> GUARDED = Set.of("add_element","update_element_property","set_property_list","set_structured_property_list",
-            "delete_element","toggle_element","move_element","duplicate_element","rename_element","reorder_element","save_plan","open_plan","import_plan_content","parameterize_values");
+            "delete_element","toggle_element","move_element","duplicate_element","rename_element","reorder_element","save_plan","open_plan","import_plan_content","parameterize_values","run_test");
     private final String instance = UUID.randomUUID().toString();
     private long revision=1;
     private byte[] lastDigest;
@@ -83,7 +88,8 @@ final class GuiRevisionGuard {
         ToolRegistry output=new ToolRegistry();
         for(Tool t:input.getAll()){
             String name=t.getSpec().getName();
-            if(name.equals("get_tree_state"))output.register(snapshot(t));
+            if(name.equals("get_element_schema"))output.register(moduleSchema(t));
+            else if(name.equals("get_tree_state"))output.register(snapshot(t));
             else if(GUARDED.contains(name))output.register(guard(t));
             else if(name.equals("find_correlation_candidates"))output.register(correlationScan());
             else if(name.equals("apply_correlation"))output.register(correlationApply());
@@ -451,9 +457,119 @@ final class GuiRevisionGuard {
             }
         };
     }
+    private Tool moduleSchema(Tool original){
+        return new Tool(){
+            public ToolSpec getSpec(){return original.getSpec();}
+            public ToolResult execute(Map<String,Object> args){
+                Object type=args.get("element_type");
+                if("TestFragmentController".equals(type))return ToolResult.ok("TestFragmentController (Test Fragment): parent TestPlan only; name required, no config. Place shared native Transaction Controllers under this fragment.");
+                if("SimpleDataWriter".equals(type))return ToolResult.ok("SimpleDataWriter: parent TestPlan or ThreadGroup; config.filename required, a new scoped .jtl file. Native CSV listener records timing/status/label/threadName plus response and assertion messages for native reports; no raw request/response bodies or headers.");
+                ToolResult r=original.execute(args);
+                if("TransactionController".equals(type)&&r.isSuccess())return ToolResult.ok(r.getData()+"\nGUI also accepts a direct Test Fragment parent for shared Transaction Controllers.");
+                if("ModuleController".equals(type)&&r.isSuccess())return ToolResult.ok(r.getData()+"\nGUI native reference: place directly under a ThreadGroup; config.ModuleController.target_id must be an exact Transaction Controller path inside a top-level Test Fragment. No raw node_path, no nested module cycles.");
+                return r;
+            }
+        };
+    }
+    /** Path matches the native tree's slash-separated display IDs, not an arbitrary search. */
+    private static JMeterTreeNode uniquePath(JMeterTreeModel model,String id){
+        if(id==null||id.isBlank()||id.length()>512)return null;
+        JMeterTreeNode found=null;var nodes=((JMeterTreeNode)model.getRoot()).preorderEnumeration();
+        while(nodes.hasMoreElements()){
+            JMeterTreeNode node=(JMeterTreeNode)nodes.nextElement();
+            var path=node.getPath();if(path.length<2)continue;
+            StringJoiner joined=new StringJoiner("/");boolean safe=true;
+            for(int i=1;i<path.length;i++){
+                String name=((JMeterTreeNode)path[i]).getName();
+                if(name.contains("/")){safe=false;break;}
+                joined.add(name);
+            }
+            if(safe&&id.equals(joined.toString())){if(found!=null)return null;found=node;}
+        }
+        return found;
+    }
+    private static void configureNative(TestElement element,String name,Class<?> type,String guiClass){
+        element.setName(name);element.setProperty(TestElement.TEST_CLASS,type.getName());
+        element.setProperty(TestElement.GUI_CLASS,guiClass);element.setEnabled(true);
+    }
+    private ToolResult addNativeModule(Map<String,Object> args,RuntimeInfoTool.PlanState before)throws Exception{
+        String type=Objects.toString(args.get("element_type"),"");
+        if(!Set.of("TestFragmentController","ModuleController","SimpleDataWriter","TransactionController").contains(type))return null;
+        String name=Objects.toString(args.get("name"),"");if(name.isBlank()||name.length()>128||name.contains("/")||name.chars().anyMatch(c->c<32))return ToolResult.error("invalid_name","Use a unique simple native element name.");
+        Object config=args.getOrDefault("config",Map.of());if(!(config instanceof Map<?,?> cfg))return ToolResult.error("invalid_config","Expected config object.");
+        GuiPackage gui=GuiPackage.getInstance();var model=gui.getTreeModel();
+        var parent=uniquePath(model,Objects.toString(args.get("parent_id"),""));
+        if(parent==null)return ToolResult.error("invalid_parent","Choose an exact unique current parent ID.");
+        if(type.equals("TransactionController")&&!(parent.getTestElement() instanceof TestFragmentController))return null;
+        for(int i=0;i<parent.getChildCount();i++)if(name.equals(((JMeterTreeNode)parent.getChildAt(i)).getName()))return ToolResult.error("duplicate_name","Choose a unique sibling name.");
+        TestElement element;JMeterTreeNode reference=null;
+        if(type.equals("TestFragmentController")){
+            if(!(parent.getTestElement() instanceof TestPlan)||!cfg.isEmpty())return ToolResult.error("invalid_parent","Test Fragment belongs directly under Test Plan with empty config.");
+            element=new TestFragmentController();configureNative(element,name,TestFragmentController.class,"org.apache.jmeter.control.gui.TestFragmentControllerGui");
+        }else if(type.equals("TransactionController")){
+            if(cfg.size()!=1||!Boolean.TRUE.equals(cfg.get("TransactionController.parent")))return ToolResult.error("invalid_shared_transaction","Shared Transaction Controller requires Generate parent sample enabled.");
+            var tx=new TransactionController();configureNative(tx,name,TransactionController.class,"org.apache.jmeter.control.gui.TransactionControllerGui");tx.setGenerateParentSample(true);element=tx;
+        }else if(type.equals("ModuleController")){
+            if(!(parent.getTestElement() instanceof ThreadGroup)||cfg.size()!=1||!(cfg.get("ModuleController.target_id") instanceof String id))return ToolResult.error("invalid_module","Select one exact shared transaction path under a Test Fragment.");
+            reference=uniquePath(model,id);
+            if(reference==null||!(reference.getTestElement() instanceof TransactionController)
+                ||!(reference.getParent() instanceof JMeterTreeNode fragment)||!(fragment.getTestElement() instanceof TestFragmentController)
+                ||!(fragment.getParent() instanceof JMeterTreeNode plan)||!(plan.getTestElement() instanceof TestPlan)
+                ||!reference.getTestElement().isEnabled())return ToolResult.error("invalid_module","Target must be one enabled direct Transaction Controller under a native Test Fragment.");
+            var children=reference.preorderEnumeration();
+            while(children.hasMoreElements())if(((JMeterTreeNode)children.nextElement()).getTestElement() instanceof ModuleController)return ToolResult.error("invalid_module","Nested module references are not accepted.");
+            element=new ModuleController();configureNative(element,name,ModuleController.class,"org.apache.jmeter.control.gui.ModuleControllerGui");
+        }else{
+            if(!(parent.getTestElement() instanceof TestPlan||parent.getTestElement() instanceof ThreadGroup)||cfg.size()!=1||!(cfg.get("filename") instanceof String f))return ToolResult.error("invalid_listener","Use filename for a new .jtl within test workspace and a Test Plan/Thread Group parent.");
+            Path file=EngineeringTools.path(Map.of("file",f),"file",".jtl",false);
+            var nodes=((JMeterTreeNode)model.getRoot()).preorderEnumeration();
+            while(nodes.hasMoreElements())if(((JMeterTreeNode)nodes.nextElement()).getTestElement() instanceof ResultCollector rc&&file.toString().equals(rc.getFilename()))return ToolResult.error("duplicate_listener_file","Each listener needs a distinct output file.");
+            var collector=new ResultCollector();configureNative(collector,name,ResultCollector.class,"org.apache.jmeter.visualizers.SimpleDataWriter");collector.setFilename(file.toString());
+            var sample=new SampleSaveConfiguration(false);sample.setTimestamp(true);sample.setTime(true);sample.setLabel(true);sample.setCode(true);sample.setMessage(true);sample.setDataType(true);sample.setAssertionResultsFailureMessage(true);sample.setSuccess(true);sample.setThreadName(true);sample.setSubresults(true);
+            sample.setLatency(true);sample.setConnectTime(true);sample.setBytes(true);sample.setSentBytes(true);sample.setThreadCounts(true);sample.setIdleTime(true);sample.setFieldNames(true);sample.setAsXml(false);sample.setDefaultDelimiter();sample.setDefaultTimeStampFormat();
+            collector.setSaveConfig(sample);element=collector;
+        }
+        JMeterTreeNode added=null;boolean dirty=gui.isDirty();
+        try{
+            added=model.addComponent(element,parent);
+            if(reference!=null){((ModuleController)added.getTestElement()).setSelectedNode(reference);model.nodeChanged(added);}
+            gui.setDirty(true);gui.refreshCurrentGui();
+            var after=capture();
+            if(after==null||after.revision()<=before.revision())throw new IllegalStateException("Revision unchanged");
+            return ToolResult.ok("Added native "+type+" "+name+" under "+parent.getName()+"; review and save explicitly.");
+        }catch(Exception e){
+            if(added!=null)model.removeNodeFromParent(added);
+            gui.setDirty(dirty);gui.refreshCurrentGui();capture();
+            return ToolResult.error("native_add_failed","Could not add native shared element; reinspect plan.");
+        }
+    }
+
+    private ToolResult changeScopedWriter(Map<String,Object> args,RuntimeInfoTool.PlanState before)throws Exception{
+        if(!"filename".equals(args.get("property")))return null;
+        GuiPackage gui=GuiPackage.getInstance();var model=gui.getTreeModel();
+        var node=uniquePath(model,Objects.toString(args.get("element_id"),""));
+        if(node==null||!(node.getTestElement() instanceof ResultCollector rc)||!"org.apache.jmeter.visualizers.SimpleDataWriter".equals(rc.getPropertyAsString(TestElement.GUI_CLASS)))return null;
+        if(!(args.get("value") instanceof String value))return ToolResult.error("invalid_listener","Supply a new scoped .jtl filename.");
+        Path target=EngineeringTools.path(Map.of("file",value),"file",".jtl",false);
+        var nodes=((JMeterTreeNode)model.getRoot()).preorderEnumeration();
+        while(nodes.hasMoreElements()){
+            var other=(JMeterTreeNode)nodes.nextElement();
+            if(other!=node&&other.getTestElement() instanceof ResultCollector collector&&target.toString().equals(collector.getFilename()))return ToolResult.error("duplicate_listener_file","Each listener needs a distinct output file.");
+        }
+        String old=rc.getFilename();boolean dirty=gui.isDirty();
+        try{
+            rc.setFilename(target.toString());model.nodeChanged(node);gui.setDirty(true);gui.refreshCurrentGui();
+            var after=capture();if(after==null||after.revision()<=before.revision())throw new IllegalStateException();
+            return ToolResult.ok("Scoped CSV filename changed; save explicitly. Previous result files untouched.");
+        }catch(Exception ex){
+            rc.setFilename(old);model.nodeChanged(node);gui.setDirty(dirty);gui.refreshCurrentGui();capture();
+            return ToolResult.error("listener_update_failed","Native listener edit failed; reinspect the plan.");
+        }
+    }
+
     private Tool guard(Tool nativeTool){
         ToolSpec original=nativeTool.getSpec();boolean conditional=original.getName().equals("parameterize_values");
-        var builder=ToolSpec.builder(original.getName()).description(original.getDescription()+" GUI mutation requires current expected_instance_id and expected_revision from get_runtime_info.");
+        var builder=ToolSpec.builder(original.getName()).description(original.getDescription()+(original.getName().equals("add_element")?" GUI also supports TestFragmentController, ModuleController with config.ModuleController.target_id, and SimpleDataWriter with scoped filename.":"")+" GUI mutation requires current expected_instance_id and expected_revision from get_runtime_info.");
         original.getParameters().forEach(builder::addParameter);original.getPreconditions().forEach(builder::addPrecondition);
         builder.addParameter(ToolParameter.builder("expected_instance_id",ParamType.STRING).description("GUI instance ID").required(!conditional).build());
         builder.addParameter(ToolParameter.builder("expected_revision",ParamType.INTEGER).description("Observed GUI plan revision").required(!conditional).build());
@@ -475,8 +591,28 @@ final class GuiRevisionGuard {
                             if(activeProbe.get()!=null||TestPlanRunner.hasActiveRun()||JMeterContextService.getNumberOfThreads()>0){out.set(ToolResult.error("already_running","Stop the running test before editing."));return;}
                         }
                         var cleaned=new HashMap<>(args);cleaned.remove("expected_instance_id");cleaned.remove("expected_revision");
-                        ToolResult result=nativeTool.execute(cleaned);
-                        if(writes&&result.isSuccess()){
+                        ToolResult result=original.getName().equals("add_element")?addNativeModule(cleaned,before):original.getName().equals("update_element_property")?changeScopedWriter(cleaned,before):null;
+                        if(result==null&&original.getName().equals("run_test")){
+                            var nodes=((JMeterTreeNode)GuiPackage.getInstance().getTreeModel().getRoot()).preorderEnumeration();
+                            while(nodes.hasMoreElements()){
+                                JMeterTreeNode node=(JMeterTreeNode)nodes.nextElement();TestElement e=node.getTestElement();
+                                if(e instanceof ModuleController module&&module.isEnabled()){
+                                    List<?> path=module.getNodePath();
+                                    if(path==null||path.size()<3){out.set(ToolResult.error("invalid_module","Module target missing; review the shared reference."));return;}
+                                    StringJoiner id=new StringJoiner("/");for(int i=1;i<path.size();i++)id.add(path.get(i).toString());
+                                    JMeterTreeNode selected=uniquePath(GuiPackage.getInstance().getTreeModel(),id.toString());
+                                    if(selected==null||!selected.getTestElement().isEnabled()||selected.getTestElement() instanceof ModuleController){
+                                        out.set(ToolResult.error("invalid_module","Module target stale or ambiguous; review the shared reference."));return;
+                                    }
+                                }
+                                if(e instanceof ResultCollector rc && rc.isEnabled() && "org.apache.jmeter.visualizers.SimpleDataWriter".equals(e.getPropertyAsString(TestElement.GUI_CLASS))&&!rc.getFilename().isBlank()){
+                                    Path f=Path.of(rc.getFilename());
+                                    if(f.isAbsolute()&&Files.exists(f)){out.set(ToolResult.error("listener_output_exists","Choose new CSV listener output filenames before running; do not mix runs."));return;}
+                                }
+                            }
+                        }
+                        if(result==null)result=nativeTool.execute(cleaned);
+                        if(writes&&result.isSuccess()&&!original.getName().equals("run_test")){
                             RuntimeInfoTool.PlanState after=capture();
                             if(after!=null&&after.revision()==before.revision())revision++;
                         }
