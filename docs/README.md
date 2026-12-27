@@ -10,7 +10,7 @@ New here? Start with the first three links. You do not need to read Java source 
 | [Getting started](setup/GETTING_STARTED.md) | Choose your mode, install, connect your assistant and perform your first safe check |
 | [Plugin JAR setup (Mac and Windows)](setup/JAR_PLUGIN.md) | Copy one JAR, start/stop in JMeter and connect |
 | [Manual installation / build from source](setup/SOURCE_INSTALL.md) | Dependency versions, pinned upstream JAR, Mac and Windows commands, embedded vs standalone |
-| [MCP client configuration](setup/CLIENT_CONNECTION.md) | Local endpoint, private bearer token, runtime checks and connection troubleshooting |
+| [MCP client configuration](setup/CLIENT_CONNECTION.md) | Local endpoint, native session approval, runtime checks and troubleshooting |
 
 ## 2. Use the features
 
@@ -34,4 +34,4 @@ New here? Start with the first three links. You do not need to read Java source 
 - [Architecture](project/ARCHITECTURE.md), [security and privacy](project/SECURITY.md), [roadmap](project/ROADMAP.md), [acknowledgements and licensing](project/ACKNOWLEDGEMENTS.md).
 - [Repository map and developer testing](project/REPOSITORY_MAP.md).
 
-The old documentation URLs at this level point to their new categorized locations. The native tool manifest and media URLs remain stable so previously shared references still work.
+[Release notes](project/RELEASE_V0.14.0.md) · [Marketplace preparation](../marketplace/README.md). Older setup and demo material is available in Git history, not the current installation guide.

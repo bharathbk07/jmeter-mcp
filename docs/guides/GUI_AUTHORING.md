@@ -6,7 +6,7 @@
 
 **What you get:** edits in the original native GUI; nothing is saved automatically. The verified example below constructs the exact transaction/request/assertion/extractor hierarchy.
 
-Use the **embedded-gui** MCP in original JMeter, not a separate disk copy. The optional atomic snapshot feature is advertised by `get_runtime_info.atomicGuiTreeSnapshotSupported=true`. Older 0.14 binaries lack it; use the current source build or a subsequently qualified desktop package. The original text response remains the default; standalone behavior is unchanged.
+Use the **embedded-gui** MCP in original JMeter, not a separate disk copy. The optional atomic snapshot feature is advertised by `get_runtime_info.atomicGuiTreeSnapshotSupported=true`. Older development binaries may lack it; use the current source build or a subsequently qualified desktop package. The original text response remains the default; standalone behavior is unchanged.
 
 ## Reliable editing workflow
 

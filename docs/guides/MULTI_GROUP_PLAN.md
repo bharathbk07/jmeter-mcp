@@ -1,6 +1,6 @@
 # Multiple scripts in the same Test Plan
 
-Create and run several user journeys **inside one native JMeter Test Plan**, rather than maintaining multiple independent JMX files. Every journey has its own Thread Group workload; share reusable transactions without copying the HTTP requests. This is an experimental source follow-up, not yet included in previously downloaded installers.
+Create and run several user journeys **inside one native JMeter Test Plan**, rather than maintaining multiple independent JMX files. Every journey has its own Thread Group workload; share reusable transactions without copying the HTTP requests. This feature is included in the experimental v0.14.0 JAR; verified in native local synthetic fixtures.
 
 ## Example layout
 

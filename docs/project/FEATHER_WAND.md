@@ -27,13 +27,13 @@ Original Apache JMeter 5.6.3 (GUI or standalone)
 | --- | --- | --- |
 | JMeter | Original GUI, test plan format and engine | Install stock Apache JMeter 5.6.3 separately |
 | Feather Wand | Existing plugin foundation and agent/MCP tooling | Exact v4.1.1 input to the overlay builder |
-| Our JMeter MCP overlay | Guards, runtime checks, advanced HAR/API authoring, bounded execution/results, data staging and observability | Locally built JAR or bundled package |
-| Java 21 | Runs JMeter and the Java plugin | Bundled with Mac/Windows packages; required for manual build |
-| MCP client | The assistant you choose to operate the tools | Configure the server URL and private bearer token in that client |
+| Our JMeter MCP overlay | Guards, runtime checks, advanced HAR/API authoring, bounded execution/results, data staging and observability | One JAR from GitHub Releases or local source build |
+| Java 21 | Runs JMeter and the Java plugin | Install Java 21 separately if not already available |
+| MCP client | The assistant you choose to operate the tools | Configure local server URL; approve native session once per connection |
 
 ## Do I need to install Feather Wand separately?
 
-**No** if you use our desktop package. The required JMeter, Java and experimental overlay are already inside it. Do not install a second Feather Wand plugin into that bundled JMeter.
+**No.** The [released JAR](https://github.com/bharathbk07/jmeter-mcp/releases/download/v0.14.0/jmeter-mcp-foundation-0.14.0-experimental.jar) includes the pinned Feather Wand-derived backend. Install stock JMeter and Java separately; never install the original Feather Wand JAR alongside ours. The upstream menu/chat/pet startup is replaced by the native MCP controls.
 
 **If building manually**, download the official [Feather Wand 4.1.1 release JAR](https://github.com/QAInsights/jmeter-ai/releases/tag/v4.1.1). The build checks the input SHA-256, compiles this repository's Java overlay, and creates a new JAR while preserving the upstream license and other classes. It does not modify the input JAR. Install **only the resulting overlay JAR** into a disposable JMeter's `lib/ext/` directory. Keeping the unmodified Feather Wand JAR beside it can create duplicate classes and conflicting server registrations.
 

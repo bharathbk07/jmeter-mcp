@@ -7,7 +7,6 @@ jmeter-mcp/
 ├── README.md           Start here: downloads, features and links
 ├── LICENSE             Upstream MIT license
 ├── CHANGELOG.md        Version history
-├── PACKAGING.md        Compatibility link to the manual setup guide
 ├── docs/
 │   ├── README.md       Documentation table of contents
 │   ├── setup/          Install, build, configure a client, troubleshoot
@@ -15,7 +14,7 @@ jmeter-mcp/
 │   ├── reference/      Full MCP tool catalog
 │   ├── project/        Architecture, security, acknowledgements, roadmap, qualification
 │   ├── examples/       Demonstration guide
-│   ├── media/          Genuine screenshots and historical video
+│   ├── media/          Current native screenshots
 │   └── tools-v0.14.json  Stable live GUI schema manifest
 ├── src/                Java overlay (daemon + MCP server)
 ├── scripts/            Build, standalone launcher, runtime handshake, worker helper
@@ -26,11 +25,12 @@ jmeter-mcp/
 │   ├── labs/           Real native local integration scenarios (GUI and headless)
 │   └── java/           Java adapter tests
 ├── examples/           Reproducible historical demo scripts
+├── marketplace/       Submission plan and isolation gate
 ├── evidence/           Observed test results and notes
 └── .github/workflows/  Plugin JAR CI
 ```
 
-Legacy Markdown paths have small navigation links to preserve previously shared URLs. Python entry points are now under their respective folders; use the current commands from the repository root.
+Use the categorized guides and current commands from the repository root. Outdated redirect pages and historical demo media are retained in Git history.
 
 ## Which Python entry point?
 

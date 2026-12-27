@@ -1,5 +1,0 @@
-# Roadmap
-
-This guide has moved to [its new location](project/ROADMAP.md). The original link remains available for compatibility.
-
-[Documentation home](README.md)

@@ -1,6 +1,6 @@
 # Qualification and evidence — v0.14.0
 
-**2026-12-27 · Apple Silicon macOS · Apache JMeter 5.6.3 · JDK 21 · Feather Wand 4.1.1.** Experimental source checkpoint, not production qualification. Original API-authoring source checkpoint `8ab3fb53c79f8cc056692f795d7ebbd9403ac79e` used JAR SHA-256 `69e676c1e0f9c447a1708d7a5f9259cdc679f258a97296f38aed44fef077be46`. Later GUI authoring JAR is separately verified below; the folder reorganization rebuilt that identical JAR.
+**2026-12-27 · Apple Silicon macOS · Apache JMeter 5.6.3 · JDK 21 · Feather Wand 4.1.1.** Experimental release, not production qualification. [Release verification](RELEASE_V0.14.0.md). Original API-authoring source checkpoint `8ab3fb53c79f8cc056692f795d7ebbd9403ac79e` used JAR SHA-256 `69e676c1e0f9c447a1708d7a5f9259cdc679f258a97296f38aed44fef077be46`. Later GUI authoring JAR is separately verified below; the folder reorganization rebuilt that identical JAR.
 
 ## Actual native GUI and reports
 
@@ -80,4 +80,4 @@ Two actual fresh native loopback probes identified one changing JSON session ID.
 
 ![Native JMeter compact MCP icon](../media/v0.14/native-mcp-toolbar.png)
 
-Actual stock JMeter 5.6.3, Java 21 on Apple Silicon: icon size unchanged across states, green check after readiness checks, tooltip reports 60 tools, default off, local pairing allow/deny, origin/host rejection, native edit, stop/restart and session revocation passed. [Measured evidence](../../evidence/macos-native-jar-controls-2026-12-27.md). Independent Windows/native Plugins Manager qualification and actual Codex client pairing remain pending.
+Actual stock JMeter 5.6.3, Java 21 on Apple Silicon: icon size unchanged across states, green check after readiness checks, tooltip reports 60 tools, default off, local pairing allow/deny, origin/host rejection, native edit, stop/restart and session revocation passed. [Measured evidence](../../evidence/macos-native-jar-controls-2026-12-27.md). Actual read-only MCP client connection to the installed exact JAR returned embedded-gui, manual local-session mode and 60 tools. Linux CI passed package, unit and native Xvfb GUI lifecycle checks. Windows JAR GUI and official Plugins Manager coexistence remain pending.

@@ -4,7 +4,7 @@ Use this source follow-up when an open native JMeter script was recorded with an
 
 ## Supported profile
 
-- JMeter 5.6.3, Java 21, embedded GUI mode and current source build. Check `get_runtime_info.guiCorrelationApplySupported`, `guiCorrelationSessions=2`, and `guiCorrelationIsolatedJvm=true`. Older installers do not contain this follow-up.
+- JMeter 5.6.3, Java 21, embedded GUI mode and current source build. Check `get_runtime_info.guiCorrelationApplySupported`, `guiCorrelationSessions=2`, and `guiCorrelationIsolatedJvm=true`. Use the current released JAR.
 - One normal Thread Group with named parent Transaction Controllers, unique HTTP-request labels, a response or business assertion under every request and finite configured workload (at most 30 potential HTTP requests for this probe).
 - Explicit operator-authorized HTTP loopback origin, for example start JMeter with `-Djmeter.mcp.run.allowed_origin=http://127.0.0.1:8080` in JVM_ARGS. Use the exact port of your disposable local fixture. No arbitrary production endpoints, scripts, CSV, redirects or embedded downloads.
 - Top-level JSON string fields, same exact case as one literal query/form argument in a later request. Ambiguous producers, multiple consumers, unchanged fields, existing variables, nested JSON, raw bodies and unsupported structures are excluded. The scan is a candidate finder, not proof of business necessity.

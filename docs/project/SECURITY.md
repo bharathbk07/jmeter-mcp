@@ -4,8 +4,8 @@ This repository is a development experiment. Do not deploy the overlay in a prod
 
 ## Verified controls
 
-- MCP requests use a selected loopback endpoint and bearer token. Missing authentication and foreign Origin requests were rejected in the local lab.
-- The compatibility client permits only `http://127.0.0.1:<port>/mcp`, bypasses environmental proxies for that endpoint, and rejects redirects. Tokens are read from owner-only files and not printed.
+- Manual GUI mode binds only 127.0.0.1 with native consent and ephemeral negotiated sessions. The server rejects unpaired clients, foreign Host/Origin and invalid content types. Legacy automatic/standalone modes use private bearer tokens.
+- The advanced bearer-mode compatibility client permits only `http://127.0.0.1:<port>/mcp`, bypasses environmental proxies for that endpoint, and rejects redirects. Tokens are read from owner-only files and not printed.
 - Tests use synthetic localhost endpoints and disable upstream telemetry. The test does not require a cloud AI model or provider API key.
 - The build checks the SHA-256 of the pinned upstream release JAR. The repository includes no third-party executable binaries or credentials.
 

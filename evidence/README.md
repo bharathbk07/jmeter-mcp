@@ -30,4 +30,4 @@ This folder records **observed results** from disposable synthetic native JMeter
 - [Engineering and results tools](macos-engineering-2026-12-27.md)
 - [Trace investigation](macos-trace-investigation-2026-12-27.md)
 
-[Historical machine transcripts](archive/) remain for traceability. The [screenshots and historical video](../docs/examples/DEMO.md) are stored separately in docs/media. No private credential, raw real-world HAR or customer JTL is required to reproduce the fixture tests.
+[Historical machine transcripts](archive/) remain for traceability. The [current screenshots](../docs/examples/DEMO.md) are stored separately in docs/media. No private credential, raw real-world HAR or customer JTL is required to reproduce the fixture tests.
