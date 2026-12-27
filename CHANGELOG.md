@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.0 — trace-linked investigation checkpoint (2026-12-27)
+
+- Explicit opt-in traceparent on managed native HTTP requests, private exact trace-to-result sidecar, native parent transaction association. Default unchanged.
+- Exact trace ID/time-window investigation with matched healthy same-label evidence, observed exclusive span time using interval union, business HTTP-200 failures, missing/out-of-window/unrelated span reporting, and trace-linked error log/coincident resource evidence.
+- Added no-network Dynatrace RCA preview and approved normalized span export tools. Local mock contract and unconfigured-tenant refusal verified; actual live tenant still unqualified.
+
 ## 0.11.0 — advanced correlation and transaction grouping (2026-12-27)
 
 - Same-origin differential evidence across two or three captures: exact changing JSON strings, custom response headers, unique hidden HTML input boundaries and same-name cookie propagation.

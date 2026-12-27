@@ -23,7 +23,7 @@ public final class EngineeringTools {
     static final int MAX_SAMPLES = 250_000;
     public static final Set<String> READ_TOOLS = Set.of("get_execution_metrics","analyze_jtl","validate_sla","compare_baseline",
         "investigate_errors","calculate_workload","analyze_multi_session_correlation","validate_distributed_manifest",
-        "analyze_dynatrace_evidence","get_recording_status","preview_dynatrace_trace_query","preview_managed_run","preview_managed_distributed_run","preview_worker_csv_partition");
+        "analyze_dynatrace_evidence","get_recording_status","preview_dynatrace_trace_query","preview_managed_run","preview_managed_distributed_run","preview_worker_csv_partition","investigate_trace_linked_results","preview_dynatrace_rca_query");
     private EngineeringTools() { }
     @FunctionalInterface interface Operation { JsonNode run(Map<String,Object> a) throws Exception; }
     static ToolParameter p(String name, ParamType type, boolean required, String desc) {
@@ -187,5 +187,6 @@ public final class EngineeringTools {
             var o=JSON.createObjectNode().put("distinctTraceIds",traces.size()).put("classification","offline_evidence_only").put("warning","Span times can overlap. This is a service evidence summary, not causal proof or a live Dynatrace query.");var arr=o.putArray("services");counts.forEach((k,v)->arr.addObject().put("service",k).put("spans",v[0]).put("averageDurationMs",(double)v[1]/v[0]).put("errorSpans",v[2]));return o;
         },p("trace_file",ParamType.STRING,true,"Normalized local export JSON"));
         HarEngineeringTools.register(reg);
+        TraceInvestigationTools.register(reg);
     }
 }

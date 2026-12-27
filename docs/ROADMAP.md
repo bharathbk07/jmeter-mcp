@@ -21,4 +21,4 @@ The project is currently an experimental foundation, not a production release.
 - Demonstrate safe proxy-isolated recording and disconnect recovery, cross-session correlation, CSV parameterization, and plugin availability in both modes.
 - Demonstrate native CLI report generation and distributed worker configuration with controlled local fixtures before production release.
 
-The v0.8 Dynatrace adapter supports bounded trace-ID query preview and approved execute/poll. Its contract is mock-tested; actual tenant permission and live query qualification remain pending.
+The v0.8/v0.12 Dynatrace adapters support bounded trace-ID preview, approved execute/poll and normalized span export. The contracts are mock-tested; actual tenant permission and live query qualification remain pending. v0.12 trace-linked investigation is native local-fixture qualified; causal inference and independent remote instrumentation remain pending.

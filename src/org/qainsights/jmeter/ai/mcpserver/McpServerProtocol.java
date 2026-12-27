@@ -111,6 +111,7 @@ public final class McpServerProtocol {
         confirmed.add("start_browser_recording");
         confirmed.add("start_local_distributed_check");
         confirmed.add("query_dynatrace_trace_evidence");
+        confirmed.add("export_dynatrace_rca_spans");
         confirmed.add("start_managed_run");
         confirmed.add("start_managed_distributed_run");
         confirmed.add("partition_worker_csv");

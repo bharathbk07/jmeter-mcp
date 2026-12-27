@@ -35,6 +35,20 @@ public final class DynatraceTraceToolsTest {
         int[] busy={0};
         try{DynatraceTraceTools.execute(q,(method,path,body)->{busy[0]++;return JSON.createObjectNode().put("state","RUNNING").put("requestToken","mock");});throw new AssertionError("Expected poll limit");}
         catch(IllegalArgumentException expected){check(busy[0]==6);}
+        var rq=DynatraceTraceTools.rcaQuery(args(ID,"2026-12-26T00:00:00Z","2026-12-26T00:15:00Z"));
+        check(rq.body().path("query").asText().contains("unixMillisFromTimestamp(start_time)")&&rq.body().path("query").asText().contains("span.parent_id"));
+        long at=java.time.Instant.parse("2026-12-26T00:01:00Z").toEpochMilli();
+        var normalizedRows=JSON.createArrayNode();
+        normalizedRows.addObject().put("traceId",ID).put("spanId","1".repeat(16)).put("parentSpanId","2".repeat(16)).put("service","api").put("startMs",at).put("durationMs",321.5).put("error",false).put("rawBody","must-not-return");
+        var response=JSON.createObjectNode().put("state","SUCCEEDED");response.putObject("result").set("records",normalizedRows);
+        response.withObject("/result/metadata/grail").put("sampled",true);
+        var normalized=DynatraceTraceTools.normalized(rq,DynatraceTraceTools.fetchResult(rq,(method,path,body)->{check(method.equals("POST")&&body.equals(rq.body()));return response;}));
+        check(normalized.path("spans").size()==1&&normalized.path("possiblyIncomplete").asBoolean()&&!normalized.toString().contains("must-not-return")&&normalized.path("spans").get(0).path("durationMs").asDouble()==321.5);
+        ((com.fasterxml.jackson.databind.node.ObjectNode)normalizedRows.get(0)).put("traceId","a".repeat(32));
+        refuse(()->DynatraceTraceTools.normalized(rq,response.path("result")));
+        ((com.fasterxml.jackson.databind.node.ObjectNode)normalizedRows.get(0)).put("traceId",ID).put("startMs",at+3600000);
+        refuse(()->DynatraceTraceTools.normalized(rq,response.path("result")));
+        System.out.println("Normalized RCA span export contract: scoped IDs/time, sampled metadata, parent IDs and raw-field omission passed with mock transport.");
         System.out.println("Dynatrace adapter contract: bounded DQL, injection/host/timeframe guards, execute/poll token URL encoding, scoped results, error summary and poll limit passed with mock transport; no tenant contacted.");
     }
 }

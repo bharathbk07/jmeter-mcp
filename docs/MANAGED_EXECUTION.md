@@ -21,3 +21,5 @@ The actual packaged MCP fixture executed a native plan with 8 parent transaction
 See `managed_run_lab.py --help` and `engineering_lab.py --help` for repeatable synthetic tests.
 
 Remaining: independent distributed user-plan execution; broader managed plan support, live tenant Dynatrace qualification, and causal RCA. No production endpoint is contacted by the lab.
+
+In v0.12, optional `trace_context: true` in approved start arguments enables per-HTTP-request sampled W3C traceparent propagation in the child only and writes a private trace-links.json. The saved JMX is unchanged, and tracing is off by default. The final linkage includes original native HTTP success and parent transaction association. Use [trace investigation](TRACE_INVESTIGATION.md) for exact backend evidence.

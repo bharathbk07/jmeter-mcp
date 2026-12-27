@@ -1,4 +1,4 @@
-# v0.7–v0.11 engineering tools and qualification
+# v0.7–v0.12 engineering tools and qualification
 
 Experimental, local-first extension of stock Apache JMeter 5.6.3 and Feather Wand 4.1.1. All reported tests use synthetic loopback fixtures on Apple Silicon, Java 21. No production test or real observability tenant was contacted.
 
@@ -16,7 +16,7 @@ Experimental, local-first extension of stock Apache JMeter 5.6.3 and Feather Wan
 | SLA validation | Minimum evidence and sample counts, p95/error/rate checks, failing and insufficient-data cases tested. |
 | Baseline comparison | Synthetic +600 ms latency delta verified; compare matched workloads. |
 | Dynatrace integration | Offline normalized trace evidence plus v0.8 exact-ID DQL preview and approved live-read adapter; mock execute/poll contract verified, real tenant not contacted. |
-| Root cause investigation | HTTP 200 business failures and slow-label evidence identified; not proof of backend causality. |
+| Root cause investigation | v0.12 opt-in W3C native HTTP linkage, exact trace ID and request-window joins, matched healthy same-label metrics, observed exclusive span timing without overlap double counting, exact error logs and coincident resource breaches. Missing evidence reported; not proof of backend causality. |
 
 ## Generated native structure
 
@@ -45,3 +45,5 @@ For future scope see [native distributed testing](https://jmeter.apache.org/user
 See [v0.9 managed execution](MANAGED_EXECUTION.md) for the scoped native lifecycle.
 
 See [v0.11 advanced HAR correlation](ADVANCED_CORRELATION.md) for the additional supported mechanisms and remaining restrictions.
+
+See [v0.12 trace-linked investigation](TRACE_INVESTIGATION.md).

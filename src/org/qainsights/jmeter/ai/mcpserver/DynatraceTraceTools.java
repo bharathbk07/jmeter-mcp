@@ -8,6 +8,7 @@ import java.net.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.nio.file.attribute.PosixFilePermission;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.time.*;
 import java.util.*;
 import static org.qainsights.jmeter.ai.mcpserver.EngineeringTools.*;
@@ -31,6 +32,14 @@ final class DynatraceTraceTools {
             URI tenant=tenant(host);String token=token();
             return execute(q,(method,endpoint,body)->http(tenant,token,method,endpoint,body));
         },ids,start,end);
+        add(registry,"preview_dynatrace_rca_query","Preview exact bounded Grail query for normalized span IDs, parent IDs and timing for trace-linked RCA; no tenant access.",a->rcaQuery(a).body.deepCopy().put("networkAccess",false),ids,start,end);
+        add(registry,"export_dynatrace_rca_spans","With explicit approval, export only normalized scoped span IDs, parent IDs, service, start/duration and error flag for exact trace IDs from the configured tenant. Writes a new private local JSON, no raw response/logs returned.",a->{
+            Query q=rcaQuery(a);Path output=path(a,"output_file",".json",false);URI tenant=tenant(System.getProperty("jmeter.mcp.dynatrace.host",""));String token=token();
+            ObjectNode evidence=normalized(q,fetchResult(q,(method,endpoint,body)->http(tenant,token,method,endpoint,body)));
+            Files.createFile(output,PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")));
+            try{Files.writeString(output,evidence.toString());}catch(Exception ex){Files.deleteIfExists(output);throw ex;}
+            return JSON.createObjectNode().put("spanFile",workspace().relativize(output).toString()).put("spanCount",evidence.path("spans").size()).put("foundTraceCount",evidence.path("foundTraceCount").asInt()).put("possiblyIncomplete",evidence.path("possiblyIncomplete").asBoolean()).put("note","Normalized local evidence only. No root cause inferred.");
+        },ids,start,end,p("output_file",ParamType.STRING,true,"New private scoped JSON for investigate_trace_linked_results"));
     }
     static Query query(Map<String,Object> a){
         if(!(a.get("trace_ids") instanceof List<?> values)||values.isEmpty()||values.size()>20)throw new IllegalArgumentException("Provide 1..20 exact trace IDs");
@@ -43,6 +52,28 @@ final class DynatraceTraceTools {
         String dql="fetch spans | filter "+String.join(" or ",filters)+" | fields traceId = toString(trace.id), service = coalesce(service.name, toString(dt.entity.service), \"unknown\"), durationMs = toDouble(toLong(duration))/1000000.0, error = coalesce(span.status_code == \"error\", false) or coalesce(request.is_failed, false) | limit "+LIMIT;
         var body=JSON.createObjectNode().put("query",dql).put("defaultTimeframeStart",start.toString()).put("defaultTimeframeEnd",end.toString()).put("defaultScanLimitGbytes",1).put("enforceQueryConsumptionLimit",true).put("enablePreview",false).put("maxResultRecords",LIMIT).put("maxResultBytes",MAX_BYTES/2).put("fetchTimeoutSeconds",10).put("requestTimeoutMilliseconds",1000).put("pollingPromiseSeconds",10);
         return new Query(ids,start,end,body);
+    }
+    static Query rcaQuery(Map<String,Object>a){
+        Query q=query(a);ObjectNode body=q.body.deepCopy();
+        List<String> filters=q.ids.stream().map(x->"trace.id == toUid(\""+x+"\")").toList();
+        String dql="fetch spans | filter "+String.join(" or ",filters)+" | fields traceId = toString(trace.id), spanId = toString(span.id), parentSpanId = coalesce(toString(span.parent_id), \"\"), service = coalesce(service.name, toString(dt.entity.service), \"unknown\"), startMs = unixMillisFromTimestamp(start_time), durationMs = toDouble(toLong(duration))/1000000.0, error = coalesce(span.status_code == \"error\", false) or coalesce(request.is_failed, false) | limit "+LIMIT;
+        body.put("query",dql);return new Query(q.ids,q.start,q.end,body);
+    }
+    static ObjectNode normalized(Query q,JsonNode result){
+        var rows=result.path("records");if(!rows.isArray()||rows.size()>LIMIT)throw new IllegalArgumentException("Unexpected Grail span export schema");
+        Set<String> ids=new HashSet<>(),keys=new HashSet<>();
+        var out=JSON.createObjectNode().put("schema","jmeter-mcp-normalized-spans-v1").put("source","dynatrace_grail").put("requestedTraceCount",q.ids.size());
+        var spans=out.putArray("spans");
+        for(var row:rows){
+            String trace=TraceInvestigationTools.traceId(TraceInvestigationTools.literal(row,"traceId",32));
+            String id=TraceInvestigationTools.spanId(TraceInvestigationTools.literal(row,"spanId",16));
+            String parent=TraceInvestigationTools.optional(row,"parentSpanId",16);if(!parent.isEmpty())parent=TraceInvestigationTools.spanId(parent);
+            if(!q.ids.contains(trace)||!keys.add(trace+"/"+id)||id.equals(parent)||!row.path("error").isBoolean())throw new IllegalArgumentException("Unexpected trace or duplicate span in Grail response");
+            long start=TraceInvestigationTools.start(row,"startMs");if(start<q.start.toEpochMilli()-1000||start>q.end.toEpochMilli()+1000)throw new IllegalArgumentException("Unexpected span outside requested query window");
+            ids.add(trace);spans.addObject().put("traceId",trace).put("spanId",id).put("parentSpanId",parent).put("service",TraceInvestigationTools.literal(row,"service",128)).put("startMs",start).put("durationMs",TraceInvestigationTools.duration(row,"durationMs")).put("error",row.path("error").asBoolean());
+        }
+        var meta=result.path("metadata").path("grail");
+        return out.put("foundTraceCount",ids.size()).put("possiblyIncomplete",spans.size()>=LIMIT||ids.size()!=q.ids.size()||meta.path("sampled").asBoolean()||meta.path("notifications").size()>0);
     }
     static URI tenant(String host){
         if(!host.matches("[a-z0-9][a-z0-9-]{0,62}\\.apps\\.dynatrace\\.com"))throw new IllegalArgumentException("Operator must configure exact Dynatrace SaaS environment host");
@@ -72,17 +103,18 @@ final class DynatraceTraceTools {
             try(var in=conn.getInputStream()){byte[] data=in.readNBytes(MAX_BYTES+1);if(data.length>MAX_BYTES)throw new IllegalArgumentException("Grail response exceeded local bound");return JSON.readTree(data);}
         }finally{conn.disconnect();}
     }
-    static ObjectNode execute(Query q,Transport t)throws Exception{
+    static ObjectNode execute(Query q,Transport t)throws Exception{return summarize(q,fetchResult(q,t));}
+    static JsonNode fetchResult(Query q,Transport t)throws Exception{
         JsonNode state=t.request("POST",ROOT+"execute",q.body);
         String token=state.path("requestToken").asText();
         for(int i=0;i<5;i++){
             String s=state.path("state").asText();
-            if("SUCCEEDED".equals(s))return summarize(q,state.path("result"));
+            if("SUCCEEDED".equals(s))return state.path("result");
             if(!Set.of("RUNNING","NOT_STARTED").contains(s))throw new IllegalArgumentException("Grail query did not succeed; no partial evidence returned");
             if(token.isBlank()||token.length()>8192)throw new IllegalArgumentException("Grail did not provide a bounded polling token");
             state=t.request("GET",ROOT+"poll?request-token="+URLEncoder.encode(token,StandardCharsets.UTF_8)+"&request-timeout-milliseconds=1000",null);
         }
-        if("SUCCEEDED".equals(state.path("state").asText()))return summarize(q,state.path("result"));
+        if("SUCCEEDED".equals(state.path("state").asText()))return state.path("result");
         throw new IllegalArgumentException("Grail query did not finish within five polls; polling promise expires");
     }
     static ObjectNode summarize(Query q,JsonNode result){
