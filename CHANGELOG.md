@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0 — managed native execution checkpoint (2026-12-27)
+
+- Added preview, approved start, live status and graceful stop of an isolated native JMeter child run with exact JMX digest and fixed operator-authorized loopback origin.
+- Distinct native parent transaction and HTTP sample counts, rolling observed TPS/RPS, error counts, average, p95, active threads and native JTL.
+- Actual fresh correlated HAR managed replay and positive/negative managed fixtures passed. Unsupported or changed plans fail closed; original JMX is left untouched.
+
 ## 0.8.0 — local distributed and trace-evidence checkpoint (2026-12-27)
 
 - Three reconnectable local TLS RMI smoke tools; two real worker JVMs, two parent transactions and two HTTP samples, missing worker fail-closed, approval and cancellation verified.

@@ -1,4 +1,4 @@
-# v0.7–v0.8 engineering tools and qualification
+# v0.7–v0.9 engineering tools and qualification
 
 Experimental, local-first extension of stock Apache JMeter 5.6.3 and Feather Wand 4.1.1. All reported tests use synthetic loopback fixtures on Apple Silicon, Java 21. No production test or real observability tenant was contacted.
 
@@ -6,7 +6,7 @@ Experimental, local-first extension of stock Apache JMeter 5.6.3 and Feather Wan
 |---|---|
 | Multi-session differential correlation | Two independent real HTTP/browser captures; changing JSON session identifier propagated to a request, unused nonce excluded. Simple JSON-to-query automatic application only. |
 | Native JMeter GUI attachment | Embedded authenticated MCP starts with normal JMeter launcher; stable revision, rename, stale rejection, explicit save and fresh restart verified. Other mutations and menu Quit unqualified. |
-| Execution metrics | Native thread counters and selected CSV JTL snapshot; idle/completed results and concurrent active native thread polling verified. Rates/latencies require selected flushed JTL rows. |
+| Execution metrics | Native thread counters and selected CSV JTL snapshot; idle/completed results and concurrent active native thread polling verified. v0.9 managed child runs also provide separate live observed transaction/request rates, error rate and latency from native result events. |
 | HAR to JMX | Native SaveService; named parent Transaction Controller, observed status assertions, explicit business assertion and evidence-backed JSON extractor. Fresh native replay passed. |
 | Browser recording | Two isolated Chrome/Playwright journeys; MCP reconnect, exact recording ID stop and HAR flush verified; no system proxy change. Not native wildcard HTTP proxy recording. |
 | HTML dashboard | Native JMeter report generation from completed results verified. |
@@ -41,3 +41,5 @@ Build the local experimental artifact using [PACKAGING](../PACKAGING.md). Run th
 Run `engineering_lab.py --help`, `browser_recording_lab.py --help` and `gui_lab.py --help` for the actual fixture commands. The final 39-tool package passed the engineering, browser, package and GUI labs. Full source-overlay regression and portable correlation/CSV replay passed. See [v0.7 macOS qualification](../evidence/macos-engineering-2026-12-27.md). The earlier [v0.6 macOS evidence](../evidence/macos-packaging-2026-12-27.md) remains historical.
 
 For future scope see [native distributed testing](https://jmeter.apache.org/usermanual/remote-test.html) and [official Dynatrace MCP](https://docs.dynatrace.com/latest/intelligence/dynatrace-mcp). Independent remote workers, actual tenant queries, broader multi-session extraction and causal investigation require separate qualification. See [v0.8 distributed and Dynatrace tool reference](DISTRIBUTED_AND_DYNATRACE.md).
+
+See [v0.9 managed execution](MANAGED_EXECUTION.md) for the scoped native lifecycle.

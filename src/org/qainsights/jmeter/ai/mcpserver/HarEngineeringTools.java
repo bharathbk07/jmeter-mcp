@@ -131,7 +131,7 @@ final class HarEngineeringTools {
                 if(!Set.of("http","https").contains(req.protocol())||req.host()==null||req.host().isBlank()||req.host().contains("${"))throw new IllegalArgumentException("Unsupported URL or unresolved host");
                 if(!Set.of("GET","POST","PUT","PATCH","DELETE","HEAD","OPTIONS").contains(req.method()))throw new IllegalArgumentException("Unsupported request method");
                 HTTPSamplerProxy sampler=new HTTPSamplerProxy();sampler.setName(String.format("%03d %s",++n,req.method()));mark(sampler,"org.apache.jmeter.protocol.http.control.gui.HttpTestSampleGui");
-                sampler.setProtocol(req.protocol());sampler.setDomain(req.host());sampler.setPort(req.port()>0?req.port():0);sampler.setMethod(req.method());sampler.setPath(req.path());sampler.setFollowRedirects(false);sampler.setUseKeepAlive(true);
+                sampler.setProtocol(req.protocol());sampler.setDomain(req.host());sampler.setPort(req.port()>0?req.port():0);sampler.setMethod(req.method());sampler.setPath(req.path());sampler.setFollowRedirects(false);sampler.setUseKeepAlive(true);sampler.setConnectTimeout("3000");sampler.setResponseTimeout("3000");
                 int originalIndex=sourceIndices.get(n-1);
                 var replacements=queryReplacements.getOrDefault(originalIndex,Map.of());
                 for(var q:req.query())sampler.addArgument(q.name(),replacements.getOrDefault(q.name(),sensitive(q.name())?placeholder(q.name()):q.value()));

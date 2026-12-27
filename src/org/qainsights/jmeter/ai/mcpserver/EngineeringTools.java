@@ -23,7 +23,7 @@ public final class EngineeringTools {
     static final int MAX_SAMPLES = 250_000;
     public static final Set<String> READ_TOOLS = Set.of("get_execution_metrics","analyze_jtl","validate_sla","compare_baseline",
         "investigate_errors","calculate_workload","analyze_multi_session_correlation","validate_distributed_manifest",
-        "analyze_dynatrace_evidence","get_recording_status","preview_dynatrace_trace_query");
+        "analyze_dynatrace_evidence","get_recording_status","preview_dynatrace_trace_query","preview_managed_run");
     private EngineeringTools() { }
     @FunctionalInterface interface Operation { JsonNode run(Map<String,Object> a) throws Exception; }
     static ToolParameter p(String name, ParamType type, boolean required, String desc) {

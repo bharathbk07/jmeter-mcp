@@ -61,7 +61,7 @@ public final class McpServerProtocol {
             ReadToolHandlers.GET_ELEMENT_CHILDREN, ReadToolHandlers.GET_ELEMENT_SCHEMA,
             ReadToolHandlers.LIST_JAVA_SAMPLER_CLIENTS, RuntimeInfoTool.NAME);
 
-    private static final Set<String> CONTROL_TOOLS = Set.of("stop_test", "stop_browser_recording", "get_recording_status", "get_execution_metrics", "get_distributed_check_status", "stop_local_distributed_check");
+    private static final Set<String> CONTROL_TOOLS = Set.of("stop_test", "stop_browser_recording", "get_recording_status", "get_execution_metrics", "get_distributed_check_status", "stop_local_distributed_check", "get_managed_run_status", "stop_managed_run");
     /** Tools that run the plan without editing the tree, so reads may continue while they block. */
     private static final Set<String> RUN_TOOLS = Set.of("run_test", "get_test_results", "find_correlation_candidates");
     private static final TypeReference<Map<String, Object>> MAP_TYPE = new TypeReference<>() {
@@ -75,6 +75,7 @@ public final class McpServerProtocol {
     private final String ownerMode;
     private final BrowserRecordingTools browserRecording;
     private final DistributedTools distributed;
+    private final ManagedRunTools managedRun;
     private final ReentrantLock toolLock = new ReentrantLock(true);
     private final ReentrantReadWriteLock treeLock = new ReentrantReadWriteLock(true);
     long busyWaitMillis = 5000;
@@ -96,17 +97,20 @@ public final class McpServerProtocol {
         this.ownerMode = mode;
         this.browserRecording = "unspecified".equals(mode) ? null : new BrowserRecordingTools();
         this.distributed = "unspecified".equals(mode) ? null : new DistributedTools();
+        this.managedRun = "unspecified".equals(mode) ? null : new ManagedRunTools();
         if (!"unspecified".equals(mode)) {
             EngineeringTools.register(registry, mode);
             DynatraceTraceTools.register(registry);
             browserRecording.register(registry);
             distributed.register(registry);
+            managedRun.register(registry);
             registry.register(new RuntimeInfoTool(mode, serverVersion, registry, planState));
         }
         var confirmed=new java.util.HashSet<String>(destructiveTools == null ? Collections.emptySet() : destructiveTools);
         confirmed.add("start_browser_recording");
         confirmed.add("start_local_distributed_check");
         confirmed.add("query_dynatrace_trace_evidence");
+        confirmed.add("start_managed_run");
         this.destructiveTools = Collections.unmodifiableSet(confirmed);
         this.executor = new ToolExecutor(registry, this.destructiveTools, confirmationGate);
         this.serverVersion = serverVersion == null ? "unknown" : serverVersion;
@@ -278,6 +282,7 @@ public final class McpServerProtocol {
     public void closeManagedResources() {
         if (browserRecording != null) browserRecording.close();
         if (distributed != null) distributed.close();
+        if (managedRun != null) managedRun.close();
     }
 
     /** Keep stop and live status responsive during long-running operations. */

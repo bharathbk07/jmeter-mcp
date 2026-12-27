@@ -1,12 +1,12 @@
 # JMeter MCP
 
-**Local-first AI-assisted Apache JMeter integration · v0.8.0 distributed and trace-evidence checkpoint**
+**Local-first AI-assisted Apache JMeter integration · v0.9.0 managed execution checkpoint**
 
 [Demo and screenshots](docs/DEMO.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) · [Tool reference](docs/TOOLS.md) · [Security](docs/SECURITY.md) · [Packaging and setup](PACKAGING.md) · [Changelog](CHANGELOG.md)
 
-## v0.8 engineering tools
+## v0.9 engineering tools
 
-The new [engineering tool reference and evidence](docs/ENGINEERING_TOOLS.md) describes the expanded MCP capabilities, including native GUI revision protection, multi-session HAR correlation, browser recording, JMX generation, JTL analysis, SLA and baseline checks, workload modelling and native HTML reports. v0.8 adds actual local TLS RMI worker checks plus an approval-gated Dynatrace trace-query adapter. Remote worker deployment and live tenant qualification remain pending. This is an experimental source checkpoint, not a production release.
+The new [engineering tool reference and evidence](docs/ENGINEERING_TOOLS.md) describes the expanded MCP capabilities, including native GUI revision protection, multi-session HAR correlation, browser recording, JMX generation, JTL analysis, SLA and baseline checks, workload modelling and native HTML reports. v0.8 adds actual local TLS RMI worker checks plus an approval-gated Dynatrace trace-query adapter. v0.9 adds isolated managed native execution with exact-plan review and live transaction/request metrics. Remote worker deployment and live tenant qualification remain pending. This is an experimental source checkpoint, not a production release.
 
 Generated plans follow the native JMeter hierarchy: Test Plan → Thread Group → named Transaction Controller (Generate parent sample enabled) → HTTP requests. Response assertions and evidence-backed correlation extractors are sibling children of the relevant request. Native post-processors run before assertions regardless of their display order.
 

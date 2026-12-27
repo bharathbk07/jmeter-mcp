@@ -31,3 +31,5 @@ Report a suspected vulnerability privately to the repository owner; do not post 
 
 - v0.8 local distributed smoke checks require explicit confirmation, a fixed synthetic plan and loopback-only native TLS worker sockets. The adapter cannot execute arbitrary JMX or contact arbitrary hosts.
 - Live Dynatrace requires explicit confirmation, a configured exact SaaS host and owner-only token file. No automatic queries or raw response/log disclosure; no arbitrary DQL, redirects or unbounded result downloads. The transport contract is mock-tested, not qualified against a real tenant.
+
+- v0.9 managed runs use a bounded HTTP-only loopback profile, strict XML parser and allowed native element/property checks, exact saved plan SHA-256 and explicit external confirmation. The child JVM does not modify the current GUI tree. New result directories are private. Execution of arbitrary JMX, scripts, external endpoints, unknown plugins and dynamic hosts is not enabled by this managed interface.

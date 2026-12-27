@@ -1,6 +1,7 @@
 """Bounded local qualification of the expanded packaged MCP toolkit."""
 import argparse,csv,json,os,pathlib,queue,subprocess,sys,tempfile,threading,time,concurrent.futures,urllib.request,urllib.parse,xml.etree.ElementTree as ET
 from compatibility import check,rpc
+from approval_lab import sse,next_prompt,decide
 from correlation_lab import State,Handler,make_plan,ThreadingHTTPServer
 BASE=pathlib.Path(__file__).resolve().parent
 class SlowHandler(Handler):
@@ -27,7 +28,7 @@ def main():
             session=request('/start',{'username':'alice-demo'})['sessionId'];assert request('/check',{'sessionId':session})['ok']
             (folder/name).write_text(json.dumps({'log':{'version':'1.2','creator':{'name':'local test','version':'1'},'entries':entries}}))
         capture('one.har');capture('two.har')
-        proc=subprocess.Popen([sys.executable,str(BASE/'run_standalone.py'),'--jmeter-home',str(jm),'--plugin-jar',str(jar),'--plan',str(plan),'--token-file',str(tokenfile),'--workspace',str(folder),'--java',a.java,'--watch-stdin'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True)
+        proc=subprocess.Popen([sys.executable,str(BASE/'run_standalone.py'),'--jmeter-home',str(jm),'--plugin-jar',str(jar),'--plan',str(plan),'--token-file',str(tokenfile),'--workspace',str(folder),'--run-allowed-origin',base,'--java',a.java,'--watch-stdin'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True)
         q=queue.Queue()
         def read():
             for line in proc.stdout:
@@ -38,7 +39,7 @@ def main():
         threading.Thread(target=read,daemon=True).start()
         try:
             h=q.get(timeout=75);assert h;url=h['mcpUrl'];token=tokenfile.read_text().strip()
-            info=check(url,token,'standalone');assert info['bridgeVersion']=='0.8.0';print('Expanded actual MCP tool count:',len(info['tools']),flush=True)
+            info=check(url,token,'standalone');assert info['bridgeVersion']=='0.9.0';print('Expanded actual MCP tool count:',len(info['tools']),flush=True)
             def raw(name,args):return rpc(url,token,'tools/call',{'name':name,'arguments':args},timeout=110)
             def call(name,args):
                 r=raw(name,args);assert not r['isError'],(name,r['content'][0]['text']);return json.loads(r['content'][0]['text'])
@@ -50,6 +51,32 @@ def main():
             root=ET.parse(folder/'correlated.jmx').getroot();tree=root.find('hashTree');assert tree[0].tag=='TestPlan';assert tree[1][0].tag=='ThreadGroup';txn=tree[1][1][0];assert txn.tag=='TransactionController' and txn.find("boolProp[@name='TransactionController.parent']").text=='true'
             reqtree=tree[1][1][1];assert reqtree[0].tag=='HTTPSamplerProxy' and reqtree[2].tag=='HTTPSamplerProxy';assert any('ResponseAssertion' in x.tag for x in reqtree[1]) and any('JSONPostProcessor' in x.tag for x in reqtree[1]);assert any('JSONPathAssertion' in x.tag for x in reqtree[3])
             print('Native JMX: Test Plan → Thread Group → named parent Transaction Controller → 2 HTTP requests with sibling response assertion, JSON extractor and explicit business assertion',flush=True)
+            managed=call('preview_managed_run',{'plan_file':'correlated.jmx'});assert managed['maximumHttpRequests']==2 and managed['maximumTransactions']==1,managed
+            print('Generated HAR-native JMX accepted by managed execution profile',flush=True)
+            def managed_start(filename,digest,out):
+                args={'plan_file':filename,'plan_sha256':digest,'output_dir':out,'timeout_seconds':30}
+                approval={'mcpUrl':url,'token':token};conn,resp=sse(approval)
+                try:
+                    with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+                        future=pool.submit(raw,'start_managed_run',args);event=next_prompt(resp)
+                        assert event['toolName']=='start_managed_run' and event['arguments']==args
+                        assert decide(approval,event['confirmId'],True)==(200,{'ok':True})
+                        r=future.result(timeout=20);assert not r['isError'],r;rid=json.loads(r['content'][0]['text'])['runId']
+                finally:resp.close();conn.close()
+                end=time.monotonic()+45
+                while time.monotonic()<end:
+                    status=call('get_managed_run_status',{'run_id':rid})
+                    if not status['active']:
+                        if status['state']=='failed':
+                            log=folder/out/'native.log';print(log.read_text()[-3000:] if log.exists() else status)
+                        return status
+                    time.sleep(.25)
+                raise AssertionError('Managed HAR replay did not terminate')
+            before=len(server.state.events)
+            managed_result=managed_start('correlated.jmx',managed['planSha256'],'har-managed')
+            assert managed_result['state']=='completed' and managed_result['metrics']['businessPassed'] and managed_result['metrics']['http']['count']==2 and managed_result['metrics']['transactions']['count']==1,managed_result
+            events=server.state.events[before:];assert len(events)==2 and events[0]['token']==events[1]['token'] and events[1]['ok']
+            print('Actual managed HAR replay: fresh correlation, 2 HTTP samples + 1 parent transaction passed',flush=True)
             assert raw('convert_har_to_jmx',{'har_file':'one.har','output_jmx':'correlated.jmx'})['isError']
             before=len(server.state.events);run=subprocess.run(['bash',str(jm/'bin/jmeter'),'-n','-t',str(folder/'correlated.jmx'),'-l',str(folder/'run.jtl'),'-j',str(folder/'native.log')],cwd=folder,env=os.environ,capture_output=True,text=True,timeout=60)
             assert run.returncode==0,run.stdout[-2000:];events=server.state.events[before:];assert len(events)==2 and events[0]['action']=='start' and events[1]['action']=='check' and events[1]['ok'] and events[0]['token']==events[1]['token'],events
