@@ -54,3 +54,7 @@ python3 gui_lab.py --jmeter-home "$JMETER_HOME" --plugin-jar "$PLUGIN_JAR" --jav
 ```
 
 No production endpoint, independent worker or live tenant was contacted. No raw HAR, JTL, private test data, token file or credential is included.
+
+## Desktop installer qualification
+
+Native macOS ARM64 and Windows AMD64 builds and authenticated GUI app-image smoke tests passed on native GitHub runners. Actual locally mounted Mac DMG and installed app also verified on Apple Silicon. [Mac evidence](../evidence/macos-desktop-installer-2026-12-27.md), [Windows evidence](../evidence/windows-desktop-installer-2026-12-27.md), [download/setup](DESKTOP_INSTALLERS.md). Windows EXE install/uninstall and trusted code signing remain pending; unsigned experimental artifacts only.

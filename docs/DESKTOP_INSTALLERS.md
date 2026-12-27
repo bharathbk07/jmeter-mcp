@@ -4,6 +4,8 @@ The desktop package bundles the pinned Apache JMeter 5.6.3, the 0.14.0 MCP overl
 
 [Installer builds (GitHub Actions)](https://github.com/bharathbk07/jmeter-mcp/actions/workflows/desktop-installers.yml) · [Full qualification](QUALIFICATION.md)
 
+**Verified 2026-12-27 workflow artifacts:** [Mac ARM64 DMG](https://github.com/bharathbk07/jmeter-mcp/actions/runs/52105095476/artifacts/17975115164) · [Windows x64 EXE](https://github.com/bharathbk07/jmeter-mcp/actions/runs/52105095476/artifacts/17974632755). Both native builds and app-image GUI smoke checks passed. Sign in to GitHub to download the ZIP containing installer + SHA-256; these artifacts expire on 2027-01-10. [Windows evidence](../evidence/windows-desktop-installer-2026-12-27.md) · [macOS installed DMG evidence](../evidence/macos-desktop-installer-2026-12-27.md).
+
 ## Install and launch
 
 - **macOS Apple Silicon:** download the macOS ARM64 artifact, unzip, open the DMG and drag JMeter MCP.app into Applications (or your own Applications folder). Double click the app.
@@ -28,7 +30,7 @@ Default endpoint: http://127.0.0.1:7414/mcp. The token is created in private-hom
 
 The package exposes the same 60 tools; qualification differs across platforms. Core native plan editing, API/HAR draft, local managed profile, report/JTL and workload tools need only bundled Java. Managed runs additionally require an exact authorized loopback HTTP origin in settings.properties (run.origin=http://127.0.0.1:PORT). This is deliberately off until configured.
 
-Browser recording optionally requires Node.js, Playwright and a compatible browser, configured with absolute paths browser.node, browser.playwright and browser.executable (on Windows, use forward slashes or escaped backslashes in Java properties). Local RMI worker automation on macOS requires an existing Python 3.12+ interpreter path distributed.python. The helper scripts and clean stock worker engine are bundled. Windows local worker automation is not yet qualified and the launcher intentionally refuses configuring its POSIX-specific worker helper. Live Dynatrace still requires separately scoped credentials/setup; no automatic live connections. See [browser/HAR](ADVANCED_CORRELATION.md), [distributed](DISTRIBUTED_AND_DYNATRACE.md) and [managed execution](MANAGED_EXECUTION.md).
+Browser recording optionally requires Node.js, Playwright and a compatible browser, configured with absolute paths browser.node, browser.playwright and browser.executable (on Windows, use forward slashes or escaped backslashes in Java properties). Local RMI worker automation on macOS requires an existing Python 3.12+ interpreter path distributed.python. The helper scripts and clean stock worker engine are bundled. Windows local worker automation is not yet qualified and the launcher intentionally refuses configuring its POSIX-specific worker helper. Live Dynatrace still requires separately scoped credentials and source-based adapter configuration; no automatic live connections. See [browser/HAR](ADVANCED_CORRELATION.md), [distributed](DISTRIBUTED_AND_DYNATRACE.md) and [managed execution](MANAGED_EXECUTION.md).
 
 ## Reproduce a native installer
 
