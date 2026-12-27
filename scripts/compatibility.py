@@ -34,7 +34,7 @@ def rpc(url, token, method, params=None, notification=False, timeout=15):
 
 def validate_info(info, discovered, expected_mode, expected_instance=None, expected_inventory=None):
     required=REQUIRED
-    if info.get('bridgeVersion') not in {'0.6.0','0.7.0','0.8.0','0.9.0','0.10.0','0.11.0','0.12.0','0.13.0','0.14.0','0.14.1','0.15.0'}:raise CompatibilityError('Unsupported bridge protocol')
+    if info.get('bridgeVersion') not in {'0.6.0','0.7.0','0.8.0','0.9.0','0.10.0','0.11.0','0.12.0','0.13.0','0.14.0','0.14.1','0.15.0','0.16.0'}:raise CompatibilityError('Unsupported bridge protocol')
     if info.get('pluginVersion')!='4.1.1':raise CompatibilityError('Unverified backend release')
     if info.get('jmeterVersion')!='5.6.3':raise CompatibilityError('JMeter version has not passed compatibility qualification')
     if info.get('javaFeature')!=21:raise CompatibilityError('Java version has not passed compatibility qualification')
@@ -60,12 +60,12 @@ def validate_info(info, discovered, expected_mode, expected_instance=None, expec
         raise CompatibilityError('Standalone bounded approval capability missing')
     if expected_mode=='standalone' and (info.get('correlationScanIdRequired') is not True or info.get('parameterizationPreviewNeedsRevision') is not False):
         raise CompatibilityError('Standalone correlation/parameterization capability missing')
-    if expected_mode=="embedded-gui" and info.get("bridgeVersion") in {"0.7.0","0.8.0","0.9.0","0.10.0","0.11.0","0.12.0","0.13.0","0.14.0","0.14.1","0.15.0"} and (not info.get("planRevisionAvailable") or not isinstance(info.get("planRevision"),int) or info.get("revisionScope")!="native_gui_serialized_tree_and_dirty_state"):
+    if expected_mode=="embedded-gui" and info.get("bridgeVersion") in {"0.7.0","0.8.0","0.9.0","0.10.0","0.11.0","0.12.0","0.13.0","0.14.0","0.14.1","0.15.0","0.16.0"} and (not info.get("planRevisionAvailable") or not isinstance(info.get("planRevision"),int) or info.get("revisionScope")!="native_gui_serialized_tree_and_dirty_state"):
         raise CompatibilityError("GUI revision state unavailable")
     return info
 
 def check(url, token, expected_mode, expected_instance=None, expected_inventory=None):
-    init=rpc(url,token,'initialize',{'protocolVersion':'2025-03-26','clientInfo':{'name':'jmeter-mcp-compatibility','version':'0.15.0'},'capabilities':{}})
+    init=rpc(url,token,'initialize',{'protocolVersion':'2025-03-26','clientInfo':{'name':'jmeter-mcp-compatibility','version':'0.16.0'},'capabilities':{}})
     if init.get('protocolVersion')!='2025-03-26' or init.get('serverInfo',{}).get('name')!='feather-wand':raise CompatibilityError('Unexpected MCP backend/protocol')
     rpc(url,token,'notifications/initialized',notification=True)
     listado=rpc(url,token,'tools/list')
