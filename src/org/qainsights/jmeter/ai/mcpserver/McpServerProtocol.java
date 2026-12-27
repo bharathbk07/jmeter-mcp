@@ -59,7 +59,7 @@ public final class McpServerProtocol {
             ReadToolHandlers.GET_ELEMENT_CHILDREN, ReadToolHandlers.GET_ELEMENT_SCHEMA,
             ReadToolHandlers.LIST_JAVA_SAMPLER_CLIENTS, RuntimeInfoTool.NAME);
 
-    private static final Set<String> CONTROL_TOOLS = Set.of("stop_test", "stop_browser_recording", "get_recording_status", "get_execution_metrics", "get_distributed_check_status", "stop_local_distributed_check", "get_managed_run_status", "stop_managed_run", "get_managed_distributed_status", "stop_managed_distributed_run");
+    private static final Set<String> CONTROL_TOOLS = Set.of("stop_test", "stop_browser_recording", "get_recording_status", "get_execution_metrics", "get_distributed_check_status", "stop_local_distributed_check", "get_managed_run_status", "stop_managed_run", "get_managed_distributed_status", "stop_managed_distributed_run", "get_cluster_status", "stop_cluster_run");
     /** Tools that run the plan without editing the tree, so reads may continue while they block. */
     private static final Set<String> RUN_TOOLS = Set.of("run_test", "get_test_results", "find_correlation_candidates");
     private static final TypeReference<Map<String, Object>> MAP_TYPE = new TypeReference<>() {
@@ -102,6 +102,9 @@ public final class McpServerProtocol {
             ReplayDoctorTools.register(registry);
             PopulationTools.register(registry);
             RunInvestigationTools.register(registry);
+            ClusterConfigurationTools.register(registry);
+            BrowserExperienceTools.register(registry);
+            ObservabilityRunTools.register(registry);
             DynatraceTraceTools.register(registry);
             browserRecording.register(registry);
             distributed.register(registry);
@@ -117,6 +120,7 @@ public final class McpServerProtocol {
         confirmed.add("export_dynatrace_rca_spans");
         confirmed.add("start_managed_run");
         confirmed.add("start_managed_distributed_run");
+        confirmed.add("start_cluster_run");
         confirmed.add("partition_worker_csv");
         this.destructiveTools = Collections.unmodifiableSet(confirmed);
         this.executor = new ToolExecutor(registry, this.destructiveTools, confirmationGate);
@@ -237,7 +241,7 @@ public final class McpServerProtocol {
         if (!required.isEmpty()) {
             schema.set("required", json.valueToTree(required));
         }
-        boolean readOnly = READ_ONLY_TOOLS.contains(spec.getName()) || EngineeringTools.READ_TOOLS.contains(spec.getName()) || ScriptDoctorTools.READ_TOOLS.contains(spec.getName()) || ReplayDoctorTools.READ_TOOLS.contains(spec.getName()) || PopulationTools.READ_TOOLS.contains(spec.getName()) || RunInvestigationTools.READ_TOOLS.contains(spec.getName());
+        boolean readOnly = READ_ONLY_TOOLS.contains(spec.getName()) || EngineeringTools.READ_TOOLS.contains(spec.getName()) || ScriptDoctorTools.READ_TOOLS.contains(spec.getName()) || ReplayDoctorTools.READ_TOOLS.contains(spec.getName()) || PopulationTools.READ_TOOLS.contains(spec.getName()) || RunInvestigationTools.READ_TOOLS.contains(spec.getName()) || ClusterConfigurationTools.READ_TOOLS.contains(spec.getName()) || spec.getName().equals("analyze_browser_experience") || spec.getName().equals("analyze_observability_run");
         ObjectNode annotations = tool.putObject("annotations");
         annotations.put("readOnlyHint", readOnly);
         if (!readOnly) {
@@ -292,6 +296,14 @@ public final class McpServerProtocol {
     }
 
     /** Keep stop and live status responsive during long-running operations. */
+    static boolean supportsReadProgress(JsonNode message) {
+        if(!"tools/call".equals(message.path("method").asText()))return false;
+        String name=message.path("params").path("name").asText();
+        return ScriptDoctorTools.READ_TOOLS.contains(name)||ReplayDoctorTools.READ_TOOLS.contains(name)||
+            PopulationTools.READ_TOOLS.contains(name)||RunInvestigationTools.READ_TOOLS.contains(name)||
+            ClusterConfigurationTools.READ_TOOLS.contains(name)||name.equals("analyze_browser_experience")||name.equals("analyze_observability_run");
+    }
+
     static boolean isControlRequest(JsonNode message) {
         if (message == null || !message.isObject()) {
             return false;
@@ -311,7 +323,7 @@ public final class McpServerProtocol {
         if (CONTROL_TOOLS.contains(name)) {
             return executor.execute(name, args);
         }
-        if (READ_ONLY_TOOLS.contains(name) || EngineeringTools.READ_TOOLS.contains(name) || ScriptDoctorTools.READ_TOOLS.contains(name) || ReplayDoctorTools.READ_TOOLS.contains(name) || PopulationTools.READ_TOOLS.contains(name) || RunInvestigationTools.READ_TOOLS.contains(name)) {
+        if (READ_ONLY_TOOLS.contains(name) || EngineeringTools.READ_TOOLS.contains(name) || ScriptDoctorTools.READ_TOOLS.contains(name) || ReplayDoctorTools.READ_TOOLS.contains(name) || PopulationTools.READ_TOOLS.contains(name) || RunInvestigationTools.READ_TOOLS.contains(name) || ClusterConfigurationTools.READ_TOOLS.contains(name) || name.equals("analyze_browser_experience") || name.equals("analyze_observability_run")) {
             return withLock(treeLock.readLock(), () -> executor.execute(name, args));
         }
         return withLock(toolLock, () -> RUN_TOOLS.contains(name)

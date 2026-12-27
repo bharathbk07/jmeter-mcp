@@ -67,7 +67,7 @@ def main():
             assert raw('validate_correlation_replay',{**args,'candidate_sha256':'0'*64})['isError']
             wrong=call('validate_correlation_replay',{**args,'required_business_labels':['unknown']});assert not wrong['observedCandidatePassed']
             assert len(Handler.issued)==2 and Handler.checks==[False,True],'Read-only result diagnosis unexpectedly replayed the plan'
-            print('Replay Doctor: 69 tools; fresh native sessions differed; baseline HTTP 200 business assertion failed, candidate correlation passed; earlier producer identified, identifiers hidden by default; digest/population negatives; no tool reran traffic.',flush=True)
+            print("Replay Doctor:",len(info["tools"]),'tools; fresh native sessions differed; baseline HTTP 200 business assertion failed, candidate correlation passed; earlier producer identified, identifiers hidden by default; digest/population negatives; no tool reran traffic.',flush=True)
         finally:
             proc.stdin.close()
             try:proc.wait(timeout=25)

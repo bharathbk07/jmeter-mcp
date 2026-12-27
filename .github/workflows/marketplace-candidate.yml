@@ -2,7 +2,7 @@ name: Marketplace candidate qualification
 on:
   workflow_dispatch:
   push:
-    branches: [feature/marketplace-isolated-plugin, main]
+    branches: [feature/marketplace-isolated-plugin, feature/script-doctor, main]
     paths:
       - 'marketplace/**'
       - 'src/**'
@@ -42,12 +42,12 @@ jobs:
       - name: Build and check independent JAR
         run: |
           python scripts/package_plugin.py --jmeter-home deps/apache-jmeter-5.6.3 --feather-wand-jar deps/jmeter-agent-4.1.1.jar --javac javac --output dist/backend
-          python marketplace/build_isolated.py --backend dist/backend/jmeter-mcp-foundation-0.15.0-experimental.jar --jmeter-home deps/apache-jmeter-5.6.3 --javac javac --output dist/marketplace/jmeter-mcp-0.15.0.jar
-          python marketplace/check_isolation.py --candidate dist/marketplace/jmeter-mcp-0.15.0.jar --upstream deps/jmeter-agent-4.1.1.jar
+          python marketplace/build_isolated.py --backend dist/backend/jmeter-mcp-foundation-0.16.0-experimental.jar --jmeter-home deps/apache-jmeter-5.6.3 --javac javac --output dist/marketplace/jmeter-mcp-0.16.0.jar
+          python marketplace/check_isolation.py --candidate dist/marketplace/jmeter-mcp-0.16.0.jar --upstream deps/jmeter-agent-4.1.1.jar
           python -m unittest discover -s tests/unit -p 'test_*.py'
       - name: Native Plugins Manager install, update and uninstall
         run: |
-          python marketplace/tests/plugin_manager_lifecycle.py --jmeter-home deps/apache-jmeter-5.6.3 --java-home "$JAVA_HOME" --manager deps/jmeter-plugins-manager-2.0.jar --cmdrunner deps/cmdrunner-2.3.jar --candidate dist/marketplace/jmeter-mcp-0.15.0.jar --upstream deps/jmeter-agent-4.1.1.jar --previous-fixture dist/marketplace/jmeter-mcp-0.15.0.jar
+          python marketplace/tests/plugin_manager_lifecycle.py --jmeter-home deps/apache-jmeter-5.6.3 --java-home "$JAVA_HOME" --manager deps/jmeter-plugins-manager-2.0.jar --cmdrunner deps/cmdrunner-2.3.jar --candidate dist/marketplace/jmeter-mcp-0.16.0.jar --upstream deps/jmeter-agent-4.1.1.jar --previous-fixture dist/marketplace/jmeter-mcp-0.16.0.jar
       - name: Native GUI alone and co-installed
         run: |
           prefix=()
@@ -55,13 +55,13 @@ jobs:
             sudo apt-get update && sudo apt-get install -y xvfb xauth
             prefix=(xvfb-run -a)
           fi
-          "${prefix[@]}" python marketplace/tests/coexistence_lab.py --jmeter-home deps/apache-jmeter-5.6.3 --plugin-jar dist/marketplace/jmeter-mcp-0.15.0.jar --java-home "$JAVA_HOME"
-          "${prefix[@]}" python marketplace/tests/coexistence_lab.py --jmeter-home deps/apache-jmeter-5.6.3 --plugin-jar dist/marketplace/jmeter-mcp-0.15.0.jar --java-home "$JAVA_HOME" --upstream deps/jmeter-agent-4.1.1.jar
+          "${prefix[@]}" python marketplace/tests/coexistence_lab.py --jmeter-home deps/apache-jmeter-5.6.3 --plugin-jar dist/marketplace/jmeter-mcp-0.16.0.jar --java-home "$JAVA_HOME"
+          "${prefix[@]}" python marketplace/tests/coexistence_lab.py --jmeter-home deps/apache-jmeter-5.6.3 --plugin-jar dist/marketplace/jmeter-mcp-0.16.0.jar --java-home "$JAVA_HOME" --upstream deps/jmeter-agent-4.1.1.jar
       - name: Upload candidate only after qualification
         uses: actions/upload-artifact@v4
         with:
           name: marketplace-candidate-${{ matrix.os }}
           path: |
-            dist/marketplace/jmeter-mcp-0.15.0.jar
-            dist/marketplace/jmeter-mcp-0.15.0.jar.sha256
+            dist/marketplace/jmeter-mcp-0.16.0.jar
+            dist/marketplace/jmeter-mcp-0.16.0.jar.sha256
           if-no-files-found: error

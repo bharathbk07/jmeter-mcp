@@ -203,10 +203,41 @@ final class LocalSessionMcpServer implements AutoCloseable {
     private void process(HttpExchange x,JsonNode r,String sid,Session expected){
         try{
             if(!live.get()||session(sid)!=expected){reply(x,404,null,null);return;}
+            JsonNode progress=r.path("params").path("_meta").path("progressToken");
+            if(McpServerProtocol.supportsReadProgress(r)&&r.hasNonNull("id")&&
+              ((progress.isTextual()&&progress.asText().length()<=128)||progress.isIntegralNumber())&&acceptsSse(x)){
+                streamReadProgress(x,r,progress);return;
+            }
             JsonNode result=protocol.handle(r);
             reply(x,result==null?202:200,result,null);
         }catch(Exception e){try{reply(x,500,null,null);}catch(Exception ignored){}}
         finally{x.close();}
+    }
+    private static boolean acceptsSse(HttpExchange x){
+        for(String header:x.getRequestHeaders().getOrDefault("Accept",List.of()))
+            for(String value:header.split(",")){
+                String item=value.trim().toLowerCase(Locale.ROOT);
+                if(item.split(";",2)[0].trim().equals("text/event-stream")&&!item.matches(".*;\\s*q=0(?:\\.0*)?(?:;.*)?$"))return true;
+            }
+        return false;
+    }
+    private static void event(OutputStream out,JsonNode value)throws IOException{
+        byte[] data=JSON.writeValueAsBytes(value);if(data.length>MAX_BODY)throw new IOException("MCP event exceeds response bound");
+        out.write("event: message\n".getBytes(StandardCharsets.UTF_8));out.write("data: ".getBytes(StandardCharsets.UTF_8));out.write(data);out.write("\n\n".getBytes(StandardCharsets.UTF_8));out.flush();
+    }
+    private static JsonNode progress(JsonNode token,int phase,String message){
+        var o=JSON.createObjectNode().put("jsonrpc","2.0").put("method","notifications/progress");
+        var p=o.putObject("params").put("progress",phase).put("total",1).put("message",message);p.set("progressToken",token);return o;
+    }
+    private void streamReadProgress(HttpExchange x,JsonNode request,JsonNode token)throws IOException{
+        var headers=x.getResponseHeaders();headers.set("Content-Type","text/event-stream; charset=utf-8");headers.set("Cache-Control","no-store");headers.set("X-Content-Type-Options","nosniff");
+        x.sendResponseHeaders(200,0);
+        try(OutputStream out=x.getResponseBody()){
+            event(out,progress(token,0,"Started read-only analysis"));
+            JsonNode response=protocol.handle(request);
+            event(out,progress(token,1,"Read-only analysis finished"));
+            if(response!=null)event(out,response);
+        }catch(IOException disconnected){/* read-only work may finish; no plan mutated */}
     }
     private static void reply(HttpExchange x,int code,JsonNode value,String id)throws IOException{
         var headers=x.getResponseHeaders();headers.set("Cache-Control","no-store");headers.set("X-Content-Type-Options","nosniff");

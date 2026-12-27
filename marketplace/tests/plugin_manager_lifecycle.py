@@ -1,7 +1,7 @@
 """Exercise the real Plugins Manager CLI against a fixture-only loopback catalogue.
 Does not install into the user's JMeter or make requests to the public marketplace.
 """
-import argparse, contextlib, hashlib, http.server, json, os, pathlib, shutil, subprocess, tempfile, threading, urllib.parse, time
+import argparse, contextlib, hashlib, http.server, json, os, pathlib, shutil, subprocess, tempfile, threading, urllib.parse, time, re
 BASE=pathlib.Path(__file__).resolve().parents[2]
 def digest(p):
     with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
@@ -21,6 +21,7 @@ def main():
         fixture_plan=root/'preserve.jmx';fixture_plan.write_text('synthetic plan sentinel');original_hash=digest(original)
         baseline={f.name:digest(f) for f in ext.glob('*.jar')}
         plugin_id='bharathbk-jmeter-mcp'
+        match=re.fullmatch(r'jmeter-mcp-(\d+\.\d+\.\d+)\.jar',a.candidate.name);assert match,'Use an exact versioned candidate filename';version=match.group(1)
         prior_name='jmeter-mcp-0.0.1.jar'  # synthetic predecessor, never a published release
         files={prior_name:a.previous_fixture.resolve(),a.candidate.name:a.candidate.resolve(),a.upstream.name:a.upstream.resolve()}
         class Handler(http.server.BaseHTTPRequestHandler):
@@ -39,7 +40,7 @@ def main():
         base=f'http://127.0.0.1:{server.server_port}'
         url=lambda name:base+'/artifacts/'+name
         draft=json.loads((BASE/'marketplace/descriptor.draft.json').read_text())
-        draft['versions']={'0.0.1':{'downloadUrl':url(prior_name),'depends':['jmeter-core','jmeter-components']},'0.15.0':{'downloadUrl':url(a.candidate.name),'depends':['jmeter-core','jmeter-components']}}
+        draft['versions']={'0.0.1':{'downloadUrl':url(prior_name),'depends':['jmeter-core','jmeter-components']},version:{'downloadUrl':url(a.candidate.name),'depends':['jmeter-core','jmeter-components']}}
         catalogue=[
             {'id':'jmeter-core','name':'JMeter Core','markerClass':'org.apache.jmeter.engine.JMeterEngine','canUninstall':False,'versions':{'':{}}},
             {'id':'jmeter-components','name':'JMeter Components','markerClass':'org.apache.jmeter.sampler.DebugSampler','canUninstall':False,'versions':{'':{}}},
@@ -71,9 +72,9 @@ def main():
                 raise AssertionError(f'Expected manager file state not reached: {path.name}; ext: {[x.name for x in ext.iterdir()]}')
             command('install',plugin_id+'=0.0.1');wait_file(ext/prior_name,digest(a.previous_fixture))
             before=command('status');assert plugin_id+'=0.0.1' in before,before
-            command('install',plugin_id+'=0.15.0');wait_file(ext/prior_name,absent=True)
+            command('install',plugin_id+'='+version);wait_file(ext/prior_name,absent=True)
             wait_file(ext/a.candidate.name,digest(a.candidate))
-            after=command('status');assert plugin_id+'=0.15.0' in after,after
+            after=command('status');assert plugin_id+'='+version in after,after
             assert 'feather-wand-jmeter-ai-agent=4.1.1' in after,after
             command('uninstall',plugin_id);wait_file(ext/a.candidate.name,absent=True)
             final=command('status');assert plugin_id+'=' not in final,final

@@ -75,7 +75,7 @@ def main():
             subprocess.run(cmd,env=env,cwd=root,check=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=45)
             rows=list(csv.DictReader(result.open()));assert all(r['success']=='true' for r in rows) and len(rows)>=2
             assert Handler.hits==2,(Handler.hits,rows)
-            print('Script Doctor: 66 tools; unresolved variable and missing parent detected; exact three-op preview/apply; stale, unsupported, overwrite, traversal and DTD refused; checkpoint/rollback byte identical; 2 actual patched HTTP requests passed.',flush=True)
+            print("Script Doctor:",len(info["tools"]),'tools; unresolved variable and missing parent detected; exact three-op preview/apply; stale, unsupported, overwrite, traversal and DTD refused; checkpoint/rollback byte identical; 2 actual patched HTTP requests passed.',flush=True)
         finally:
             proc.stdin.close()
             try:proc.wait(timeout=25)

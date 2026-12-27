@@ -43,7 +43,7 @@ def main():
                         r=f.result(timeout=15);assert not r['isError'],r;return json.loads(r['content'][0]['text'])
                 finally:resp.close();conn.close()
             for n in range(2):
-                args={'start_url':f'http://127.0.0.1:{s.server_port}/','har_file':f'browser-{n}.har','duration_seconds':30,'headless':True,'steps':[{'action':'click','selector':'#checkout'},{'action':'wait_text','value':'Verified'}]}
+                args={'start_url':f'http://127.0.0.1:{s.server_port}/','har_file':f'browser-{n}.har','experience_file':f'experience-{n}.json','duration_seconds':30,'headless':True,'steps':[{'action':'click','selector':'#checkout'},{'action':'wait_text','value':'Verified'}]}
                 recorded=start(args);rid=recorded['recordingId'];deadline=time.monotonic()+25
                 while time.monotonic()<deadline:
                     status=call('get_recording_status',{});assert status['recordingId']==rid
@@ -60,6 +60,10 @@ def main():
                 else:raise AssertionError('HAR not flushed')
                 har=json.loads((folder/args['har_file']).read_text());entries=har['log']['entries'];assert any('/start?' in x['request']['url'] for x in entries) and any('/check?' in x['request']['url'] for x in entries)
                 assert (folder/args['har_file']).stat().st_mode & 0o077==0
+                timing=call('analyze_browser_experience',{'experience_file':args['experience_file']});assert timing['available'] and timing['ttfbMs'] is not None and timing['domContentLoadedMs'] is not None,timing
+                assert timing['cls'] is None or timing['cls']>=0
+                assert 'alice-demo' not in json.dumps(timing)
+                print('Actual browser experience timing', {k:timing[k] for k in ('lcpMs','cls','interactionLatencyMaxMs','ttfbMs')},flush=True)
                 print('Actual isolated browser session',n+1,'recorded; MCP reconnected and exact recording ID stopped cleanly',flush=True)
             diff=call('analyze_multi_session_correlation',{'har_files':['browser-0.har','browser-1.har']});assert len(diff['candidates'])==1 and diff['candidates'][0]['producerField']=='response.body/sessionId',diff
             print('Actual two-browser HAR recordings → differential session propagation found; unused nonce ignored',flush=True)

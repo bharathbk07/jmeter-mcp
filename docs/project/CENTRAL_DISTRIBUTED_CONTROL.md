@@ -21,3 +21,6 @@ Terminology: controller (master) coordinates native JMeter load generators (slav
 - Prove native execution at bounded authorized test scale, then separately qualify higher load and remote network topology. Native JMeter is the authoritative engine. No live production endpoints during developer tests.
 
 Reference: [Apache JMeter Remote Testing](https://jmeter.apache.org/usermanual/remote-test.html).
+
+## Development checkpoint
+The reviewed native template bundle, exact group allocations and offline worker inventory validation are implemented. One central MCP controls two actual owned loopback TLS RMI JVMs via preview_cluster_run, start_cluster_run, get_cluster_status and stop_cluster_run. Independent host orchestration, mutual TLS/network attestation and remote file staging are not enabled yet. [Usage and evidence](../guides/CENTRAL_CLUSTER_AND_INTEGRATIONS.md).

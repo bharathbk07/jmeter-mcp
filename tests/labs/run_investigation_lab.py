@@ -66,7 +66,7 @@ def main():
             health=call('analyze_generator_health',{'status_file':'runs/bad/status.json'});assert health['scope']=='recorded_managed_child_snapshot' and health['metrics']['heapMaxBytes']>0
             assert call('analyze_generator_health',{})['scope']=='current_owner_jvm'
             assert Handler.hits==2
-            print('Run Investigation: 76 tools; blocked unauthorized plan/stale digest; two actually approved managed runs, one pass one HTTP-200 failed assertion; both run manifests retained; child JVM metrics and redacted failed samples available; no additional traffic.',flush=True)
+            print("Run Investigation:",len(info["tools"]),'tools; blocked unauthorized plan/stale digest; two actually approved managed runs, one pass one HTTP-200 failed assertion; both run manifests retained; child JVM metrics and redacted failed samples available; no additional traffic.',flush=True)
         finally:
             proc.stdin.close()
             try:proc.wait(timeout=25)

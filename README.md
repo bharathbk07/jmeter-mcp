@@ -1,6 +1,8 @@
 # JMeter MCP
 
-**Local-first AI integration for Apache JMeter · Experimental v0.15.0**
+**Local-first AI integration for Apache JMeter · Public v0.15.0**
+
+**Development branch:** v0.16.0 candidate extends the native registry from 60 to 85 tools; [five-stage plan](docs/project/NEXT_FIVE_FEATURES.md), [actual development schemas](docs/reference/TOOLS_V0.16_DEVELOPMENT.md) and [central controller/worker architecture](docs/project/CENTRAL_DISTRIBUTED_CONTROL.md). The public v0.15.0 binary and marketplace PR remain unchanged.
 
 A companion to the original JMeter GUI and CLI, not a new load-testing engine. Connect an MCP-compatible assistant to JMeter to inspect, author, review, execute and analyze native test plans. The embedded endpoint starts only when you click the native MCP toolbar icon; standalone operation is optional.
 

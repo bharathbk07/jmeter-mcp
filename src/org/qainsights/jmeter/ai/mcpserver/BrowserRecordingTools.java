@@ -12,14 +12,14 @@ import static org.qainsights.jmeter.ai.mcpserver.EngineeringTools.*;
 
 /** Browser-only HAR recording. No global proxy, CA, provider or existing Chrome profile is modified. */
 final class BrowserRecordingTools implements AutoCloseable {
-    private record Session(String id,Path temp,Path output,String relativeOutput,Path ready,Path stop,Process process) {}
+    private record Session(String id,Path temp,Path output,String relativeOutput,Path metricsOutput,Path ready,Path stop,Process process) {}
     private Session current;
     private boolean closed;
     private final Thread shutdownHook = new Thread(this::close,"mcp-recording-shutdown");
     BrowserRecordingTools(){Runtime.getRuntime().addShutdownHook(shutdownHook); }
     void register(ToolRegistry r){
         add(r,"start_browser_recording","Start an approved disposable Playwright browser HAR recording. Local loopback by default; explicit operator-configured origin for other test hosts. No global proxy changes. Returns reconnectable recording ID.",this::start,
-            p("start_url",ParamType.STRING,true,"Authorized starting URL"),p("har_file",ParamType.STRING,true,"New HAR output in configured workspace"),p("duration_seconds",ParamType.INTEGER,true,"10..120 second recording window"),p("headless",ParamType.BOOLEAN,false,"True for scripted recording; default visible browser"),p("steps",ParamType.OBJECT_ARRAY,false,"Optional approved click/fill/wait_text steps; no script evaluation"));
+            p("start_url",ParamType.STRING,true,"Authorized starting URL"),p("har_file",ParamType.STRING,true,"New HAR output in configured workspace"),p("duration_seconds",ParamType.INTEGER,true,"10..120 second recording window"),p("headless",ParamType.BOOLEAN,false,"True for scripted recording; default visible browser"),p("steps",ParamType.OBJECT_ARRAY,false,"Optional approved click/fill/wait_text steps; no script evaluation"),p("experience_file",ParamType.STRING,false,"Optional new JSON browser timing sidecar; final measured document only"));
         add(r,"get_recording_status","Read reconnectable browser capture status. Does not read HAR payloads.",a->status());
         add(r,"stop_browser_recording","Stop the exact selected browser recording and flush its HAR.",this::stop,p("recording_id",ParamType.STRING,true,"Exact recording ID from status/start"));
     }
@@ -39,6 +39,7 @@ final class BrowserRecordingTools implements AutoCloseable {
         if(allowed.isBlank()){if(!"http".equals(url.getScheme())||!"127.0.0.1".equals(url.getHost()))throw new IllegalArgumentException("Browser recording defaults to explicit IPv4 localhost; configure an authorized test origin");}
         else if(!origin(url).equals(origin(URI.create(allowed))))throw new IllegalArgumentException("URL is outside operator-configured recording origin");
         origin(url);Path out=path(a,"har_file",".har",false); // only new output path
+        Path metrics=a.containsKey("experience_file")?path(a,"experience_file",".json",false):null;
         int seconds=integer(a,"duration_seconds",10,120);boolean headless=Boolean.TRUE.equals(a.get("headless"));
         Path node=configured("jmeter.mcp.browser.node",true),script=configured("jmeter.mcp.browser.script",false),playwright=configured("jmeter.mcp.browser.playwright",false);
         List<?> steps=a.get("steps") instanceof List<?> list?list:List.of();if(steps.size()>20)throw new IllegalArgumentException("At most 20 explicit browser steps");
@@ -50,20 +51,21 @@ final class BrowserRecordingTools implements AutoCloseable {
         if(headless&&steps.isEmpty())throw new IllegalArgumentException("Headless recording requires explicit steps");
         Path temp=Files.createTempDirectory(workspace(),".recording-",PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------")));
         Path stop=temp.resolve("stop"),ready=temp.resolve("ready"),config=temp.resolve("config.json"),tmpHar=temp.resolve("capture.har");
-        var c=JSON.createObjectNode().put("startUrl",url.toString()).put("durationSeconds",seconds).put("headless",headless).put("tempHar",tmpHar.toString()).put("output",out.toString()).put("ready",ready.toString()).put("stop",stop.toString());c.set("steps",JSON.valueToTree(steps));
+        var c=JSON.createObjectNode().put("startUrl",url.toString()).put("durationSeconds",seconds).put("headless",headless).put("tempHar",tmpHar.toString()).put("output",out.toString()).put("ready",ready.toString()).put("stop",stop.toString());c.set("steps",JSON.valueToTree(steps));if(metrics!=null)c.put("metricsOutput",metrics.toString()).put("tempMetrics",temp.resolve("experience.json").toString());
         String executable=System.getProperty("jmeter.mcp.browser.executable","");if(!executable.isBlank())c.put("executable",configured("jmeter.mcp.browser.executable",true).toString());
         Files.createFile(config,PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")));Files.writeString(config,c.toString());
         Process proc=new ProcessBuilder(node.toString(),script.toString(),playwright.toString(),config.toString()).directory(temp.toFile()).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
-        current=new Session(UUID.randomUUID().toString(),temp,out,workspace().relativize(out).toString(),ready,stop,proc);
+        current=new Session(UUID.randomUUID().toString(),temp,out,workspace().relativize(out).toString(),metrics,ready,stop,proc);
         proc.onExit().thenRun(()->{try{Files.deleteIfExists(config);}catch(Exception ignored){}});
         return status();
     }
-    private synchronized ObjectNode status(){
+    private synchronized ObjectNode status()throws java.io.IOException{
         var o=JSON.createObjectNode();
         if(current==null)return o.put("active",false).put("state","idle").put("mode","isolated_browser_har");
         boolean running=current.process.isAlive();boolean complete=Files.isRegularFile(current.output,LinkOption.NOFOLLOW_LINKS);
         o.put("recordingId",current.id).put("mode","isolated_browser_har").put("active",running).put("state",running?(Files.exists(current.stop)?"stopping":Files.exists(current.ready)?"recording":"starting"):complete&&current.process.exitValue()==0?"completed":"failed");
         if(complete)o.put("harFile",current.relativeOutput);
+        if(current.metricsOutput!=null&&Files.isRegularFile(current.metricsOutput,LinkOption.NOFOLLOW_LINKS))o.put("experienceFile",workspace().relativize(current.metricsOutput).toString());
         o.put("note","HAR may contain private test data; remains in configured local workspace.");return o;
     }
     private synchronized JsonNode stop(Map<String,Object> a)throws Exception{
