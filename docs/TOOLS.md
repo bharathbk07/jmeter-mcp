@@ -34,7 +34,7 @@ See the [upstream documentation](https://github.com/QAInsights/jmeter-ai/tree/v4
 
 ## Revision checks (standalone)
 
-The thirteen core edit/save/replace tools and `apply_correlation` require the exact identity and revision from `get_runtime_info`. A stale response is an instruction to review the current tree, not to auto-retry. Parameterization preview is read-only; apply also requires instance/revision. GUI live edit/save smoke passed on macOS, but its revision and dirty-state protection is not implemented; do not treat GUI edits as guarded.
+The thirteen core edit/save/replace tools and `apply_correlation` require the exact identity and revision from `get_runtime_info`. A stale response is an instruction to review the current tree, not to auto-retry. Parameterization preview is read-only; apply also requires instance/revision. v0.7 includes GUI revision guards; rename, stale rejection and explicit save were exercised on macOS. Other GUI edits still require qualification. See [engineering tools](ENGINEERING_TOOLS.md).
 
 External standalone destructive confirmation expires (default 30 seconds); always review the exact action in a trusted authenticated client and do not replay an expired confirmation. `get_runtime_info` advertises `externalDestructiveApprovalRequired` and `approvalTimeoutSeconds`.
 

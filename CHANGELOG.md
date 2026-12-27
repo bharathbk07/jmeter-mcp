@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0 — experimental engineering checkpoint (2026-12-27)
+
+- Added engineering tools for HAR differential analysis and native parent-transaction JMX conversion, JTL analysis, SLA/baseline checks, pacing and HTML reports.
+- Added native GUI revision checks and isolated, reconnectable Playwright browser HAR recording.
+- Added distributed manifest checks and offline Dynatrace trace evidence analysis; neither live distributed execution nor live tenant queries are qualified.
+- Native replay, GUI stale edit rejection, browser two-session capture and engineering checks passed on Apple Silicon. See [qualification and limits](docs/ENGINEERING_TOOLS.md).
+
 ## 0.6.0 packaging and macOS checkpoint (2026-12-27)
 
 - Reproducible local JAR packaging, pinned dependencies and owner-only standalone token lifecycle.

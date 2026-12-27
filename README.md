@@ -1,21 +1,14 @@
 # JMeter MCP
 
-**Local-first AI-assisted Apache JMeter integration · v0.6.0 packaging and macOS checkpoint**
+**Local-first AI-assisted Apache JMeter integration · v0.7.0 experimental engineering checkpoint**
 
 [Demo and screenshots](docs/DEMO.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) · [Tool reference](docs/TOOLS.md) · [Security](docs/SECURITY.md) · [Packaging and setup](PACKAGING.md) · [Changelog](CHANGELOG.md)
 
-| Capability | Evidence |
-|---|---|
-| Standalone MCP | Verified on Linux and Apple Silicon macOS; packaged launcher tested |
-| Embedded GUI | Native Apple Silicon GUI startup and live tree edit/save/restart verified |
-| Live GUI attachment | Authenticated compatibility client verified; GUI revision protection pending |
-| Advanced native script test | Verified locally |
-| Standalone revision & installed inventory | Verified |
-| Standalone guarded tree edits/save/replace | 13 core tree tools plus correlation and parameterization apply (15) |
-| Bounded external confirmation | Timeout, disconnect, late answer rejected |
-| Correlation & CSV parameterization | Verified on two fresh multi-user local replays |
-| Native HTML report | Fresh native JMeter CLI round-trip verified; MCP report tool pending |
-| Distributed run via MCP | Pending |
+## v0.7 engineering tools
+
+The new [engineering tool reference and evidence](docs/ENGINEERING_TOOLS.md) describes the expanded MCP capabilities, including native GUI revision protection, multi-session HAR correlation, browser recording, JMX generation, JTL analysis, SLA and baseline checks, workload modelling and native HTML reports. Distributed execution and live Dynatrace integration remain unqualified. This is an experimental source checkpoint, not a production release.
+
+Generated plans follow the native JMeter hierarchy: Test Plan → Thread Group → named Transaction Controller (Generate parent sample enabled) → HTTP requests. Response assertions and evidence-backed correlation extractors are sibling children of the relevant request. Native post-processors run before assertions regardless of their display order.
 
 ## See it working
 
@@ -29,7 +22,7 @@ The demo captures v0.5 and uses a real synthetic localhost test. Transcript card
 
 This is not a finished MCP release or a new load-testing engine. It is an experimentally compiled compatibility extension to Feather Wand 4.1.1, with a separate read-only compatibility client. It deliberately reuses JMeter's native test tree, sampler and engine functionality rather than cloning the 24 existing MCP tools.
 
-## Apple Silicon Mac qualification (2026-12-27)
+## Apple Silicon Mac qualification (v0.6 historical checkpoint, 2026-12-27)
 
 Using a clean Apache JMeter 5.6.3 distribution and Amazon Corretto 21.0.13.1 (aarch64), the packaged JAR built twice with identical SHA-256. The native `bin/jmeter` GUI started with the embedded MCP automatically; a separate authenticated client renamed an element in the running GUI-owned tree without writing the JMX, then explicitly saved and reopened it. The owned process group stopped the endpoint and a restart acquired a fresh instance. Normal menu Quit and visual screenshot verification remain untested; GUI revision/dirty guards are not implemented. Use only disposable fixtures for GUI mutations until those protections are qualified.
 

@@ -59,7 +59,7 @@ with tempfile.TemporaryDirectory(prefix='jmeter-mcp-fixture-') as t:
             proc,err,h=start(folder,plan)
             try:
                 info=check(h['mcpUrl'],h['token'],'standalone')
-                assert len(info['tools'])==25
+                assert len(info['tools'])>=36
                 assert info['planRevisionAvailable'] and not info['planDirty'] and info['associatedFile']
                 t0=time.monotonic();no_subscriber=rpc(h['mcpUrl'],h['token'],'tools/call',{'name':'open_plan','arguments':{'file_path':str(plan),'expected_instance_id':info['instanceId'],'expected_revision':info['planRevision']}})
                 assert no_subscriber['isError'] and 'declined_by_user' in no_subscriber['content'][0]['text'] and time.monotonic()-t0<5
@@ -131,5 +131,5 @@ with tempfile.TemporaryDirectory(prefix='jmeter-mcp-fixture-') as t:
             finally:stop(proc,err)
         assert len(set(instances))==2
         assert len(lab.events)==23, len(lab.events)
-        print('25 tools; distinct daemon instances; compatibility negative controls passed; 23 actual local API requests',flush=True)
+        print('expanded tool set; distinct daemon instances; compatibility negative controls passed; 23 actual local API requests',flush=True)
     finally:server.shutdown()

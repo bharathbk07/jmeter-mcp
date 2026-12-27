@@ -66,15 +66,21 @@ def main():
             return result['content'][0]['text']
         before=hashlib.sha256(plan.read_bytes()).hexdigest(); proc,out,log=launch(1)
         try:
-            token,info,tree=ready(proc,log); assert info['ownerMode']=='embedded-gui' and len(info['tools'])==25
-            assert info['planRevisionAvailable'] is False, 'GUI revision coverage changed; update this test'
+            token,info,tree=ready(proc,log); assert info['ownerMode']=='embedded-gui' and len(info['tools'])>=36
+            assert info['planRevisionAvailable'] is True and len(info['revisionGuardedTools'])==14
+            info=check(url,token,'embedded-gui') # Startup may finish loading the plan after initial discovery.
+            print('GUI revision stability',[(x['planRevision'],x['planDirty']) for x in [info,check(url,token,'embedded-gui'),check(url,token,'embedded-gui')]],flush=True)
+            info=check(url,token,'embedded-gui')
             first=info['instanceId']; assert renamable(tree)
-            print('Native GUI: normal JMeter bin/jmeter startup, automatic embedded MCP, 25 tools; GUI revision guard unavailable',flush=True)
-            print(call(token,'rename_element',{'element_id':'Correlation fixture/Users/Start session','new_name':'MCP GUI renamed session'}),flush=True)
+            print('Native GUI: normal JMeter bin/jmeter startup, automatic embedded MCP with GUI revision guard',flush=True)
+            guard={'expected_instance_id':info['instanceId'],'expected_revision':info['planRevision']}
+            print(call(token,'rename_element',{'element_id':'Correlation fixture/Users/Start session','new_name':'MCP GUI renamed session',**guard}),flush=True)
+            stale=rpc(url,token,'tools/call',{'name':'rename_element','arguments':{'element_id':'Correlation fixture/Users/MCP GUI renamed session','new_name':'Stale edit',**guard}});assert stale['isError'] and 'stale_revision' in stale['content'][0]['text']
+            print('Stale GUI edit rejected before mutation',flush=True)
             edited=call(token,'get_tree_state',{'depth':-1});assert 'MCP GUI renamed session' in edited and 'Start session' not in edited
             assert hashlib.sha256(plan.read_bytes()).hexdigest()==before
             print('Live GUI-owned tree renamed through MCP; original JMX unchanged until explicit save',flush=True)
-            call(token,'save_plan',{'file_path':str(plan)})
+            current=check(url,token,'embedded-gui');call(token,'save_plan',{'file_path':str(plan),'expected_instance_id':current['instanceId'],'expected_revision':current['planRevision']})
             assert 'MCP GUI renamed session' in plan.read_text() and hashlib.sha256(plan.read_bytes()).hexdigest()!=before
             print('Explicit native save updated JMX',flush=True)
         finally:stop(proc,out)

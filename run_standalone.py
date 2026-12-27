@@ -29,7 +29,7 @@ def classpath(home,plugin):
     return os.pathsep.join(paths)
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--jmeter-home',type=pathlib.Path,required=True);p.add_argument('--plugin-jar',type=pathlib.Path,required=True);p.add_argument('--token-file',type=pathlib.Path,required=True,help='New owner-only token file in an existing private directory');p.add_argument('--plan',type=pathlib.Path,required=True);p.add_argument('--port',type=int,default=0);p.add_argument('--java',default='java');p.add_argument('--watch-stdin',action='store_true',help='Also stop when the launcher parent closes stdin');a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--jmeter-home',type=pathlib.Path,required=True);p.add_argument('--plugin-jar',type=pathlib.Path,required=True);p.add_argument('--token-file',type=pathlib.Path,required=True,help='New owner-only token file in an existing private directory');p.add_argument('--plan',type=pathlib.Path,required=True);p.add_argument('--port',type=int,default=0);p.add_argument('--workspace',type=pathlib.Path,help='Explicit test-artifact workspace for engineering file tools');p.add_argument('--browser-node',type=pathlib.Path);p.add_argument('--browser-script',type=pathlib.Path);p.add_argument('--browser-playwright',type=pathlib.Path);p.add_argument('--browser-executable',type=pathlib.Path);p.add_argument('--browser-allowed-origin');p.add_argument('--java',default='java');p.add_argument('--watch-stdin',action='store_true',help='Also stop when the launcher parent closes stdin');a=p.parse_args()
     home=a.jmeter_home.resolve();plugin=a.plugin_jar.resolve();plan=a.plan.resolve();token_file=a.token_file.absolute()
     if jmeter_version(home)!=BASELINE_JMETER:raise ValueError('Only JMeter 5.6.3 is qualified')
     if not plan.is_file() or plan.suffix.lower()!='.jmx':raise ValueError('Select an existing local JMX file')
@@ -55,7 +55,8 @@ def main():
         props.write_text('jmeter.ai.telemetry.enabled=false\njmeter.ai.embeddings.local.download=false\njmeter.ai.agent.review.mode=review\n',encoding='utf-8')
         env={'PATH':os.environ['PATH'],'HOME':str(isolated_home),'FEATHER_WAND_TELEMETRY':'0','LANG':os.environ.get('LANG','C.UTF-8')}
         try:
-            proc=subprocess.Popen([a.java,f'-Duser.home={isolated_home}','-Djava.awt.headless=true','-cp',cp,'org.qainsights.jmeter.ai.daemon.FeatherWandDaemonMain','--jmeter-home',str(home),'--user-properties',str(props),'--plan',str(plan),'--port',str(a.port),'--watch-stdin'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,cwd=work,env=env)
+            browser_props=[f'-Djmeter.mcp.browser.{key}={value.resolve() if isinstance(value,pathlib.Path) else value}' for key,value in [('node',a.browser_node),('script',a.browser_script),('playwright',a.browser_playwright),('executable',a.browser_executable),('allowed_origin',a.browser_allowed_origin)] if value is not None]
+            proc=subprocess.Popen([a.java,f'-Duser.home={isolated_home}',*browser_props,*([f'-Djmeter.mcp.workspace={a.workspace.resolve()}'] if a.workspace else []),'-Djava.awt.headless=true','-cp',cp,'org.qainsights.jmeter.ai.daemon.FeatherWandDaemonMain','--jmeter-home',str(home),'--user-properties',str(props),'--plan',str(plan),'--port',str(a.port),'--watch-stdin'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,cwd=work,env=env)
             q=queue.Queue()
             def read():
                 for line in proc.stdout:

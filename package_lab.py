@@ -23,8 +23,8 @@ def main():
         try:
             h=q.get(timeout=75);assert h and 'token' not in h and h['artifactSha256']==sha256(a.plugin_jar)
             mode=stat.S_IMODE(token_file.stat().st_mode);assert mode==0o600
-            token=token_file.read_text().strip();url=h['mcpUrl'];info=check(url,token,'standalone');assert len(info['tools'])==25 and len(info['revisionGuardedTools'])==15
-            print('packaged launcher: authenticated 25 tools, 15 guarded; owner-only token file; redacted handshake',flush=True)
+            token=token_file.read_text().strip();url=h['mcpUrl'];info=check(url,token,'standalone');assert len(info['tools'])>=36 and len(info['revisionGuardedTools'])==15
+            print('packaged launcher: authenticated expanded tools, 15 guarded; owner-only token file; redacted handshake',flush=True)
             def call(name,args):return rpc(url,token,'tools/call',{'name':name,'arguments':args},timeout=45)
             r=call('get_test_results',{'timeout_seconds':25});assert 'Total samples: 2, passed: 1, failed: 1' in r['content'][0]['text'],r
             scan_result=call('find_correlation_candidates',{});assert not scan_result['isError'];scan=json.loads(scan_result['content'][0]['text']);candidates=[c for c in scan['candidates'] if c['parameter'].lower()=='sessionid'];assert len(candidates)==1

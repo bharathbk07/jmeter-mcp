@@ -93,9 +93,13 @@ public final class McpServerProtocol {
         this.registry = Objects.requireNonNull(registry, "registry");
         this.ownerMode = mode;
         if (!"unspecified".equals(mode)) {
+            EngineeringTools.register(registry, mode);
+            new BrowserRecordingTools().register(registry);
             registry.register(new RuntimeInfoTool(mode, serverVersion, registry, planState));
         }
-        this.destructiveTools = destructiveTools == null ? Collections.emptySet() : destructiveTools;
+        var confirmed=new java.util.HashSet<String>(destructiveTools == null ? Collections.emptySet() : destructiveTools);
+        confirmed.add("start_browser_recording");
+        this.destructiveTools = Collections.unmodifiableSet(confirmed);
         this.executor = new ToolExecutor(registry, this.destructiveTools, confirmationGate);
         this.serverVersion = serverVersion == null ? "unknown" : serverVersion;
     }
@@ -283,7 +287,7 @@ public final class McpServerProtocol {
         if (STOP_TOOL.equals(name)) {
             return executor.execute(name, args);
         }
-        if (READ_ONLY_TOOLS.contains(name)) {
+        if (READ_ONLY_TOOLS.contains(name) || EngineeringTools.READ_TOOLS.contains(name)) {
             return withLock(treeLock.readLock(), () -> executor.execute(name, args));
         }
         return withLock(toolLock, () -> RUN_TOOLS.contains(name)

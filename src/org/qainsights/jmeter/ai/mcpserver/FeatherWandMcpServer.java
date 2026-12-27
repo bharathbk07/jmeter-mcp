@@ -44,8 +44,9 @@ public final class FeatherWandMcpServer {
     public static synchronized String start() throws IOException {
         if (running == null) {
             String token = McpServerToken.loadOrCreate(McpServerToken.defaultPath());
-            McpServerProtocol protocol = new McpServerProtocol(AgentToolRegistry.createDefault(),
-                    JMeterAgent.destructiveTools(), destructiveGate(), TelemetryClient.pluginVersion(), "embedded-gui");
+            GuiRevisionGuard guard = new GuiRevisionGuard();
+            McpServerProtocol protocol = new McpServerProtocol(guard.wrap(AgentToolRegistry.createDefault()),
+                    JMeterAgent.destructiveTools(), destructiveGate(), TelemetryClient.pluginVersion(), "embedded-gui", guard::state);
             running = McpHttpServer.start(configuredPort(), token, protocol);
             Telemetry.record(TelemetryFeature.MCP_SERVER_START);
             log.info("Feather Wand MCP server listening on {}", url(running.port()));
@@ -116,6 +117,6 @@ public final class FeatherWandMcpServer {
     }
 
     private static ToolConfirmationGate destructiveGate() {
-        return confirmsDestructive() ? new SwingToolConfirmationGate(false) : null;
+        return new SwingToolConfirmationGate(false); // MCP external actions always retain explicit destructive confirmation.
     }
 }
