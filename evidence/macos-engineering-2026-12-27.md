@@ -19,4 +19,4 @@ Final experimental JAR SHA-256: `386f387404d9af28916f5016a35415ad8677bae317c618d
 
 SLF4J binding warnings were observed; tests passed. No production load, real tenant, normal GUI menu Quit, native wildcard recorder, or all possible GUI mutations have been qualified. This is an experimental source checkpoint; the JAR is built locally and is not committed.
 
-**Evidence index:** [Current v0.14 qualification](../docs/QUALIFICATION.md). This preserves the original milestone scope, not a rerun of every scenario.
+**Evidence index:** [Current v0.14 qualification](../docs/project/QUALIFICATION.md). This preserves the original milestone scope, not a rerun of every scenario.

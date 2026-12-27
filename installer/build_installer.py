@@ -3,7 +3,7 @@ Only verified stock JMeter archive and pinned upstream overlay are accepted.
 """
 import argparse,hashlib,os,pathlib,platform,shutil,subprocess,sys,tarfile,urllib.request
 ROOT=pathlib.Path(__file__).resolve().parents[1]
-sys.path.insert(0,str(ROOT))
+sys.path.insert(0,str(ROOT/"scripts"))
 from package_plugin import UPSTREAM_SHA256, ARTIFACT_NAME, BRIDGE_VERSION, jmeter_version,sha256
 from run_standalone import validate_artifact
 JMETER_SHA512='5978a1a35edb5a7d428e270564ff49d2b1b257a65e17a759d259a9283fc17093e522fe46f474a043864aea6910683486340706d745fcdf3db1505fd71e689083'
@@ -64,7 +64,7 @@ def main():
  if not a.plugin_jar:
   feather=a.feather_wand_jar.resolve() if a.feather_wand_jar else cache/'jmeter-agent-4.1.1.jar'
   if not a.feather_wand_jar:download(UPSTREAM_URL,feather,'sha256',UPSTREAM_SHA256)
-  run(sys.executable,ROOT/'package_plugin.py','--jmeter-home',jm,'--feather-wand-jar',feather,'--output',jar.parent,'--javac',tool('javac'))
+  run(sys.executable,ROOT/'scripts/package_plugin.py','--jmeter-home',jm,'--feather-wand-jar',feather,'--output',jar.parent,'--javac',tool('javac'))
  validate_artifact(jar)
  stage=out/'input';stage.mkdir()
  shutil.copytree(jm,stage/'jmeter')
@@ -72,7 +72,8 @@ def main():
  # Keep genuinely clean stock engine for optional native worker adapter.
  shutil.copytree(jm,stage/'stock-jmeter')
  helpers=stage/'helpers';helpers.mkdir()
- for f in ('distributed_lab.py','worker_inventory.py','package_plugin.py','compatibility.py','LICENSE'):shutil.copy2(ROOT/f,helpers/f)
+ for f in ('distributed_lab.py','worker_inventory.py','package_plugin.py','compatibility.py'):shutil.copy2(ROOT/'scripts'/f,helpers/f)
+ shutil.copy2(ROOT/'LICENSE',helpers/'LICENSE')
  shutil.copy2(ROOT/'browser/record-har.cjs',helpers/'record-har.cjs')
  shutil.copytree(ROOT/'fixtures',helpers/'fixtures',ignore=shutil.ignore_patterns('__pycache__','*.pyc'))
  classes=out/'classes';classes.mkdir();run(tool('javac'),'--release','17','-encoding','UTF-8','-d',classes,ROOT/'installer/Launcher.java')

@@ -9,4 +9,4 @@ Apple Silicon macOS, Apache JMeter 5.6.3, JDK 21, pinned Feather Wand 4.1.1. Exp
 
 All playback targeted synthetic loopback fixtures. No real API credential or tenant contacted; independent remote worker and browser tests were not rerun in this checkpoint. No binary, private token, CSV, HAR or JTL committed.
 
-**Evidence index:** [Current v0.14 qualification](../docs/QUALIFICATION.md). This preserves the original milestone scope, not a rerun of every scenario.
+**Evidence index:** [Current v0.14 qualification](../docs/project/QUALIFICATION.md). This preserves the original milestone scope, not a rerun of every scenario.

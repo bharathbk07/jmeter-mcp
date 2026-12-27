@@ -13,4 +13,4 @@ Apple Silicon macOS, stock Apache JMeter 5.6.3 and Corretto 21, pinned Feather W
 
 Only synthetic loopback targets were used. Independent machines, automatic file staging, CSV Data Set execution by the bounded distributed profile, arbitrary user plugins/scripts and live Dynatrace tenant remain pending. Prior v0.9 managed execution evidence remains historical.
 
-**Evidence index:** [Current v0.14 qualification](../docs/QUALIFICATION.md). This preserves the original milestone scope, not a rerun of every scenario.
+**Evidence index:** [Current v0.14 qualification](../docs/project/QUALIFICATION.md). This preserves the original milestone scope, not a rerun of every scenario.

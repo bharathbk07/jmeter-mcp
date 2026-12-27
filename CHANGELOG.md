@@ -2,9 +2,11 @@
 
 ## 0.14.0 — native API definition authoring (2026-12-27)
 
+- Repository organized into runtime scripts, integration/unit tests, examples, categorized setup/feature/reference/project guides and historical machine evidence. Updated commands, installer workflow and private helper staging. Rebuilt byte-identical JAR and reran native integration and app-image checks.
+
 - GUI authoring source follow-up: optional atomic get_tree_state snapshot binds native paths to the owner instance, revision and dirty state. Live native parent controllers, HTTP requests, response/business assertions, boundary correlation, list/property edits, enable/disable and rename verified with concurrent/stale guards, native save/reopen and passing/failed business replay. No new tool count.
 
-- Installer candidate 1.14.1 separates Windows per-user program and data directories; adds hosted-runner actual EXE install/normal default GUI/uninstall data-retention gate. Previous EXEs are not recommended for installation until this lifecycle is qualified.
+- Installer 1.14.1 separates Windows per-user program and data directories; actual hosted-runner EXE install, default GUI and uninstall data-retention passed. Previous EXEs are not recommended for installation.
 
 - Desktop distribution follow-up: installer checksum verifier and five regression tests, exact tool manifest smoke check, CI uploads only after successful validation. Desktop-first quick start, platform checksum commands and troubleshooting; no change to core MCP bridge or installed binaries.
 
@@ -58,7 +60,7 @@
 - Added engineering tools for HAR differential analysis and native parent-transaction JMX conversion, JTL analysis, SLA/baseline checks, pacing and HTML reports.
 - Added native GUI revision checks and isolated, reconnectable Playwright browser HAR recording.
 - Added distributed manifest checks and offline Dynatrace trace evidence analysis; neither live distributed execution nor live tenant queries are qualified.
-- Native replay, GUI stale edit rejection, browser two-session capture and engineering checks passed on Apple Silicon. See [qualification and limits](docs/ENGINEERING_TOOLS.md).
+- Native replay, GUI stale edit rejection, browser two-session capture and engineering checks passed on Apple Silicon. See [qualification and limits](docs/guides/ENGINEERING_TOOLS.md).
 
 ## 0.6.0 packaging and macOS checkpoint (2026-12-27)
 
@@ -78,7 +80,7 @@
 
 ## 0.5 documentation update (2026-12-26)
 
-- Added reproducible standalone `demo.py` and capture/render script `demo_media.py`.
+- Added reproducible standalone `examples/demo.py` and capture/render script `examples/demo_media.py`.
 - Added genuine native HTML report screenshots, recorded MCP transcript cards, and a 49-second silent replay video with actual results.
 
 

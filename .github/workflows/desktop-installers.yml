@@ -6,14 +6,11 @@ on:
       - 'installer/**'
       - '.github/workflows/desktop-installers.yml'
       - 'src/**'
-      - 'package_plugin.py'
-      - 'run_standalone.py'
-      - 'compatibility.py'
+      - 'scripts/**'
+      - 'tests/unit/**'
       - 'docs/tools-v0.14.json'
       - 'browser/**'
       - 'fixtures/**'
-      - 'distributed_lab.py'
-      - 'worker_inventory.py'
 permissions:
   contents: read
 jobs:
@@ -43,7 +40,7 @@ jobs:
         with:
           python-version: '3.13'
       - name: Installer checksum regression tests
-        run: python -m unittest installer.test_verify_package
+        run: python -m unittest discover -s tests/unit -p "test_*.py"
       - name: Build native app image and installer
         run: python installer/build_installer.py --output dist/desktop
       - name: Native authenticated GUI smoke test

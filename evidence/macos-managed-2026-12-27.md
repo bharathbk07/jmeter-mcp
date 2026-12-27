@@ -12,4 +12,4 @@ Apple Silicon macOS, Corretto 21, Apache JMeter 5.6.3, pinned Feather Wand 4.1.1
 
 All tests used synthetic local endpoints. No real production plan, credentials, private JTL or executable binary was committed.
 
-**Evidence index:** [Current v0.14 qualification](../docs/QUALIFICATION.md). This preserves the original milestone scope, not a rerun of every scenario.
+**Evidence index:** [Current v0.14 qualification](../docs/project/QUALIFICATION.md). This preserves the original milestone scope, not a rerun of every scenario.

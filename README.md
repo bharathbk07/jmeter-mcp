@@ -4,7 +4,7 @@
 
 A companion to the original JMeter GUI and CLI, not a new load-testing engine. Connect an MCP-compatible assistant to JMeter to inspect, author, review, execute and analyze native test plans. The embedded endpoint starts with JMeter; standalone operation is optional.
 
-[Download & install](docs/DESKTOP_INSTALLERS.md) · [Getting started](docs/GETTING_STARTED.md) · [60-tool reference](docs/TOOLS.md) · [Evidence & screenshots](docs/QUALIFICATION.md) · [Architecture](docs/ARCHITECTURE.md) · [Security](docs/SECURITY.md) · [Build/install](PACKAGING.md) · [Changelog](CHANGELOG.md)
+[Download & install](docs/setup/DESKTOP_INSTALLERS.md) · [Getting started](docs/setup/GETTING_STARTED.md) · [60-tool reference](docs/reference/TOOLS.md) · [Evidence & screenshots](docs/project/QUALIFICATION.md) · [Architecture](docs/project/ARCHITECTURE.md) · [Security](docs/project/SECURITY.md) · [Build/install](docs/setup/SOURCE_INSTALL.md) · [Changelog](CHANGELOG.md)
 
 ## See it working
 
@@ -16,7 +16,7 @@ A companion to the original JMeter GUI and CLI, not a new load-testing engine. C
 
 *Actual native report from synthetic local OpenAPI replay: two HTTP requests, two named parent transactions, zero errors. Not a capacity benchmark.*
 
-[Latest screenshot gallery, test evidence and limitations](docs/QUALIFICATION.md) · [Historical 49-second v0.5 demo video](docs/media/jmeter-mcp-demo.mp4) · [Demo walkthrough](docs/DEMO.md)
+[Latest screenshot gallery, test evidence and limitations](docs/project/QUALIFICATION.md) · [Historical 49-second v0.5 demo video](docs/media/jmeter-mcp-demo.mp4) · [Demo walkthrough](docs/examples/DEMO.md)
 
 ## Features
 
@@ -36,19 +36,17 @@ A companion to the original JMeter GUI and CLI, not a new load-testing engine. C
 
 ## Quick start
 
-**New desktop setup:** [native Mac DMG and Windows EXE installer guide](docs/DESKTOP_INSTALLERS.md) includes bundled Java and JMeter. Both native authenticated 60-tool GUI app-image tests passed in [the verified build](https://github.com/bharathbk07/jmeter-mcp/actions/runs/52122371827); a locally installed Mac DMG also passed. [Mac ARM64 DMG](https://github.com/bharathbk07/jmeter-mcp/actions/runs/52122371827/artifacts/17980958900) (temporary workflow artifact; GitHub sign-in). The updated Windows installer separates application binaries from user data and adds an actual setup/uninstall gate; wait for that gate to pass before installing the new EXE. Earlier EXEs should be treated as app-image test candidates, not recommended installation packages. See [installer guide](docs/DESKTOP_INSTALLERS.md) for current status and setup. Source build remains available below.
+1. Download a verified desktop package: [Mac Apple Silicon DMG](https://github.com/bharathbk07/jmeter-mcp/actions/runs/52125965136/artifacts/17982806267) or [Windows x64 EXE](https://github.com/bharathbk07/jmeter-mcp/actions/runs/52125965136/artifacts/17982838384).
+2. Extract the ZIP, verify the checksum and install following the [step-by-step desktop setup](docs/setup/DESKTOP_INSTALLERS.md). These unsigned experimental GitHub Actions artifacts require GitHub sign-in and expire January 10, 2027. Use the corrected Windows package, not earlier candidates.
+3. Launch JMeter MCP. JMeter, Java and the Feather Wand-based overlay are bundled; no separate server or Java installation is needed.
+4. Open `connection.txt` in the per-user data folder. Configure your MCP client with the local URL and private bearer token, following [client setup](docs/setup/CLIENT_CONNECTION.md).
+5. Ask your client to call `get_runtime_info`, then inspect the current tree before any edits.
 
-Build with pinned dependencies and install into a disposable JMeter instance, not your normal installation:
+Both packages passed the latest native CI run; Windows actual install, default GUI, uninstall and synthetic workspace retention passed. The Mac native app-image smoke passed, and a previous locally installed DMG also passed. They are not signed/notarized production releases.
 
-```sh
-export JMETER_HOME=/path/to/clean/apache-jmeter-5.6.3
-export FEATHER_WAND_JAR=/path/to/jmeter-agent-4.1.1.jar
-export JAVA_HOME=/path/to/jdk21
-python3 package_plugin.py --jmeter-home "$JMETER_HOME" \
-  --feather-wand-jar "$FEATHER_WAND_JAR" --output ./dist
-```
+If you already use JMeter separately, follow the [manual source/plugin setup](docs/setup/SOURCE_INSTALL.md) to build the pinned overlay and attach it to a **disposable** compatible stock JMeter copy. Do not install the upstream Feather Wand JAR alongside the overlay.
 
-Enable embedded MCP in user.properties; launch native JMeter and connect the authorized MCP client to the selected loopback URL with owner-local bearer authentication. Or run standalone. [Full setup](PACKAGING.md) and [client workflow](docs/GETTING_STARTED.md).
+[Understand JMeter, Feather Wand and MCP](docs/project/FEATHER_WAND.md) · [All documentation](docs/README.md)
 
 ## Generated script hierarchy
 
@@ -65,13 +63,27 @@ Test Plan
 
 Native post-processors execute before assertions regardless of visual sibling order. Review all drafts before any replay. HTTP 200 by itself is not business success.
 
+## Repository navigation
+
+- [docs/setup/](docs/setup/) – install, client connection, source build
+- [docs/guides/](docs/guides/) – user workflows and features
+- [docs/reference/](docs/reference/) – MCP tool catalog
+- [docs/project/](docs/project/) – Feather Wand explanation, architecture, security, roadmap and qualification
+- [src/](src/) – Java implementation
+- [scripts/](scripts/) – build and runtime utilities
+- [installer/](installer/) – native packaging
+- [tests/labs/](tests/labs/) and [tests/unit/](tests/unit/) – integration and unit tests
+- [examples/](examples/) and [evidence/](evidence/README.md) – demos and measured outcomes
+
+[Full repository map](docs/project/REPOSITORY_MAP.md)
+
 ## Guides
 
-- [Live GUI authoring](docs/GUI_AUTHORING.md) · [API authoring](docs/API_AUTHORING.md) · [Advanced HAR correlation](docs/ADVANCED_CORRELATION.md)
-- [Managed execution](docs/MANAGED_EXECUTION.md) · [CSV data staging](docs/MANAGED_CSV_DATA.md)
-- [Distributed tests / Dynatrace](docs/DISTRIBUTED_AND_DYNATRACE.md) · [Trace investigation](docs/TRACE_INVESTIGATION.md)
-- [Engineering tools](docs/ENGINEERING_TOOLS.md) · [Roadmap](docs/ROADMAP.md) · [Qualification](docs/QUALIFICATION.md)
+- [Live GUI authoring](docs/guides/GUI_AUTHORING.md) · [API authoring](docs/guides/API_AUTHORING.md) · [Advanced HAR correlation](docs/guides/ADVANCED_CORRELATION.md)
+- [Managed execution](docs/guides/MANAGED_EXECUTION.md) · [CSV data staging](docs/guides/MANAGED_CSV_DATA.md)
+- [Distributed tests / Dynatrace](docs/guides/DISTRIBUTED_AND_DYNATRACE.md) · [Trace investigation](docs/guides/TRACE_INVESTIGATION.md)
+- [Engineering tools](docs/guides/ENGINEERING_TOOLS.md) · [Roadmap](docs/project/ROADMAP.md) · [Qualification](docs/project/QUALIFICATION.md)
 
 ## Acknowledgements and license
 
-Based on [Feather Wand v4.1.1](https://github.com/QAInsights/jmeter-ai/tree/v4.1.1), NaveenKumar Namachivayam (MIT; [LICENSE](LICENSE)), with [Apache JMeter](https://jmeter.apache.org/) as native engine (Apache-2.0). [References and acknowledgements](docs/ACKNOWLEDGEMENTS.md). This is an independent development experiment, not an official release. No third-party binary, raw HAR/JTL, private tokens or test credentials included.
+Based on [Feather Wand v4.1.1](https://github.com/QAInsights/jmeter-ai/tree/v4.1.1), NaveenKumar Namachivayam (MIT; [LICENSE](LICENSE)), with [Apache JMeter](https://jmeter.apache.org/) as native engine (Apache-2.0). [References and acknowledgements](docs/project/ACKNOWLEDGEMENTS.md). This is an independent development experiment, not an official release. No third-party binary, raw HAR/JTL, private tokens or test credentials included.

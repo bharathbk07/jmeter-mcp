@@ -5,6 +5,7 @@ __pycache__/
 *.jtl
 *.log
 !evidence/*.log
+!evidence/archive/*.log
 *.properties.local
 .env
 *.token

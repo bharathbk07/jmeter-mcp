@@ -54,4 +54,4 @@ relocated native CLI: 4/4; two expected synthetic users from relative CSV with u
 missing CSV negative: never passed business check or positive 4-sample acceptance
 ```
 
-**Evidence index:** [Current v0.14 qualification](../docs/QUALIFICATION.md). This preserves the original milestone scope, not a rerun of every scenario.
+**Evidence index:** [Current v0.14 qualification](../docs/project/QUALIFICATION.md). This preserves the original milestone scope, not a rerun of every scenario.
