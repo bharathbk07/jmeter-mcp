@@ -1,6 +1,6 @@
-# Native distributed check and Dynatrace trace evidence (v0.8)
+# Native distributed execution and Dynatrace trace evidence (v0.8–v0.10)
 
-This is a local, experimental extension, not a general remote load-generator control service. JMeter continues to own execution.
+This is a bounded local, experimental extension, not a general independent-machine remote load-generator service. JMeter continues to own execution.
 
 ## Distributed worker tools
 
@@ -11,7 +11,7 @@ This is a local, experimental extension, not a general remote load-generator con
 
 The generated JMX uses Test Plan → Thread Group → named parent Transaction Controller → HTTP Request → Response Assertion. The fixture records two distinct worker IDs and returns HTTP 200 for known workers. Tests run actual stock JMeter RMI with SSL enabled and mutual authentication, not an emulated protocol. macOS listener inspection verifies each worker's registry and engine TCP ports are actually on loopback. The controller declines a partial cluster if one worker is absent; no extra HTTP requests are accepted in that negative control. Temporary credentials and worker logs remain private and are removed. Results in the selected local output folder contain only synthetic traffic.
 
-This does **not** yet run arbitrary JMX against independent machines. Actual remote workers need authorized hosts, mutually trusted TLS, matching runtime/plugin/data inventory, exact per-worker thread allocation, target review, and coordinated stop/recovery. A JMeter plan's thread count applies per worker, so do not confuse configured threads with aggregate load. See [Apache JMeter remote testing](https://jmeter.apache.org/usermanual/remote-test.html).
+The v0.10 reviewed-plan executor below runs a saved bounded JMX on local worker processes. It does **not** yet run arbitrary JMX against independent machines. Actual remote workers need authorized hosts, mutually trusted TLS, matching runtime/plugin/data inventory, exact per-worker thread allocation, target review, and coordinated stop/recovery. A JMeter plan's thread count applies per worker, so do not confuse configured threads with aggregate load. See [Apache JMeter remote testing](https://jmeter.apache.org/usermanual/remote-test.html).
 
 ## Trace evidence
 
@@ -22,3 +22,27 @@ The adapter uses [official Grail execute](https://docs.dynatrace.com/latest/refe
 Existing `analyze_dynatrace_evidence` remains usable offline with normalized trace rows. A live tenant is not needed for script generation or all local JMeter tools.
 
 Setup: [PACKAGING](../PACKAGING.md). Test: `distributed_mcp_lab.py --help`; the Java contract fixture is under `tests/java`. No token, certificate, raw production trace, or real test data should enter Git.
+
+
+## v0.10 reviewed JMX on actual TLS workers
+
+- `preview_managed_distributed_run` with `plan_file` and `worker_count` validates the same [managed native profile](MANAGED_EXECUTION.md) and returns exact SHA-256, per-worker users, aggregate users, and request/transaction maxima.
+- `start_managed_distributed_run` requires exact reviewed digest, explicit total threads, 1–2 workers, 5–120 second controller budget and new output directory. The approved saved plan is copied unchanged into a private run workspace. Aggregate cap: 20 users, 2,000 HTTP samples, 2,000 transactions. Operator approval is required. All workers receive the full native plan; e.g. 1 user per worker × 2 workers = 2 aggregate users.
+- `get_managed_distributed_status` polls the selected exact run ID and exposes native flushed JTL counts, error percentage, average/p95 and rates separately for each HTTP and parent-transaction population. Native worker thread name prefixes from the actual loopback registry endpoints establish attribution. The final result reconciles individual counts against the approved plan; unknown or missing rows prevent reconciled completion. A completed run can still fail its business assertions. The sample sender uses Standard mode and autoflush for this bounded lab, which is not an overhead-qualified large-load measurement configuration.
+- `stop_managed_distributed_run` stops the owned controller and workers. This local distributed stop is process-level, not native graceful shutdown on arbitrary remote workers. Cancellation and timeouts may leave partial JTL; do not interpret partial results as passing.
+- Ephemeral TLS keys are kept private. Native worker registry and engine ports are verified loopback-only on macOS. Stock JAR inventory is measured before execution, but sharing one local installation is **not** independent-machine attestation.
+
+## Worker data preparation
+
+1. `preview_worker_csv_partition` reads a bounded UTF-8 comma-delimited CSV with explicit header selection and 2–100 shards. Returns only digest/counts/duplicate-row count, never source record values.
+2. `partition_worker_csv` with the preview digest and new result directory creates owner-only CSV shards named worker-001.csv, worker-002.csv, etc., each retaining the header if applicable. Round-robin by source record position distributes every row once; preexisting repeated values remain repeated. The manifest lists record counts and actual SHA-256 for each shard. Use JMeter's quoted data option for escaped fields. File writes require approval and will not overwrite.
+3. On each authorized worker, stage the intended shard manually in a private data directory and run the portable helper from the repository:
+
+```bash
+python3 worker_inventory.py --jmeter-home /path/to/jmeter \
+  --java-home /path/to/jdk21 --worker-id worker-001 --threads 1 \
+  --data-root /private/test-data --data-file worker-001.csv \
+  --output worker-001-inventory.json
+```
+
+This exports measured JMeter version, Java feature, extension/full-runtime SHA-256 inventory and local shard digest. Assemble the actual worker JSON files under the `workers` array in a controller manifest, with controller `pluginInventorySha256` and optional `runtimeInventorySha256` recorded from the clean native controller installation. Add each `expectedDataSha256` from the approved shard manifest, then run `validate_distributed_manifest` with the explicit aggregate thread allocation. Mismatched dataset/full runtime digests are rejected. Never include raw CSV data or secrets in the inventory. This is actual local file evidence, not authenticated remote identity, automated file transfer, or worker health. The bounded managed JMX executor still refuses CSV Data Set Config and cannot run arbitrary CSV-bearing JMX against independent machines.

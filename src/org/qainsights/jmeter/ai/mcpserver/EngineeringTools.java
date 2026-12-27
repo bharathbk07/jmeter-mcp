@@ -23,7 +23,7 @@ public final class EngineeringTools {
     static final int MAX_SAMPLES = 250_000;
     public static final Set<String> READ_TOOLS = Set.of("get_execution_metrics","analyze_jtl","validate_sla","compare_baseline",
         "investigate_errors","calculate_workload","analyze_multi_session_correlation","validate_distributed_manifest",
-        "analyze_dynatrace_evidence","get_recording_status","preview_dynatrace_trace_query","preview_managed_run");
+        "analyze_dynatrace_evidence","get_recording_status","preview_dynatrace_trace_query","preview_managed_run","preview_managed_distributed_run","preview_worker_csv_partition");
     private EngineeringTools() { }
     @FunctionalInterface interface Operation { JsonNode run(Map<String,Object> a) throws Exception; }
     static ToolParameter p(String name, ParamType type, boolean required, String desc) {
@@ -172,6 +172,8 @@ public final class EngineeringTools {
             for(JsonNode w:workers){String id=w.path("workerId").asText();int n=w.path("threads").asInt(-1);if(id.isBlank()||!ids.add(id)||n<=0||n>1000000)errors.add("Invalid or duplicate worker ID or thread allocation");else total+=n;
                 if(!"5.6.3".equals(w.path("jmeterVersion").asText())||w.path("javaFeature").asInt()!=21||!fp.equals(w.path("pluginInventorySha256").asText()))errors.add("Worker manifest version or plugin hash differs");
                 if(!w.path("dataSha256").asText().matches("[0-9a-f]{64}"))errors.add("Worker data hash missing");
+                if(w.has("expectedDataSha256")&&(!w.path("expectedDataSha256").asText().matches("[0-9a-f]{64}")||!w.path("expectedDataSha256").asText().equals(w.path("dataSha256").asText())))errors.add("Worker data hash differs from approved shard");
+                if(m.has("runtimeInventorySha256")&&(!m.path("runtimeInventorySha256").asText().matches("[0-9a-f]{64}")||!m.path("runtimeInventorySha256").asText().equals(w.path("runtimeInventorySha256").asText())))errors.add("Worker full runtime inventory differs");
             }
             if(total!=expected)errors.add("Worker thread allocations do not equal approved total");
             var o=JSON.createObjectNode().put("manifestConsistent",errors.isEmpty()).put("plannedWorkers",workers.size()).put("plannedTotalThreads",total).put("networkVerified",false).put("note","Manifest only. Standard JMeter distributed mode runs full plan per worker; use explicit per-worker configuration, verify RMI TLS, plugins and data before any execution.");o.set("errors",errors);return o;

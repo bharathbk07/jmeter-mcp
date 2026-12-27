@@ -39,7 +39,7 @@ def main():
         threading.Thread(target=read,daemon=True).start()
         try:
             h=q.get(timeout=75);assert h;url=h['mcpUrl'];token=tokenfile.read_text().strip()
-            info=check(url,token,'standalone');assert info['bridgeVersion']=='0.9.0';print('Expanded actual MCP tool count:',len(info['tools']),flush=True)
+            info=check(url,token,'standalone');assert info['bridgeVersion']=='0.10.0';print('Expanded actual MCP tool count:',len(info['tools']),flush=True)
             def raw(name,args):return rpc(url,token,'tools/call',{'name':name,'arguments':args},timeout=110)
             def call(name,args):
                 r=raw(name,args);assert not r['isError'],(name,r['content'][0]['text']);return json.loads(r['content'][0]['text'])

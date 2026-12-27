@@ -61,7 +61,7 @@ public final class McpServerProtocol {
             ReadToolHandlers.GET_ELEMENT_CHILDREN, ReadToolHandlers.GET_ELEMENT_SCHEMA,
             ReadToolHandlers.LIST_JAVA_SAMPLER_CLIENTS, RuntimeInfoTool.NAME);
 
-    private static final Set<String> CONTROL_TOOLS = Set.of("stop_test", "stop_browser_recording", "get_recording_status", "get_execution_metrics", "get_distributed_check_status", "stop_local_distributed_check", "get_managed_run_status", "stop_managed_run");
+    private static final Set<String> CONTROL_TOOLS = Set.of("stop_test", "stop_browser_recording", "get_recording_status", "get_execution_metrics", "get_distributed_check_status", "stop_local_distributed_check", "get_managed_run_status", "stop_managed_run", "get_managed_distributed_status", "stop_managed_distributed_run");
     /** Tools that run the plan without editing the tree, so reads may continue while they block. */
     private static final Set<String> RUN_TOOLS = Set.of("run_test", "get_test_results", "find_correlation_candidates");
     private static final TypeReference<Map<String, Object>> MAP_TYPE = new TypeReference<>() {
@@ -103,6 +103,7 @@ public final class McpServerProtocol {
             DynatraceTraceTools.register(registry);
             browserRecording.register(registry);
             distributed.register(registry);
+            WorkerDataTools.register(registry);
             managedRun.register(registry);
             registry.register(new RuntimeInfoTool(mode, serverVersion, registry, planState));
         }
@@ -111,6 +112,8 @@ public final class McpServerProtocol {
         confirmed.add("start_local_distributed_check");
         confirmed.add("query_dynatrace_trace_evidence");
         confirmed.add("start_managed_run");
+        confirmed.add("start_managed_distributed_run");
+        confirmed.add("partition_worker_csv");
         this.destructiveTools = Collections.unmodifiableSet(confirmed);
         this.executor = new ToolExecutor(registry, this.destructiveTools, confirmationGate);
         this.serverVersion = serverVersion == null ? "unknown" : serverVersion;

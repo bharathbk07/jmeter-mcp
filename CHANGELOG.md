@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.0 — reviewed distributed and worker data checkpoint (2026-12-27)
+
+- Approved exact saved JMX across up to two actual local TLS RMI workers; explicit aggregate user review, per-worker live native JTL TPS/RPS/error/latency and final reconciliation.
+- Positive 2-worker replay, business failure and cancellation verified. Native controller and ephemeral workers are owned by the run and cleaned up.
+- Added source-reviewed worker CSV partitioning and actual portable JDK/JMeter/JAR/data inventory export, optional expected shard/full-runtime hash comparisons. No external worker transfer or arbitrary CSV-bearing JMX execution yet.
+
 ## 0.9.0 — managed native execution checkpoint (2026-12-27)
 
 - Added preview, approved start, live status and graceful stop of an isolated native JMeter child run with exact JMX digest and fixed operator-authorized loopback origin.

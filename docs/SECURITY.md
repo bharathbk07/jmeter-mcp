@@ -33,3 +33,5 @@ Report a suspected vulnerability privately to the repository owner; do not post 
 - Live Dynatrace requires explicit confirmation, a configured exact SaaS host and owner-only token file. No automatic queries or raw response/log disclosure; no arbitrary DQL, redirects or unbounded result downloads. The transport contract is mock-tested, not qualified against a real tenant.
 
 - v0.9 managed runs use a bounded HTTP-only loopback profile, strict XML parser and allowed native element/property checks, exact saved plan SHA-256 and explicit external confirmation. The child JVM does not modify the current GUI tree. New result directories are private. Execution of arbitrary JMX, scripts, external endpoints, unknown plugins and dynamic hosts is not enabled by this managed interface.
+
+- v0.10 reviewed distributed runs multiply the approved bounded loopback workload across only owned local TLS workers, verify the exact snapshot digest and reconcile native worker rows. Worker shards remain private local files; preview returns counts and digests, never row content. Independent worker upload, external target execution and authenticated remote machine identity are not enabled.

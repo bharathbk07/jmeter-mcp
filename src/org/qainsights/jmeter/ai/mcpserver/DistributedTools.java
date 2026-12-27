@@ -8,9 +8,9 @@ import java.util.*;
 import java.util.concurrent.TimeUnit;
 import static org.qainsights.jmeter.ai.mcpserver.EngineeringTools.*;
 
-/** Bounded, operator-enabled local native RMI qualification. No arbitrary plan or target. */
+/** Bounded, operator-enabled local native RMI qualification and reviewed managed plans. */
 final class DistributedTools implements AutoCloseable {
-    private record Run(String id,Path output,Path result,Process process) {}
+    private record Run(String id,Path output,Path result,Process process,boolean managed) {}
     private Run current;
     private boolean cancelled,closed;
     private final Thread shutdownHook=new Thread(this::close,"mcp-distributed-shutdown");
@@ -23,6 +23,44 @@ final class DistributedTools implements AutoCloseable {
             p("run_id",ParamType.STRING,true,"Exact run ID"));
         add(registry,"stop_local_distributed_check","Stop only the selected owned local test and its ephemeral native workers.",this::stop,
             p("run_id",ParamType.STRING,true,"Exact run ID"));
+        var plan=p("plan_file",ParamType.STRING,true,"Saved scoped native JMX, managed loopback HTTP profile");
+        var workers=p("worker_count",ParamType.INTEGER,true,"1 or 2 local TLS workers; full group per worker");
+        add(registry,"preview_managed_distributed_run","Review the exact saved JMX and multiply the bounded per-worker workload across the selected local workers; no execution.",a->preview(a),plan,workers);
+        add(registry,"start_managed_distributed_run","Execute an exact reviewed and explicitly approved saved JMX on 1 or 2 owned local native TLS workers. Reconcile every worker independently; no external hosts.",this::startManaged,plan,workers,
+            p("plan_sha256",ParamType.STRING,true,"Exact reviewed digest"),p("expected_total_threads",ParamType.INTEGER,true,"Explicit aggregate users after multiplication"),
+            p("output_dir",ParamType.STRING,true,"New private scoped result directory"),p("timeout_seconds",ParamType.INTEGER,true,"5..120 second controller budget"));
+        add(registry,"get_managed_distributed_status","Poll exact managed distributed run ID for native controller and per-worker observed HTTP/transaction results.",this::status,p("run_id",ParamType.STRING,true,"Exact distributed run ID"));
+        add(registry,"stop_managed_distributed_run","Stop exact owned distributed controller and all its ephemeral worker processes.",this::stop,p("run_id",ParamType.STRING,true,"Exact distributed run ID"));
+    }
+    private static ObjectNode review(ManagedPlanPolicy.Plan plan,int workers){
+        int total=plan.users()*workers,req=plan.maxRequests()*workers,txn=plan.maxTransactions()*workers;
+        if(total>20||req>2000||txn>2000)throw new IllegalArgumentException("Aggregate distributed limits: 20 users, 2000 HTTP samples, 2000 transactions");
+        return plan.preview().put("workerCount",workers).put("usersPerWorker",plan.users()).put("aggregateUsers",total)
+            .put("maximumHttpRequestsPerWorker",plan.maxRequests()).put("maximumTransactionsPerWorker",plan.maxTransactions())
+            .put("maximumHttpRequests",req).put("maximumTransactions",txn).put("scope","local_loopback_only")
+            .put("note","Each native worker executes the full reviewed Thread Group. Aggregate load equals users per worker times worker count.");
+    }
+    private static String authorized(){return ManagedPlanPolicy.origin(System.getProperty("jmeter.mcp.run.allowed_origin",""));}
+    private ObjectNode preview(Map<String,Object>a)throws Exception{
+        int workers=integer(a,"worker_count",1,2);
+        return review(ManagedPlanPolicy.inspect(ManagedPlanPolicy.read(path(a,"plan_file",".jmx",true)),authorized()),workers);
+    }
+    private synchronized ObjectNode startManaged(Map<String,Object>a)throws Exception{
+        if(closed)throw new IllegalArgumentException("Distributed service is closed");
+        if(current!=null&&current.process.isAlive())throw new IllegalArgumentException("A distributed run is already active");
+        int workers=integer(a,"worker_count",1,2),timeout=integer(a,"timeout_seconds",5,120);
+        byte[] bytes=ManagedPlanPolicy.read(path(a,"plan_file",".jmx",true));
+        var plan=ManagedPlanPolicy.inspect(bytes,authorized());var review=review(plan,workers).put("timeoutSeconds",timeout);
+        if(!plan.sha256().equals(str(a,"plan_sha256")))throw new IllegalArgumentException("Plan changed since preview; review again");
+        if(integer(a,"expected_total_threads",1,20)!=review.path("aggregateUsers").asInt())throw new IllegalArgumentException("Aggregate user count differs from reviewed worker allocation");
+        Path out=path(a,"output_dir","",false),python=config("jmeter.mcp.distributed.python",true),script=config("jmeter.mcp.distributed.script",false),jmeter=config("jmeter.mcp.distributed.jmeter_home",false);
+        Files.createDirectory(out,PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------")));
+        Files.write(out.resolve("approved.jmx"),bytes,StandardOpenOption.CREATE_NEW);Files.writeString(out.resolve("review.json"),review.toString(),StandardOpenOption.CREATE_NEW);
+        Path log=Files.createTempFile(workspace(),".distributed-result-",".json",PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")));
+        Process proc=new ProcessBuilder(python.toString(),script.toString(),"--jmeter-home",jmeter.toString(),"--java-home",System.getProperty("java.home"),"--output",out.toString(),"--workers",Integer.toString(workers),"--review-file",out.resolve("review.json").toString()).redirectOutput(log.toFile()).redirectError(ProcessBuilder.Redirect.DISCARD).start();
+        current=new Run(UUID.randomUUID().toString(),out,log,proc,true);cancelled=false;
+        Thread watchdog=new Thread(()->{try{if(!proc.waitFor(timeout+105L,TimeUnit.SECONDS)){var children=proc.descendants().toList();proc.destroy();if(!proc.waitFor(30,TimeUnit.SECONDS)){children.forEach(ProcessHandle::destroyForcibly);proc.destroyForcibly();}}}catch(InterruptedException e){Thread.currentThread().interrupt();}},"mcp-distributed-managed-watchdog");watchdog.setDaemon(true);watchdog.start();
+        return status(Map.of("run_id",current.id));
     }
     private static Path config(String key,boolean executable){
         String value=System.getProperty(key,"");
@@ -38,7 +76,7 @@ final class DistributedTools implements AutoCloseable {
         Path out=path(a,"output_dir","",false),python=config("jmeter.mcp.distributed.python",true),script=config("jmeter.mcp.distributed.script",false),jmeter=config("jmeter.mcp.distributed.jmeter_home",false);
         Path log=Files.createTempFile(workspace(),".distributed-result-",".json",PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")));
         Process proc=new ProcessBuilder(python.toString(),script.toString(),"--jmeter-home",jmeter.toString(),"--java-home",System.getProperty("java.home"),"--output",out.toString(),"--workers",Integer.toString(workers)).redirectOutput(log.toFile()).redirectError(ProcessBuilder.Redirect.DISCARD).start();
-        current=new Run(UUID.randomUUID().toString(),out,log,proc);cancelled=false;
+        current=new Run(UUID.randomUUID().toString(),out,log,proc,false);cancelled=false;
         return status(Map.of("run_id",current.id));
     }
     private void requireRun(Map<String,Object> a){
@@ -46,11 +84,22 @@ final class DistributedTools implements AutoCloseable {
     }
     private synchronized ObjectNode status(Map<String,Object>a)throws Exception{
         requireRun(a);
-        var o=JSON.createObjectNode().put("runId",current.id).put("scope","local_loopback_only");
+        var o=JSON.createObjectNode().put("runId",current.id).put("scope","local_loopback_only").put("managed",current.managed);
+        if(current.managed){
+            Path snapshot=current.output.resolve("status.json");
+            if(Files.isRegularFile(snapshot,LinkOption.NOFOLLOW_LINKS)&&Files.size(snapshot)<65536)o.set("observation",JSON.readTree(Files.readString(snapshot)));
+            o.put("resultDir",workspace().relativize(current.output).toString());
+            if(Files.isRegularFile(current.output.resolve("distributed.jtl"),LinkOption.NOFOLLOW_LINKS))o.put("nativeJtl",workspace().relativize(current.output.resolve("distributed.jtl")).toString());
+        }
         if(current.process.isAlive())return o.put("state",cancelled?"stopping":"running");
         if(cancelled)return o.put("state","cancelled");
         if(current.process.exitValue()!=0||Files.size(current.result)>32768)return o.put("state","failed").put("note","Local check did not qualify; consult the operator.");
         var r=JSON.readTree(Files.readString(current.result));
+        if(current.managed){
+            String outcome=r.path("status").asText();
+            if(!Set.of("completed","incomplete","timed_out","worker_lost").contains(outcome))return o.put("state","failed");
+            return o.put("state",outcome).set("result",r);
+        }
         if(!"passed".equals(r.path("status").asText()))return o.put("state","failed");
         return o.put("state","completed").put("resultDir",workspace().relativize(current.output).toString()).set("result",r);
     }
