@@ -28,8 +28,8 @@ final class ScriptDoctorTools {
     private static final Set<String> DYNAMIC=Set.of("JSR223Sampler","JSR223PreProcessor","JSR223PostProcessor","JSR223Assertion","BeanShellSampler","BeanShellPreProcessor","BeanShellPostProcessor","BeanShellAssertion");
     private static final Set<String> SAMPLERS=Set.of("HTTPSamplerProxy","JDBCSampler","JavaSampler","JSR223Sampler","TCPSampler","JMSSampler","JMSPublisher","JMSSubscriber","FTPSampler","LDAPSampler","MailReaderSampler","SMTPSampler","DebugSampler");
     private static final Pattern VARIABLE=Pattern.compile("\\$\\{([A-Za-z_][A-Za-z0-9_]{0,63})}");
-    private record NodeInfo(String id,Element element,String type,String parent,boolean enabled){}
-    private record Plan(byte[] bytes,String sha,Document document,LinkedHashMap<String,NodeInfo> nodes){}
+    record NodeInfo(String id,Element element,String type,String parent,boolean enabled){}
+    record Plan(byte[] bytes,String sha,Document document,LinkedHashMap<String,NodeInfo> nodes){}
     private record Patch(Plan plan,byte[] result,String resultSha,ArrayNode changes){}
     static void register(ToolRegistry r){
         add(r,"validate_plan","Inspect a scoped saved JMX without loading or executing it; report structural, variable, listener and maintenance findings. Static candidates are not proof of failure.",a->validate(load(a,"plan_file")),p("plan_file",ParamType.STRING,true,"Saved JMX within workspace"));
@@ -46,8 +46,8 @@ final class ScriptDoctorTools {
     private static void require(boolean ok,String message){if(!ok)throw new IllegalArgumentException(message);}
     private static List<Element> children(Element e){var out=new ArrayList<Element>();for(Node n=e.getFirstChild();n!=null;n=n.getNextSibling())if(n instanceof Element x)out.add(x);return out;}
     private static Element prop(Element e,String key){for(Element n:children(e))if(n.getAttribute("name").equals(key))return n;return null;}
-    private static String value(Element e,String key){Element p=prop(e,key);return p==null?"":p.getTextContent();}
-    private static Plan load(Map<String,Object> a,String key)throws Exception{
+    static String value(Element e,String key){Element p=prop(e,key);return p==null?"":p.getTextContent();}
+    static Plan load(Map<String,Object> a,String key)throws Exception{
         Path p=path(a,key,".jmx",true);byte[] bytes;
         try(var in=Files.newInputStream(p,LinkOption.NOFOLLOW_LINKS)){bytes=in.readNBytes(4*1024*1024+1);}
         require(bytes.length<=4*1024*1024,"Script Doctor JMX limit 4 MiB");return parse(bytes);
@@ -81,7 +81,7 @@ final class ScriptDoctorTools {
     }
     private static String safeType(String s){return s.matches("[A-Za-z_][A-Za-z0-9_.$-]{0,160}")?s:"unknown";}
     private static boolean ancestorType(Plan p,NodeInfo n,String type){String id=n.parent;while(!id.isEmpty()){NodeInfo a=p.nodes.get(id);if(a.type.equals(type))return true;id=a.parent;}return false;}
-    private static String group(Plan p,NodeInfo n){String id=n.id;while(!id.isEmpty()){var a=p.nodes.get(id);if(a.type.endsWith("ThreadGroup"))return id;id=a.parent;}return "";}
+    static String group(Plan p,NodeInfo n){String id=n.id;while(!id.isEmpty()){var a=p.nodes.get(id);if(a.type.endsWith("ThreadGroup"))return id;id=a.parent;}return "";}
     private static void addNames(Set<String> target,String text,String separator){for(String v:text.split(separator))if(v.matches("[A-Za-z_][A-Za-z0-9_]{0,63}"))target.add(v);}
     private static ObjectNode validate(Plan p){
         var findings=JSON.createArrayNode();var globals=new HashSet<String>();var scoped=new HashMap<String,Set<String>>();

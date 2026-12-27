@@ -41,7 +41,7 @@ def main():
         threading.Thread(target=reader,daemon=True).start()
         try:
             h=q.get(timeout=75);assert h;url=h['mcpUrl'];token=tokenfile.read_text().strip();info=check(url,token,'standalone')
-            assert info['bridgeVersion']=='0.16.0' and len(info['tools'])==66,info['tools']
+            assert info['bridgeVersion']=='0.16.0' and len(info['tools'])>=66 and {'validate_plan','diff_test_plans','preview_plan_patch','apply_plan_patch','checkpoint_plan','rollback_plan'}<=set(info['tools']),info['tools']
             def raw(name,args):return rpc(url,token,'tools/call',{'name':name,'arguments':args},timeout=45)
             def call(name,args):
                 r=raw(name,args);assert not r['isError'],(name,r);return json.loads(r['content'][0]['text'])
