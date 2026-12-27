@@ -887,6 +887,7 @@ public final class DaemonHttpServer implements AutoCloseable {
 
     @Override
     public void close() {
+        mcpProtocol.closeManagedResources();
         recordingManager.close();
         agentRunner.close();
         eventBus.close();

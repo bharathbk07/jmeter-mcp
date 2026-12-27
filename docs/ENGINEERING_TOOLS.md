@@ -6,7 +6,7 @@ Experimental, local-first extension of stock Apache JMeter 5.6.3 and Feather Wan
 |---|---|
 | Multi-session differential correlation | Two independent real HTTP/browser captures; changing JSON session identifier propagated to a request, unused nonce excluded. Simple JSON-to-query automatic application only. |
 | Native JMeter GUI attachment | Embedded authenticated MCP starts with normal JMeter launcher; stable revision, rename, stale rejection, explicit save and fresh restart verified. Other mutations and menu Quit unqualified. |
-| Execution metrics | Native thread counters and selected CSV JTL snapshot; idle/completed results verified. Concurrent active-run polling still to qualify. |
+| Execution metrics | Native thread counters and selected CSV JTL snapshot; idle/completed results and concurrent active native thread polling verified. Rates/latencies require selected flushed JTL rows. |
 | HAR to JMX | Native SaveService; named parent Transaction Controller, observed status assertions, explicit business assertion and evidence-backed JSON extractor. Fresh native replay passed. |
 | Browser recording | Two isolated Chrome/Playwright journeys; MCP reconnect, exact recording ID stop and HAR flush verified; no system proxy change. Not native wildcard HTTP proxy recording. |
 | HTML dashboard | Native JMeter report generation from completed results verified. |
@@ -38,6 +38,6 @@ The native post-processor executes before assertions regardless of sibling displ
 
 Build the local experimental artifact using [PACKAGING](../PACKAGING.md). Run the standalone launcher with an explicitly authorized local workspace. See `run_standalone.py --help` for workspace and optional operator-configured Node, Playwright, browser and allowed origin options. Browser capture requires an explicit approval and a separate temporary browser context. The default target is loopback HTTP; no global proxy, CA or credentials are changed. HAR can contain sensitive data; retain only private local files and review them before sharing. No raw HAR/JTL, credentials, token files or executable binaries belong in Git.
 
-Run `engineering_lab.py --help`, `browser_recording_lab.py --help` and `gui_lab.py --help` for the actual fixture commands. The 36-tool engineering package and subsequent browser-recording package were separately exercised. The final full regression is still pending. The earlier [v0.6 macOS evidence](../evidence/macos-packaging-2026-12-27.md) remains historical.
+Run `engineering_lab.py --help`, `browser_recording_lab.py --help` and `gui_lab.py --help` for the actual fixture commands. The final 39-tool package passed the engineering, browser, package and GUI labs. Full source-overlay regression and portable correlation/CSV replay passed. See [v0.7 macOS qualification](../evidence/macos-engineering-2026-12-27.md). The earlier [v0.6 macOS evidence](../evidence/macos-packaging-2026-12-27.md) remains historical.
 
 For future scope see [native distributed testing](https://jmeter.apache.org/usermanual/remote-test.html) and [official Dynatrace MCP](https://docs.dynatrace.com/latest/intelligence/dynatrace-mcp). Genuine distributed execution, live tenant queries, broader multi-session extraction and causal investigation require separate qualification.

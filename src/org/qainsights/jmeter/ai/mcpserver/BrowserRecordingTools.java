@@ -12,9 +12,11 @@ import static org.qainsights.jmeter.ai.mcpserver.EngineeringTools.*;
 
 /** Browser-only HAR recording. No global proxy, CA, provider or existing Chrome profile is modified. */
 final class BrowserRecordingTools implements AutoCloseable {
-    private record Session(String id,Path temp,Path output,Path ready,Path stop,Process process) {}
+    private record Session(String id,Path temp,Path output,String relativeOutput,Path ready,Path stop,Process process) {}
     private Session current;
-    BrowserRecordingTools(){Runtime.getRuntime().addShutdownHook(new Thread(this::close,"mcp-recording-shutdown"));}
+    private boolean closed;
+    private final Thread shutdownHook = new Thread(this::close,"mcp-recording-shutdown");
+    BrowserRecordingTools(){Runtime.getRuntime().addShutdownHook(shutdownHook); }
     void register(ToolRegistry r){
         add(r,"start_browser_recording","Start an approved disposable Playwright browser HAR recording. Local loopback by default; explicit operator-configured origin for other test hosts. No global proxy changes. Returns reconnectable recording ID.",this::start,
             p("start_url",ParamType.STRING,true,"Authorized starting URL"),p("har_file",ParamType.STRING,true,"New HAR output in configured workspace"),p("duration_seconds",ParamType.INTEGER,true,"10..120 second recording window"),p("headless",ParamType.BOOLEAN,false,"True for scripted recording; default visible browser"),p("steps",ParamType.OBJECT_ARRAY,false,"Optional approved click/fill/wait_text steps; no script evaluation"));
@@ -31,6 +33,7 @@ final class BrowserRecordingTools implements AutoCloseable {
         return u.getScheme()+"://"+u.getHost().toLowerCase(Locale.ROOT)+":"+port;
     }
     private synchronized JsonNode start(Map<String,Object> a)throws Exception{
+        if(closed)throw new IllegalArgumentException("Recording service is stopped");
         if(current!=null&&current.process.isAlive())throw new IllegalArgumentException("Another recording is active; stop it first");
         URI url=URI.create(str(a,"start_url"));String allowed=System.getProperty("jmeter.mcp.browser.allowed_origin","");
         if(allowed.isBlank()){if(!"http".equals(url.getScheme())||!"127.0.0.1".equals(url.getHost()))throw new IllegalArgumentException("Browser recording defaults to explicit IPv4 localhost; configure an authorized test origin");}
@@ -51,7 +54,7 @@ final class BrowserRecordingTools implements AutoCloseable {
         String executable=System.getProperty("jmeter.mcp.browser.executable","");if(!executable.isBlank())c.put("executable",configured("jmeter.mcp.browser.executable",true).toString());
         Files.createFile(config,PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")));Files.writeString(config,c.toString());
         Process proc=new ProcessBuilder(node.toString(),script.toString(),playwright.toString(),config.toString()).directory(temp.toFile()).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
-        current=new Session(UUID.randomUUID().toString(),temp,out,ready,stop,proc);
+        current=new Session(UUID.randomUUID().toString(),temp,out,workspace().relativize(out).toString(),ready,stop,proc);
         proc.onExit().thenRun(()->{try{Files.deleteIfExists(config);}catch(Exception ignored){}});
         return status();
     }
@@ -60,7 +63,7 @@ final class BrowserRecordingTools implements AutoCloseable {
         if(current==null)return o.put("active",false).put("state","idle").put("mode","isolated_browser_har");
         boolean running=current.process.isAlive();boolean complete=Files.isRegularFile(current.output,LinkOption.NOFOLLOW_LINKS);
         o.put("recordingId",current.id).put("mode","isolated_browser_har").put("active",running).put("state",running?(Files.exists(current.stop)?"stopping":Files.exists(current.ready)?"recording":"starting"):complete&&current.process.exitValue()==0?"completed":"failed");
-        if(complete)o.put("harFile",current.output.getFileName().toString());
+        if(complete)o.put("harFile",current.relativeOutput);
         o.put("note","HAR may contain private test data; remains in configured local workspace.");return o;
     }
     private synchronized JsonNode stop(Map<String,Object> a)throws Exception{
@@ -69,6 +72,8 @@ final class BrowserRecordingTools implements AutoCloseable {
         return status();
     }
     @Override public synchronized void close(){
+        closed=true;
+        if (Thread.currentThread()!=shutdownHook) try { Runtime.getRuntime().removeShutdownHook(shutdownHook); } catch (IllegalStateException ignored) {}
         if(current!=null&&current.process.isAlive())try{
             if(!Files.exists(current.stop))Files.createFile(current.stop);
             if(!current.process.waitFor(12,TimeUnit.SECONDS)){

@@ -61,7 +61,7 @@ public final class McpServerProtocol {
             ReadToolHandlers.GET_ELEMENT_CHILDREN, ReadToolHandlers.GET_ELEMENT_SCHEMA,
             ReadToolHandlers.LIST_JAVA_SAMPLER_CLIENTS, RuntimeInfoTool.NAME);
 
-    private static final String STOP_TOOL = "stop_test";
+    private static final Set<String> CONTROL_TOOLS = Set.of("stop_test", "stop_browser_recording", "get_recording_status", "get_execution_metrics");
     /** Tools that run the plan without editing the tree, so reads may continue while they block. */
     private static final Set<String> RUN_TOOLS = Set.of("run_test", "get_test_results", "find_correlation_candidates");
     private static final TypeReference<Map<String, Object>> MAP_TYPE = new TypeReference<>() {
@@ -73,6 +73,7 @@ public final class McpServerProtocol {
     private final Set<String> destructiveTools;
     private final String serverVersion;
     private final String ownerMode;
+    private final BrowserRecordingTools browserRecording;
     private final ReentrantLock toolLock = new ReentrantLock(true);
     private final ReentrantReadWriteLock treeLock = new ReentrantReadWriteLock(true);
     long busyWaitMillis = 5000;
@@ -92,9 +93,10 @@ public final class McpServerProtocol {
             java.util.function.Supplier<RuntimeInfoTool.PlanState> planState) {
         this.registry = Objects.requireNonNull(registry, "registry");
         this.ownerMode = mode;
+        this.browserRecording = "unspecified".equals(mode) ? null : new BrowserRecordingTools();
         if (!"unspecified".equals(mode)) {
             EngineeringTools.register(registry, mode);
-            new BrowserRecordingTools().register(registry);
+            browserRecording.register(registry);
             registry.register(new RuntimeInfoTool(mode, serverVersion, registry, planState));
         }
         var confirmed=new java.util.HashSet<String>(destructiveTools == null ? Collections.emptySet() : destructiveTools);
@@ -267,14 +269,18 @@ public final class McpServerProtocol {
         return result;
     }
 
-    /** True for requests that must get through while the workers are saturated: ping and stop_test. */
+    public void closeManagedResources() {
+        if (browserRecording != null) browserRecording.close();
+    }
+
+    /** Keep stop and live status responsive during long-running operations. */
     static boolean isControlRequest(JsonNode message) {
         if (message == null || !message.isObject()) {
             return false;
         }
         String method = message.path("method").asText("");
         return "ping".equals(method)
-                || ("tools/call".equals(method) && STOP_TOOL.equals(message.path("params").path("name").asText("")));
+                || ("tools/call".equals(method) && CONTROL_TOOLS.contains(message.path("params").path("name").asText("")));
     }
 
     /**
@@ -284,7 +290,7 @@ public final class McpServerProtocol {
      * A caller that cannot get a lock in time gets a "busy" tool error instead of tying up a worker thread.
      */
     private ToolResult execute(String name, Map<String, Object> args) {
-        if (STOP_TOOL.equals(name)) {
+        if (CONTROL_TOOLS.contains(name)) {
             return executor.execute(name, args);
         }
         if (READ_ONLY_TOOLS.contains(name) || EngineeringTools.READ_TOOLS.contains(name)) {

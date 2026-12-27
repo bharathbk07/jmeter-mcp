@@ -1,14 +1,18 @@
 """Bounded local qualification of the expanded packaged MCP toolkit."""
-import argparse,csv,json,os,pathlib,queue,subprocess,sys,tempfile,threading,urllib.request,urllib.parse,xml.etree.ElementTree as ET
+import argparse,csv,json,os,pathlib,queue,subprocess,sys,tempfile,threading,time,concurrent.futures,urllib.request,urllib.parse,xml.etree.ElementTree as ET
 from compatibility import check,rpc
 from correlation_lab import State,Handler,make_plan,ThreadingHTTPServer
 BASE=pathlib.Path(__file__).resolve().parent
+class SlowHandler(Handler):
+    def do_GET(self):
+        time.sleep(0.5)
+        super().do_GET()
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--jmeter-home',type=pathlib.Path,required=True);p.add_argument('--plugin-jar',type=pathlib.Path,required=True);p.add_argument('--java',default='java');a=p.parse_args()
     jm=a.jmeter_home.resolve();jar=a.plugin_jar.resolve()
     with tempfile.TemporaryDirectory(prefix='mcp-engineering-lab-') as tmp:
         folder=pathlib.Path(tmp);private=folder/'private';private.mkdir(mode=0o700);tokenfile=private/'token'
-        server=ThreadingHTTPServer(('127.0.0.1',0),Handler);server.state=State();threading.Thread(target=server.serve_forever,daemon=True).start();plan=make_plan(folder,server.server_port)
+        server=ThreadingHTTPServer(('127.0.0.1',0),SlowHandler);server.state=State();threading.Thread(target=server.serve_forever,daemon=True).start();plan=make_plan(folder,server.server_port)
         base=f'http://127.0.0.1:{server.server_port}'
         # Two real independent sessions, with actual dynamic responses and consumer reuse.
         opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
@@ -66,6 +70,17 @@ def main():
             workload=call('calculate_workload',{'iteration_seconds':61.45,'think_seconds':0,'pacing_seconds':12.5,'pacing_mode':'minimum_cycle','target_per_second':500/3600,'transactions_per_iteration':1,'duration_seconds':3600});assert workload['estimatedUsers']==9
             print('JTL, SLA negative, baseline delta +600ms, HTTP 200 business failure, native HTML dashboard and minimum-cycle pacing: verified',flush=True)
             live=call('get_execution_metrics',{'jtl_file':'run.jtl'});assert live['observedJtl']['samples']==len(rows) and live['activeThreads']==0
+            with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+                future=pool.submit(raw,'get_test_results',{'timeout_seconds':25})
+                deadline=time.monotonic()+25; observed=False
+                while not future.done() and time.monotonic()<deadline:
+                    counts=call('get_execution_metrics',{})
+                    if counts['running'] and counts['activeThreads']>0: observed=True;break
+                    time.sleep(0.1)
+                result=future.result(timeout=30);assert not result['isError'],result
+                assert observed, 'No running native thread observed'
+                assert call('get_execution_metrics',{})['activeThreads']==0
+            print('Live native metrics: observed active thread during concurrent MCP execution and zero after completion',flush=True)
             fp=info['pluginInventorySha256'];m={'pluginInventorySha256':fp,'workers':[{'workerId':'a','threads':60,'jmeterVersion':'5.6.3','javaFeature':21,'pluginInventorySha256':fp,'dataSha256':'1'*64},{'workerId':'b','threads':40,'jmeterVersion':'5.6.3','javaFeature':21,'pluginInventorySha256':fp,'dataSha256':'2'*64}]}
             (folder/'workers.json').write_text(json.dumps(m));assert call('validate_distributed_manifest',{'manifest_file':'workers.json','expected_total_threads':100})['manifestConsistent']
             assert not call('validate_distributed_manifest',{'manifest_file':'workers.json','expected_total_threads':120})['manifestConsistent']

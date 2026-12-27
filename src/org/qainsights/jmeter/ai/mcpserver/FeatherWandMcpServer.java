@@ -24,6 +24,7 @@ public final class FeatherWandMcpServer {
     public static final int DEFAULT_PORT = 7397;
 
     private static McpHttpServer running;
+    private static McpServerProtocol activeProtocol;
 
     private FeatherWandMcpServer() {
     }
@@ -47,7 +48,13 @@ public final class FeatherWandMcpServer {
             GuiRevisionGuard guard = new GuiRevisionGuard();
             McpServerProtocol protocol = new McpServerProtocol(guard.wrap(AgentToolRegistry.createDefault()),
                     JMeterAgent.destructiveTools(), destructiveGate(), TelemetryClient.pluginVersion(), "embedded-gui", guard::state);
-            running = McpHttpServer.start(configuredPort(), token, protocol);
+            try {
+                running = McpHttpServer.start(configuredPort(), token, protocol);
+                activeProtocol = protocol;
+            } catch (IOException | RuntimeException ex) {
+                protocol.closeManagedResources();
+                throw ex;
+            }
             Telemetry.record(TelemetryFeature.MCP_SERVER_START);
             log.info("Feather Wand MCP server listening on {}", url(running.port()));
         }
@@ -68,6 +75,8 @@ public final class FeatherWandMcpServer {
         if (running != null) {
             running.close();
             running = null;
+            if (activeProtocol != null) activeProtocol.closeManagedResources();
+            activeProtocol = null;
             log.info("Feather Wand MCP server stopped");
         }
     }

@@ -18,9 +18,12 @@ This repository is a development experiment. Do not deploy the overlay in a prod
 
 - Correlation apply requires a scan ID and current revision, disallows ambiguous sampler names/variable conflicts, and emits candidate metadata rather than raw token values. Parameterization applies require revision and approval; preview is read-only. Use synthetic or approved test data: preview can include literal values and the scan actually sends network requests.
 
+- v0.7 engineering artifacts require an explicitly configured workspace, reject symlink traversal, bound input size and do not overwrite existing report/HAR/JMX paths. Native GUI revision-checked rename/save and stale rejection were verified. Other guarded GUI operations remain experimental.
+- Browser HAR recording requires explicit external approval, an operator-configured target origin (loopback by default), and a separate temporary browser context. The local HAR is owner-only; no system proxy or certificate change is needed. MCP reconnect and exact recording-ID stop were verified. HAR may include sensitive payloads; do not commit or send it unreviewed.
+
 ## Outstanding controls
 
-Authentication does not by itself make destructive or arbitrary test actions safe. The compatibility tool does not authorize execution, and supports only the tested JMeter/Java/backend baseline. Complete loaded-class/dependency inventory, approval handoff for headless mutations, runtime target allowlisting, recording transport isolation, and authenticated distributed-worker identification are still under development.
+Authentication does not by itself make destructive or arbitrary test actions safe. The compatibility tool does not authorize execution, and supports only the tested JMeter/Java/backend baseline. Complete loaded-class/dependency inventory, approval handoff for headless mutations, runtime target allowlisting, native HTTP proxy recorder qualification, and authenticated distributed-worker identification are still under development.
 
 JMX may include passwords, authorization headers, proprietary URLs, executable Groovy/Java elements, and sensitive test data. Do not include real plans or data, token files, JTLs, keystores, user properties or logs containing secrets in commits. Confirm the upstream telemetry setting is disabled before running a private experiment. A 200 response or process exit code 0 does not guarantee business success.
 
