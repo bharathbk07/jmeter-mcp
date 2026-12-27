@@ -9,7 +9,7 @@ The project is currently an experimental foundation, not a production release.
 | 2 | Create/open/edit/save native plans, typed element schemas, safe mutation and round trip checks | Thirteen standalone edit/save/replace tools plus correlation and parameterization apply guarded and tested |
 | 3 | Browser recording, correlation, complex parameterization, assertions, transaction naming, plugin and scripting workflows | Advanced fixture, native correlation and parameterization, isolated two-session browser HAR and reconnect verified; broader extraction pending |
 | 4 | Approved async runs, stop/status, JTL, native HTML reports, workload and error summaries | Native live thread metrics, JTL analysis, SLA/baseline, pacing and HTML report verified; managed asynchronous run lifecycle pending |
-| 5 | Distributed JMeter controller/worker verification, data distribution, TLS RMI and per-worker evidence | Manifest validation only; live authenticated worker connections pending |
+| 5 | Distributed JMeter controller/worker verification, data distribution, TLS RMI and per-worker evidence | Manifest validation and real local two-worker TLS RMI positive/missing-worker negative verified; independent hosts and arbitrary reviewed plans pending |
 | 6 | Error investigation, macOS and GUI verification, packaging, compatibility matrix and end-to-end acceptance | Mac package, GUI startup/live edit/save and restart, standalone and native CLI regression passed; revision-checked GUI rename/save verified; normal Quit, broader mutation and compatibility matrix pending |
 
 ## Acceptance rules
@@ -20,3 +20,5 @@ The project is currently an experimental foundation, not a production release.
 - Re-run successful and deliberately failing business scenarios, including an HTTP 200 business error.
 - Demonstrate safe proxy-isolated recording and disconnect recovery, cross-session correlation, CSV parameterization, and plugin availability in both modes.
 - Demonstrate native CLI report generation and distributed worker configuration with controlled local fixtures before production release.
+
+The v0.8 Dynatrace adapter supports bounded trace-ID query preview and approved execute/poll. Its contract is mock-tested; actual tenant permission and live query qualification remain pending.

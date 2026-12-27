@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0 — local distributed and trace-evidence checkpoint (2026-12-27)
+
+- Three reconnectable local TLS RMI smoke tools; two real worker JVMs, two parent transactions and two HTTP samples, missing worker fail-closed, approval and cancellation verified.
+- Narrow Dynatrace DQL preview and approved read-only query adapter for explicit trace IDs and a bounded timeframe. Mock execute/poll, rejection and summaries passed; no live tenant accessed.
+- Expanded to 44 discovered tools; native hierarchy, engineering reports and thread metrics requalified.
+
 ## 0.7.0 — experimental engineering checkpoint (2026-12-27)
 
 - Added engineering tools for HAR differential analysis and native parent-transaction JMX conversion, JTL analysis, SLA/baseline checks, pacing and HTML reports.

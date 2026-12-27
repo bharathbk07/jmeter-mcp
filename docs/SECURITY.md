@@ -23,8 +23,11 @@ This repository is a development experiment. Do not deploy the overlay in a prod
 
 ## Outstanding controls
 
-Authentication does not by itself make destructive or arbitrary test actions safe. The compatibility tool does not authorize execution, and supports only the tested JMeter/Java/backend baseline. Complete loaded-class/dependency inventory, approval handoff for headless mutations, runtime target allowlisting, native HTTP proxy recorder qualification, and authenticated distributed-worker identification are still under development.
+Authentication does not by itself make destructive or arbitrary test actions safe. The compatibility tool does not authorize execution, and supports only the tested JMeter/Java/backend baseline. Complete loaded-class/dependency inventory, approval handoff for headless mutations, runtime target allowlisting, native HTTP proxy recorder qualification, and authenticated independent distributed-worker identification are still under development.
 
 JMX may include passwords, authorization headers, proprietary URLs, executable Groovy/Java elements, and sensitive test data. Do not include real plans or data, token files, JTLs, keystores, user properties or logs containing secrets in commits. Confirm the upstream telemetry setting is disabled before running a private experiment. A 200 response or process exit code 0 does not guarantee business success.
 
 Report a suspected vulnerability privately to the repository owner; do not post credentials or real production request payloads in an issue.
+
+- v0.8 local distributed smoke checks require explicit confirmation, a fixed synthetic plan and loopback-only native TLS worker sockets. The adapter cannot execute arbitrary JMX or contact arbitrary hosts.
+- Live Dynatrace requires explicit confirmation, a configured exact SaaS host and owner-only token file. No automatic queries or raw response/log disclosure; no arbitrary DQL, redirects or unbounded result downloads. The transport contract is mock-tested, not qualified against a real tenant.
