@@ -100,6 +100,7 @@ public final class McpServerProtocol {
             EngineeringTools.register(registry, mode);
             ScriptDoctorTools.register(registry);
             ReplayDoctorTools.register(registry);
+            PopulationTools.register(registry);
             DynatraceTraceTools.register(registry);
             browserRecording.register(registry);
             distributed.register(registry);
@@ -235,7 +236,7 @@ public final class McpServerProtocol {
         if (!required.isEmpty()) {
             schema.set("required", json.valueToTree(required));
         }
-        boolean readOnly = READ_ONLY_TOOLS.contains(spec.getName()) || EngineeringTools.READ_TOOLS.contains(spec.getName()) || ScriptDoctorTools.READ_TOOLS.contains(spec.getName()) || ReplayDoctorTools.READ_TOOLS.contains(spec.getName());
+        boolean readOnly = READ_ONLY_TOOLS.contains(spec.getName()) || EngineeringTools.READ_TOOLS.contains(spec.getName()) || ScriptDoctorTools.READ_TOOLS.contains(spec.getName()) || ReplayDoctorTools.READ_TOOLS.contains(spec.getName()) || PopulationTools.READ_TOOLS.contains(spec.getName());
         ObjectNode annotations = tool.putObject("annotations");
         annotations.put("readOnlyHint", readOnly);
         if (!readOnly) {
@@ -309,7 +310,7 @@ public final class McpServerProtocol {
         if (CONTROL_TOOLS.contains(name)) {
             return executor.execute(name, args);
         }
-        if (READ_ONLY_TOOLS.contains(name) || EngineeringTools.READ_TOOLS.contains(name) || ScriptDoctorTools.READ_TOOLS.contains(name) || ReplayDoctorTools.READ_TOOLS.contains(name)) {
+        if (READ_ONLY_TOOLS.contains(name) || EngineeringTools.READ_TOOLS.contains(name) || ScriptDoctorTools.READ_TOOLS.contains(name) || ReplayDoctorTools.READ_TOOLS.contains(name) || PopulationTools.READ_TOOLS.contains(name)) {
             return withLock(treeLock.readLock(), () -> executor.execute(name, args));
         }
         return withLock(toolLock, () -> RUN_TOOLS.contains(name)

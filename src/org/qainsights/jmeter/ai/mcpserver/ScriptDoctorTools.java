@@ -45,14 +45,14 @@ final class ScriptDoctorTools {
     }
     private static void require(boolean ok,String message){if(!ok)throw new IllegalArgumentException(message);}
     private static List<Element> children(Element e){var out=new ArrayList<Element>();for(Node n=e.getFirstChild();n!=null;n=n.getNextSibling())if(n instanceof Element x)out.add(x);return out;}
-    private static Element prop(Element e,String key){for(Element n:children(e))if(n.getAttribute("name").equals(key))return n;return null;}
+    static Element prop(Element e,String key){for(Element n:children(e))if(n.getAttribute("name").equals(key))return n;return null;}
     static String value(Element e,String key){Element p=prop(e,key);return p==null?"":p.getTextContent();}
     static Plan load(Map<String,Object> a,String key)throws Exception{
         Path p=path(a,key,".jmx",true);byte[] bytes;
         try(var in=Files.newInputStream(p,LinkOption.NOFOLLOW_LINKS)){bytes=in.readNBytes(4*1024*1024+1);}
         require(bytes.length<=4*1024*1024,"Script Doctor JMX limit 4 MiB");return parse(bytes);
     }
-    private static Plan parse(byte[] b)throws Exception{
+    static Plan parse(byte[] b)throws Exception{
         var factory=DocumentBuilderFactory.newDefaultInstance();
         factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING,true);
         factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl",true);
@@ -130,7 +130,7 @@ final class ScriptDoctorTools {
     private static String fingerprint(Element e)throws Exception{
         return ManagedPlanPolicy.hash(serializeNode(e));
     }
-    private static byte[] serializeNode(Node node)throws Exception{
+    static byte[] serializeNode(Node node)throws Exception{
         TransformerFactory factory=TransformerFactory.newDefaultInstance();factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING,true);factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD,"");factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_STYLESHEET,"");
         var tr=factory.newTransformer();tr.setOutputProperty(OutputKeys.ENCODING,"UTF-8");tr.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION,"yes");var buffer=new ByteArrayOutputStream();tr.transform(new DOMSource(node),new StreamResult(buffer));return buffer.toByteArray();
     }
@@ -151,7 +151,7 @@ final class ScriptDoctorTools {
     private static int literalInt(Object v,int lo,int hi){
         require(v instanceof Number,"Expected numeric patch value");double n=((Number)v).doubleValue();require(Double.isFinite(n)&&Math.rint(n)==n&&n>=lo&&n<=hi,"Patch value outside allowed bounds");return (int)n;
     }
-    private static void setProperty(Element e,String key,String value,String kind){
+    static void setProperty(Element e,String key,String value,String kind){
         Element old=prop(e,key);if(old==null){old=e.getOwnerDocument().createElement(kind);old.setAttribute("name",key);e.appendChild(old);}
         require(Set.of("stringProp","boolProp","intProp","longProp").contains(old.getTagName())&&children(old).isEmpty(),"Patch targets an unsupported property shape");old.setTextContent(value);
     }
@@ -177,7 +177,7 @@ final class ScriptDoctorTools {
         return new Patch(p,result,reviewed.sha,changes);
     }
     private static ObjectNode preview(Patch p){var out=JSON.createObjectNode().put("sourceSha256",p.plan.sha).put("previewSha256",p.resultSha).put("operations",p.changes.size()).put("outputIsDraft",true).put("executionPerformed",false);out.set("changes",p.changes);return out;}
-    private static void writeNew(Path path,byte[] bytes)throws Exception{
+    static void writeNew(Path path,byte[] bytes)throws Exception{
         var perms=Files.getFileStore(path.getParent()).supportsFileAttributeView("posix");
         if(perms)Files.createFile(path,PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")));
         else Files.createFile(path);
