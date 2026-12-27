@@ -1,18 +1,15 @@
 name: Marketplace exact asset Windows verification
 on:
-  push:
-    branches: [feature/marketplace-isolated-plugin]
-    paths: ['.github/workflows/marketplace-exact-asset.yml']
   workflow_dispatch:
     inputs:
       build_run:
         description: Successful Ubuntu candidate artifact run ID
         required: true
-        default: '52150813844'
+        default: '52155810114'
       sha256:
         description: Expected portable JAR SHA-256
         required: true
-        default: 'e416b0b6d281448c5492f043f7b14546cc13a54d5ae66faeadf07807b7c1e800'
+        default: '9e061253f705189373008582ec6416328c8a5ec84f61edb5f8a218f8e4e11147'
 permissions:
   contents: read
   actions: read
@@ -35,13 +32,13 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: ${{ inputs.build_run || '52150813844' }}
+          run-id: ${{ inputs.build_run || '52155810114' }}
           name: marketplace-candidate-ubuntu-latest
           path: dist/exact
       - name: Check exact portable candidate hash
         env:
-          EXPECTED: ${{ inputs.sha256 || 'e416b0b6d281448c5492f043f7b14546cc13a54d5ae66faeadf07807b7c1e800' }}
-        run: python -c "import hashlib,pathlib,os; p=pathlib.Path('dist/exact/jmeter-mcp-0.15.0.jar'); h=hashlib.sha256(p.read_bytes()).hexdigest(); print(h); assert h==os.environ['EXPECTED']"
+          EXPECTED: ${{ inputs.sha256 || '9e061253f705189373008582ec6416328c8a5ec84f61edb5f8a218f8e4e11147' }}
+        run: python -c "import hashlib,pathlib,os; p=pathlib.Path('dist/exact/jmeter-mcp-0.16.0.jar'); h=hashlib.sha256(p.read_bytes()).hexdigest(); print(h); assert h==os.environ['EXPECTED']"
       - name: Download pinned JMeter and manager artifacts
         run: |
           mkdir deps
@@ -53,8 +50,8 @@ jobs:
           curl -fL https://repo.maven.apache.org/maven2/kg/apc/jmeter-plugins-manager/2.0/jmeter-plugins-manager-2.0.jar -o deps/jmeter-plugins-manager-2.0.jar
           curl -fL https://repo.maven.apache.org/maven2/kg/apc/cmdrunner/2.3/cmdrunner-2.3.jar -o deps/cmdrunner-2.3.jar
       - name: Exact JAR manager install, update and uninstall
-        run: python marketplace/tests/plugin_manager_lifecycle.py --jmeter-home deps/apache-jmeter-5.6.3 --java-home "$JAVA_HOME" --manager deps/jmeter-plugins-manager-2.0.jar --cmdrunner deps/cmdrunner-2.3.jar --candidate dist/exact/jmeter-mcp-0.15.0.jar --upstream deps/jmeter-agent-4.1.1.jar --previous-fixture dist/exact/jmeter-mcp-0.15.0.jar
+        run: python marketplace/tests/plugin_manager_lifecycle.py --jmeter-home deps/apache-jmeter-5.6.3 --java-home "$JAVA_HOME" --manager deps/jmeter-plugins-manager-2.0.jar --cmdrunner deps/cmdrunner-2.3.jar --candidate dist/exact/jmeter-mcp-0.16.0.jar --upstream deps/jmeter-agent-4.1.1.jar --previous-fixture dist/exact/jmeter-mcp-0.16.0.jar
       - name: Exact JAR native GUI alone and co-installed
         run: |
-          python marketplace/tests/coexistence_lab.py --jmeter-home deps/apache-jmeter-5.6.3 --plugin-jar dist/exact/jmeter-mcp-0.15.0.jar --java-home "$JAVA_HOME"
-          python marketplace/tests/coexistence_lab.py --jmeter-home deps/apache-jmeter-5.6.3 --plugin-jar dist/exact/jmeter-mcp-0.15.0.jar --java-home "$JAVA_HOME" --upstream deps/jmeter-agent-4.1.1.jar
+          python marketplace/tests/coexistence_lab.py --jmeter-home deps/apache-jmeter-5.6.3 --plugin-jar dist/exact/jmeter-mcp-0.16.0.jar --java-home "$JAVA_HOME"
+          python marketplace/tests/coexistence_lab.py --jmeter-home deps/apache-jmeter-5.6.3 --plugin-jar dist/exact/jmeter-mcp-0.16.0.jar --java-home "$JAVA_HOME" --upstream deps/jmeter-agent-4.1.1.jar

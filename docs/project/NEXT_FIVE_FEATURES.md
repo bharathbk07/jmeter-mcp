@@ -1,6 +1,6 @@
 # Sequential MCP development plan
 
-Stable public v0.15.0 and marketplace PR #949 remain separate from development work. Build and qualify one stage at a time. Prefer native JMeter and existing companion tools, not a new load engine.
+The v0.16.0 experimental release implements the bounded stages below. Marketplace PR #949 remains on v0.15.0. Build and qualify one stage at a time. Prefer native JMeter and existing companion tools, not a new load engine.
 
 1. **Script Doctor** — saved-plan validate/diff, digest-bound patch preview/apply, exact checkpoint and rollback. Local native MCP/CLI/GUI verification is [recorded](../../evidence/macos-script-doctor-2026-12-28.md). Live batch edits and richer semantic diff are later extensions; never discard unsaved work.
 2. **Replay and correlation intelligence** — scoped producer-consumer map/order evidence and uncertainty; failed-replay first-error investigation based on actually recorded data; reviewed fresh isolated replay with business assertions, not HTTP status alone. First read-only tools passed two fresh native replays; [evidence](../../evidence/macos-replay-doctor-2026-12-28.md).
@@ -10,5 +10,5 @@ Stable public v0.15.0 and marketplace PR #949 remain separate from development w
 
 Every stage requires tests, doc/schema/evidence updates, reproducible build and Git checkpoint. Production execution, general custom code and arbitrary targets remain gated. Do not publish a new marketplace version before qualifying it.
 
-## Cumulative development checkpoint
-25 new tools, total 85, [actual live schema and tool list](../reference/TOOLS_V0.16_DEVELOPMENT.md). Public v0.15.0 release and official PR #949 unchanged. No candidate installed into user JMeter or published as stable.
+## Cumulative release checkpoint
+25 new tools, total 85, [actual live schema and tool list](../reference/TOOLS_V0.16_DEVELOPMENT.md). [v0.16.0 experimental release](RELEASE_V0.16.0.md); v0.15.0 and official PR #949 unchanged.

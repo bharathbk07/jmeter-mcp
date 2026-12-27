@@ -29,7 +29,7 @@ One native pairing per new client session replaces manual token setup. Read-only
 
 Reload the client, then approve the native connection prompt if you initiated it. The client negotiates a temporary session automatically; do not paste a token. Only clients supporting standard MCP session headers work. Ask for `get_runtime_info` and `tools/list`, then inspect the current plan without editing. Expect embedded-gui, `guiManualLocalSessionMode=true`, and 60 tools. Green readiness does not guarantee client compatibility.
 
-If the port is unavailable, close your conflicting MCP instance or set `jmeter.mcp.server.port` for the independent v0.15.0 plugin (legacy overlay: `jmeter.ai.mcp.server.port`) in JMeter user.properties and restart JMeter. Stopping the server invalidates sessions; reconnect and approve a new one. Protected edits and execution may still prompt separately.
+If the port is unavailable, close your conflicting MCP instance or set `jmeter.mcp.server.port` for the independent v0.15.0 and later plugins (legacy overlay: `jmeter.ai.mcp.server.port`) in JMeter user.properties and restart JMeter. Stopping the server invalidates sessions; reconnect and approve a new one. Protected edits and execution may still prompt separately.
 
 Advanced authenticated legacy and standalone modes remain available in the [source guide](SOURCE_INSTALL.md). Do not silently switch to a disk copy when GUI owns unsaved work. See [security](../project/SECURITY.md).
 

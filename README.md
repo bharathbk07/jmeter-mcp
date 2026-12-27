@@ -1,12 +1,12 @@
 # JMeter MCP
 
-**Local-first AI integration for Apache JMeter · Public v0.15.0**
+**Local-first AI integration for Apache JMeter · v0.16.0 experimental release**
 
-**Development branch:** v0.16.0 candidate extends the native registry from 60 to 85 tools; [five-stage plan](docs/project/NEXT_FIVE_FEATURES.md), [actual development schemas](docs/reference/TOOLS_V0.16_DEVELOPMENT.md) and [central controller/worker architecture](docs/project/CENTRAL_DISTRIBUTED_CONTROL.md). The public v0.15.0 binary and marketplace PR remain unchanged.
+**New in v0.16.0:** the native registry grows from 60 to 85 tools; [five-stage plan](docs/project/NEXT_FIVE_FEATURES.md), [actual live schemas](docs/reference/TOOLS_V0.16_DEVELOPMENT.md) and [central controller/worker architecture](docs/project/CENTRAL_DISTRIBUTED_CONTROL.md). [Previous qualified release v0.15.0](https://github.com/bharathbk07/jmeter-mcp/releases/tag/v0.15.0) remains available; official marketplace PR #949 still describes that version.
 
 A companion to the original JMeter GUI and CLI, not a new load-testing engine. Connect an MCP-compatible assistant to JMeter to inspect, author, review, execute and analyze native test plans. The embedded endpoint starts only when you click the native MCP toolbar icon; standalone operation is optional.
 
-[Download JAR](https://github.com/bharathbk07/jmeter-mcp/releases/download/v0.15.0/jmeter-mcp-0.15.0.jar) · [Release notes](https://github.com/bharathbk07/jmeter-mcp/releases/tag/v0.15.0) · [Install](marketplace/INSTALL.md) · [Getting started](docs/setup/GETTING_STARTED.md) · [60-tool reference](docs/reference/TOOLS.md) · [Evidence & screenshots](docs/project/QUALIFICATION.md) · [Architecture](docs/project/ARCHITECTURE.md) · [Security](docs/project/SECURITY.md) · [Build/install](docs/setup/SOURCE_INSTALL.md) · [Changelog](CHANGELOG.md)
+[Download JAR](https://github.com/bharathbk07/jmeter-mcp/releases/download/v0.16.0/jmeter-mcp-0.16.0.jar) · [Release notes](https://github.com/bharathbk07/jmeter-mcp/releases/tag/v0.16.0) · [Install](marketplace/INSTALL.md) · [Getting started](docs/setup/GETTING_STARTED.md) · [85-tool reference](docs/reference/TOOLS_V0.16_DEVELOPMENT.md) · [Evidence & screenshots](docs/project/QUALIFICATION.md) · [Architecture](docs/project/ARCHITECTURE.md) · [Security](docs/project/SECURITY.md) · [Build/install](docs/setup/SOURCE_INSTALL.md) · [Changelog](CHANGELOG.md)
 
 ## See it working
 
@@ -20,7 +20,17 @@ A companion to the original JMeter GUI and CLI, not a new load-testing engine. C
 
 [Latest screenshot gallery, test evidence and limitations](docs/project/QUALIFICATION.md) · [Demo walkthrough](docs/examples/DEMO.md)
 
+![Actual v0.16.0 native GUI exposing 85 tools](docs/media/v0.14/native-85-tool-development.png)
+
 ## Features
+
+New in this release:
+- [Script Doctor](docs/guides/SCRIPT_DOCTOR.md): validate, diff, review patches, checkpoint and rollback saved plans.
+- [Replay Doctor](docs/guides/REPLAY_DOCTOR.md): variable dependencies, failure diagnosis and correlation replay comparisons.
+- [Population and data](docs/guides/POPULATION_AND_DATA.md): validate CSV capacity and generate reviewed native multi-group workload drafts.
+- [Run investigation](docs/guides/RUN_INVESTIGATION.md): preflight, failed samples, persisted run history and generator health.
+- [Central controller and integrations](docs/guides/CENTRAL_CLUSTER_AND_INTEGRATIONS.md): one MCP previews/generates native controller-worker configurations, manages approved controller-owned local TLS workers, and analyzes browser and trace/log evidence. Independent external worker execution remains unqualified.
+
 
 | Area | Capability |
 | --- | --- |
@@ -36,10 +46,12 @@ A companion to the original JMeter GUI and CLI, not a new load-testing engine. C
 
 **Same-plan workflows:** build multiple user journeys as native Thread Groups, reuse one Transaction Controller through Test Fragments and Module Controllers, run concurrently, and analyze separate group and combined HTTP/TPS results. [Guide](docs/guides/MULTI_GROUP_PLAN.md).
 
-**Verified:** Apache JMeter 5.6.3, Java 21, Feather Wand 4.1.1 on Apple Silicon macOS; 60 tools, latest native API/engineering tests passed, original GUI opened generated plan. Remaining: independent remote workers, actual Dynatrace tenant, wider version compatibility, destructive GUI edit coverage, broader GUI correlation profiles, concurrent multi-group managed execution and normal menu Quit. v0.14.1 fixes the native protected-action approval and passed the actual macOS GUI Allow/Deny, restart and standalone regression. v0.14.1 passed Linux CI. v0.15.0 independently isolates the backend; the exact release JAR passed native macOS, Linux and Windows qualifications, including original Feather Wand coexistence and Plugins Manager 2.0 lifecycle. Not production qualification.
+**v0.16.0 qualification:** exact release JAR verified locally on Apple Silicon; Linux and Windows native candidate jobs and Linux cumulative regression passed. See [current evidence and limits](docs/project/RELEASE_V0.16.0.md).
+
+**Historical qualification:** Apache JMeter 5.6.3, Java 21, Feather Wand 4.1.1 on Apple Silicon macOS; 60 tools, latest native API/engineering tests passed, original GUI opened generated plan. Remaining: independent remote workers, actual Dynatrace tenant, wider version compatibility, destructive GUI edit coverage, broader GUI correlation profiles, concurrent multi-group managed execution and normal menu Quit. v0.14.1 fixes the native protected-action approval and passed the actual macOS GUI Allow/Deny, restart and standalone regression. v0.14.1 passed Linux CI. v0.15.0 independently isolates the backend; the exact release JAR passed native macOS, Linux and Windows qualifications, including original Feather Wand coexistence and Plugins Manager 2.0 lifecycle. Not production qualification.
 
 ## Quick start: one JAR
-1. Download the [plugin JAR](https://github.com/bharathbk07/jmeter-mcp/releases/download/v0.15.0/jmeter-mcp-0.15.0.jar) and [checksum](https://github.com/bharathbk07/jmeter-mcp/releases/download/v0.15.0/jmeter-mcp-0.15.0.jar.sha256), or build it locally.
+1. Download the [plugin JAR](https://github.com/bharathbk07/jmeter-mcp/releases/download/v0.16.0/jmeter-mcp-0.16.0.jar) and [checksum](https://github.com/bharathbk07/jmeter-mcp/releases/download/v0.16.0/jmeter-mcp-0.16.0.jar.sha256), or build it locally.
 2. Copy the JAR into stock JMeter 5.6.3's `lib/ext` and launch with Java 21.
 3. Click the compact MCP icon. A green check indicates readiness; hover shows the actual tools exposed.
 4. Connect your local assistant to `http://127.0.0.1:7397/mcp` and approve the native session prompt. No manual token or separate server.
@@ -47,7 +59,7 @@ A companion to the original JMeter GUI and CLI, not a new load-testing engine. C
 
 ![Actual native MCP toolbar](docs/media/v0.14/native-mcp-toolbar.png)
 
-[Install the JAR](docs/setup/JAR_PLUGIN.md) · [Client configuration](docs/setup/CLIENT_CONNECTION.md) · [Source build](docs/setup/SOURCE_INSTALL.md). The v0.15.0 outer JAR privately isolates the MIT-licensed Feather Wand-derived backend. It can coexist with original Feather Wand 4.1.1 in the tested setup; remove legacy v0.14.x MCP overlays first. The installer/bridge distribution is retired.
+[Install the JAR](docs/setup/JAR_PLUGIN.md) · [Client configuration](docs/setup/CLIENT_CONNECTION.md) · [Source build](docs/setup/SOURCE_INSTALL.md). The independent outer JAR privately isolates the MIT-licensed Feather Wand-derived backend. It can coexist with original Feather Wand 4.1.1 in the tested setup; remove all previous JMeter MCP JARs first (including legacy overlays). The installer/bridge distribution is retired.
 
 ## Generated script hierarchy
 

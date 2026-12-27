@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.16.0 — 85-tool experimental release (2026-12-28)
+
+- Added six Script Doctor, three Replay Doctor, three population/data, four run-investigation and nine cluster/integration tools.
+- Central MCP creates digest-bound controller/worker configuration templates and controls qualified local TLS RMI workers; remote-host execution remains unqualified.
+- Browser lab timing, normalized span/log joins, and opt-in read-only SSE progress.
+- Native macOS evidence, Linux regressions and Windows/Linux candidate qualification. See [release notes](docs/project/RELEASE_V0.16.0.md) for exact-asset and remaining limits.
+
 ## 0.15.0 — independently packaged GUI plugin
 
 - Unique JMeter menu discovery marker, private checksum-verified backend classloader, native safe startup on supported runtime. Retains 60 tools and v0.14.1 native approvals.

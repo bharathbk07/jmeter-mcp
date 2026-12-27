@@ -51,7 +51,7 @@ $env:JAVA_HOME = "C:\path\to\jdk21"
 python scripts/package_plugin.py --jmeter-home "$env:JMETER_HOME" --feather-wand-jar "$env:FEATHER_WAND_JAR" --javac "$env:JAVA_HOME\bin\javac.exe" --output ./dist
 ```
 
-The expected artifact is `dist/jmeter-mcp-foundation-0.15.0-experimental.jar` plus `.sha256`. The original third-party binary is not modified. The package preserves the upstream daemon and GUI discovery metadata, copies only this project's compiled overlay classes, and carries its own experimental bridge identity. A local checksum detects unintentional changes; it is not a digital signature or a substitute for trusting the build source.
+The expected artifact is `dist/jmeter-mcp-foundation-0.16.0-experimental.jar` plus `.sha256`. The original third-party binary is not modified. The package preserves the upstream daemon and GUI discovery metadata, copies only this project's compiled overlay classes, and carries its own experimental bridge identity. A local checksum detects unintentional changes; it is not a digital signature or a substitute for trusting the build source.
 
 ## Standalone mode (no JMeter GUI required)
 
@@ -62,7 +62,7 @@ Use a separate clean JMeter distribution, an authorized local JMX and a private 
 ```sh
 mkdir -m 700 ./private-mcp
 python3 scripts/run_standalone.py --jmeter-home "$JMETER_HOME" \
-  --plugin-jar ./dist/jmeter-mcp-foundation-0.15.0-experimental.jar \
+  --plugin-jar ./dist/jmeter-mcp-foundation-0.16.0-experimental.jar \
   --plan /absolute/path/authorized-local-plan.jmx \
   --token-file ./private-mcp/token
 ```
@@ -76,18 +76,26 @@ python3 scripts/compatibility.py --url http://127.0.0.1:<printed-port>/mcp \
 
 Configure an MCP-compatible client with the printed Streamable HTTP endpoint and owner-local bearer token. Do not paste token values into source code, Git commits, screenshots, shared logs or chat. Approval-required destructive actions need the trusted local IDE/SSE approval workflow; without an approver, they are refused. The launcher does not run the loaded plan automatically. The current build is for local development; do not load or execute arbitrary untrusted JMX.
 
-## Embedded JMeter GUI (experimental smoke-qualified on Apple Silicon)
+## Embedded JMeter GUI (recommended independent outer JAR)
+
+Build the foundation as above, then build the independent outer JAR:
+```sh
+python3 marketplace/build_isolated.py --backend dist/jmeter-mcp-foundation-0.16.0-experimental.jar --jmeter-home "$JMETER_HOME" --javac "$JAVA_HOME/bin/javac" --output dist/jmeter-mcp-0.16.0.jar
+```
+On Windows use the corresponding paths and `javac.exe`. Install **only** the outer JAR using [the installation guide](../../marketplace/INSTALL.md). Do not install the foundation alongside it. The following overlay section is for isolated backend developer tests only.
+
+### Legacy foundation overlay developer testing
 
 Use a disposable copy of Apache JMeter 5.6.3 first. With its GUI stopped, copy the experimental JAR into that copy's `lib/ext/`; do **not** install the original `jmeter-agent-4.1.1.jar` alongside it. The overlay already includes the upstream foundation. Two JARs can load duplicate plugin classes and start conflicting endpoints.
 
 macOS/Linux:
 ```sh
-cp ./dist/jmeter-mcp-foundation-0.15.0-experimental.jar "$JMETER_HOME/lib/ext/"
+cp ./dist/jmeter-mcp-foundation-0.16.0-experimental.jar "$JMETER_HOME/lib/ext/"
 ```
 
 Windows PowerShell:
 ```powershell
-Copy-Item .\dist\jmeter-mcp-foundation-0.15.0-experimental.jar "$env:JMETER_HOME\lib\ext\"
+Copy-Item .\dist\jmeter-mcp-foundation-0.16.0-experimental.jar "$env:JMETER_HOME\lib\ext\"
 ```
  In that copy's `bin/user.properties` add these properties (avoid duplicating existing keys):
 
@@ -112,7 +120,7 @@ $env:FEATHER_WAND_TELEMETRY = "0"
 & "$env:JMETER_HOME\bin\jmeter.bat"
 ```
 
-Click the native MCP icon to start. Use [client setup](CLIENT_CONNECTION.md) to connect and approve the local negotiated session. Legacy advanced auto-start bearer mode is retained only with enabled=true; not the default. Select the correct endpoint rather than switching to a disk copy when the GUI owns unsaved edits. On macOS this has been tested using the normal launcher, actual live GUI-owned tree rename, explicit save and process-group shutdown/restart. v0.7 additionally qualifies a revision-checked rename and explicit save in the native GUI; native non-destructive transaction authoring, atomic tree/revision snapshots and correlated replay are now verified; destructive GUI editing, broader correlation profiles, menu Quit and wider compatibility remain unqualified. Actual native v0.14 GUI screenshot and 60-tool discovery are [documented](../project/QUALIFICATION.md). Avoid unattended GUI mutation. Compatibility checks alone do not verify the full lifecycle.
+Click the native MCP icon to start. Use [client setup](CLIENT_CONNECTION.md) to connect and approve the local negotiated session. Legacy advanced auto-start bearer mode is retained only with enabled=true; not the default. Select the correct endpoint rather than switching to a disk copy when the GUI owns unsaved edits. On macOS this has been tested using the normal launcher, actual live GUI-owned tree rename, explicit save and process-group shutdown/restart. v0.7 additionally qualifies a revision-checked rename and explicit save in the native GUI; native non-destructive transaction authoring, atomic tree/revision snapshots and correlated replay are now verified; destructive GUI editing, broader correlation profiles, menu Quit and wider compatibility remain unqualified. Historical native v0.14 GUI screenshot and 60-tool discovery are [documented](../project/QUALIFICATION.md). Avoid unattended GUI mutation. Compatibility checks alone do not verify the full lifecycle.
 
 **Rollback:** close JMeter, remove only the experimental JAR from the disposable copy, remove the added user-property settings (or restore your backup copy), and restart stock JMeter. Do not overwrite an existing Feather Wand plugin or a personal JMeter installation. On an existing installed app, make a backup and ask before changing it. A GUI issue is distinct from standalone daemon status.
 
@@ -120,7 +128,7 @@ Click the native MCP icon to start. Use [client setup](CLIENT_CONNECTION.md) to 
 
 ```sh
 python3 -m unittest discover -s tests/unit -p "test_*.py"
-python3 tests/labs/package_lab.py --jmeter-home "$JMETER_HOME" --plugin-jar ./dist/jmeter-mcp-foundation-0.15.0-experimental.jar
+python3 tests/labs/package_lab.py --jmeter-home "$JMETER_HOME" --plugin-jar ./dist/jmeter-mcp-foundation-0.16.0-experimental.jar
 ```
 
 The archive unit test exercises duplicate/signature rejection and deterministic archive entry writing. The integration lab exercises the actual packaged standalone launcher against a localhost fixture: version and capability discovery, owner-only token file, stale session failure, reviewed native correlation and fresh playback, plus clean shutdown. It is not a GUI test.
@@ -131,7 +139,7 @@ Use a desktop-capable session and a clean stock JMeter directory. `tests/labs/gu
 
 ```sh
 python3 tests/labs/gui_lab.py --jmeter-home "$JMETER_HOME" \
-  --plugin-jar ./dist/jmeter-mcp-foundation-0.15.0-experimental.jar \
+  --plugin-jar ./dist/jmeter-mcp-foundation-0.16.0-experimental.jar \
   --java-home "$JAVA_HOME"
 ./build.sh
 python3 tests/labs/correlation_lab.py --jmeter-home "$JMETER_HOME" \
@@ -175,4 +183,4 @@ Use `prepare_managed_csv_plan` to add a native CSV Data Set Config with explicit
 
 Same embedded or standalone JAR; configure a scoped workspace for reviewed new JMX drafts. No network/LLM key needed to preview or convert local definitions. [API authoring](../guides/API_AUTHORING.md) · [Client workflow](GETTING_STARTED.md) · [Qualification](../project/QUALIFICATION.md).
 
-For the independent marketplace GUI wrapper, build the pinned foundation JAR above then run `python3 marketplace/build_isolated.py --backend <foundation-jar> --jmeter-home "$JMETER_HOME" --javac "$JAVA_HOME/bin/javac" --output dist/jmeter-mcp-0.15.0.jar`. Install the outer JAR only. See [independent plugin setup](../../marketplace/INSTALL.md).
+For the independent marketplace GUI wrapper, build the pinned foundation JAR above then run `python3 marketplace/build_isolated.py --backend <foundation-jar> --jmeter-home "$JMETER_HOME" --javac "$JAVA_HOME/bin/javac" --output dist/jmeter-mcp-0.16.0.jar`. Install the outer JAR only. See [independent plugin setup](../../marketplace/INSTALL.md).

@@ -2,6 +2,8 @@
 
 **Status: v0.15.0 candidate qualified on macOS, Linux and Windows; [Official catalogue PR #949](https://github.com/undera/jmeter-plugins/pull/949) submitted and open; maintainer acceptance pending.** The v0.14.1 public JAR is a legacy overlay with shared global Feather Wand classes and must not be submitted as an independent plugin. The v0.15.0 candidate adds a unique native menu-service provider and checksum-verified private backend loader. Source remains in our separate repository and preserves the pinned MIT upstream notices.
 
+**Separate GitHub release:** [v0.16.0 experimental](../docs/project/RELEASE_V0.16.0.md) adds 25 tools. PR #949 and the v0.15.0 descriptor remain unchanged; the new version is not yet submitted to the catalogue.
+
 ## Official procedure
 
 - [Marketplace submission guide](https://jmeter-plugins.org/wiki/SubmitYourPlugin/)

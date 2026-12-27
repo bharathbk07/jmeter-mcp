@@ -1,6 +1,6 @@
-# v0.16.0 development tool inventory
+# v0.16.0 tool inventory
 
-Actual native GUI `tools/list`: 85 tools (60 established, 25 new). [Exact JSON schema](../tools-v0.16-development.json). This is a development candidate, not the public v0.15.0 marketplace release.
+Actual native GUI `tools/list`: 85 tools (60 established, 25 new). [Exact JSON schema](../tools-v0.16-development.json). This inventory describes the v0.16.0 experimental GitHub release, not the separately submitted v0.15.0 marketplace entry.
 
 [Prior 60 tools](TOOLS.md) · [Five-stage plan](../project/NEXT_FIVE_FEATURES.md)
 

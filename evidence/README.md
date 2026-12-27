@@ -2,6 +2,15 @@
 
 This folder records **observed results** from disposable synthetic native JMeter tests, not invented capacity benchmarks. Start with the [qualification guide](../docs/project/QUALIFICATION.md) for the current status.
 
+## v0.16.0 — five-stage release evidence
+
+- [Script Doctor](macos-script-doctor-2026-12-28.md)
+- [Replay Doctor](macos-replay-doctor-2026-12-28.md)
+- [Population and data validation](macos-population-2026-12-28.md)
+- [Run investigation](macos-run-investigation-2026-12-28.md)
+- [Central controller, browser, observability and actual GUI screenshot](macos-central-integrations-2026-12-28.md)
+- [Release qualification and CI links](../docs/project/RELEASE_V0.16.0.md)
+
 ## Installation and packaging
 
 - [Native MCP toolbar and session lifecycle](macos-native-jar-controls-2026-12-27.md)

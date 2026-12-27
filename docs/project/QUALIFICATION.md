@@ -1,4 +1,14 @@
-# Qualification and evidence — v0.14.0
+# Qualification and evidence
+
+## Current v0.16.0 experimental release
+
+[Release qualification](RELEASE_V0.16.0.md) · [Five-stage evidence](NEXT_FIVE_FEATURES.md) · [85 live tool schemas](../reference/TOOLS_V0.16_DEVELOPMENT.md)
+
+![Actual v0.16.0 native GUI with 85 tools](../media/v0.14/native-85-tool-development.png)
+
+Native macOS, Linux regression and Linux/Windows candidate tests passed. This is not independent remote cluster or live tenant qualification.
+
+## Historical v0.14.0 qualification
 
 **2026-12-27 · Apple Silicon macOS · Apache JMeter 5.6.3 · JDK 21 · Feather Wand 4.1.1.** Experimental release, not production qualification. [Release verification](RELEASE_V0.14.0.md). Original API-authoring source checkpoint `8ab3fb53c79f8cc056692f795d7ebbd9403ac79e` used JAR SHA-256 `69e676c1e0f9c447a1708d7a5f9259cdc679f258a97296f38aed44fef077be46`. Later GUI authoring JAR is separately verified below; the folder reorganization rebuilt that identical JAR.
 
