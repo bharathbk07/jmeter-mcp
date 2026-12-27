@@ -98,7 +98,7 @@ public final class ManagedNativeRun {
             long now=System.nanoTime();double seconds=Math.max(.001,(now-start)/1e9);
             var counts=JMeterContextService.getThreadCounts();
             var out=JSON.createObjectNode().put("state",state).put("elapsedSeconds",seconds).put("activeThreads",counts.activeThreads).put("startedThreads",counts.startedThreads).put("finishedThreads",counts.finishedThreads).put("unknownSampleEvents",unknown).put("expectedMaxRequests",plan.maxRequests()).put("expectedMaxTransactions",plan.maxTransactions());
-            out.put("traceCaptureEnabled",capture!=null);if(capture!=null)out.put("traceLinkedHttp",capture.linked());
+            out.set("generatorHealth",RunInvestigationTools.snapshot());out.put("traceCaptureEnabled",capture!=null);if(capture!=null)out.put("traceLinkedHttp",capture.linked());
             out.set("http",population(http,now,seconds));out.set("transactions",population(txns,now,seconds));
             if(state.equals("completed"))out.put("businessPassed",http.stream().noneMatch(Row::failed)&&txns.stream().noneMatch(Row::failed));
             out.put("note","Counts distinct native sample results (including child results emitted with parent transactions). Child observations may lag until a parent finishes; rolling rates use the last five seconds of observed completions, not arrival rate.");

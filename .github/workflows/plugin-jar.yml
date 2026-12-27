@@ -36,6 +36,7 @@ jobs:
           python3 tests/labs/script_doctor_lab.py --jmeter-home deps/apache-jmeter-5.6.3 --plugin-jar dist/plugin/jmeter-mcp-foundation-0.16.0-experimental.jar --java "$JAVA_HOME/bin/java"
           python3 tests/labs/replay_doctor_lab.py --jmeter-home deps/apache-jmeter-5.6.3 --plugin-jar dist/plugin/jmeter-mcp-foundation-0.16.0-experimental.jar --java "$JAVA_HOME/bin/java"
           python3 tests/labs/population_lab.py --jmeter-home deps/apache-jmeter-5.6.3 --plugin-jar dist/plugin/jmeter-mcp-foundation-0.16.0-experimental.jar --java "$JAVA_HOME/bin/java"
+          python3 tests/labs/run_investigation_lab.py --jmeter-home deps/apache-jmeter-5.6.3 --plugin-jar dist/plugin/jmeter-mcp-foundation-0.16.0-experimental.jar --java "$JAVA_HOME/bin/java"
           python3 tests/labs/package_lab.py --jmeter-home deps/apache-jmeter-5.6.3 --plugin-jar dist/plugin/jmeter-mcp-foundation-0.16.0-experimental.jar
       - name: Native GUI lifecycle
         run: |

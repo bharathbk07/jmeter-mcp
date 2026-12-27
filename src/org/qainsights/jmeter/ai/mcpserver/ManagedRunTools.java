@@ -7,6 +7,7 @@ import org.apache.jmeter.util.JMeterUtils;
 import java.nio.file.*;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.util.*;
+import java.time.Instant;
 import java.util.concurrent.TimeUnit;
 import static org.qainsights.jmeter.ai.mcpserver.EngineeringTools.*;
 
@@ -43,8 +44,10 @@ final class ManagedRunTools implements AutoCloseable {
         String cp=plugin+sep+home.resolve("lib/*")+sep+home.resolve("lib/ext/*");
         Files.createDirectory(output,PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------")));
         Files.write(output.resolve("approved.jmx"),bytes,StandardOpenOption.CREATE_NEW);if(data!=null)ManagedDataStaging.write(output,data);
+        String runId=UUID.randomUUID().toString();
+        Files.writeString(output.resolve("mcp-run-manifest.json"),JSON.createObjectNode().put("runId",runId).put("planSha256",review.sha256()).put("startedAt",Instant.now().toString()).put("kind","managed-local").toString(),StandardOpenOption.CREATE_NEW);
         Process proc=new ProcessBuilder(java.toString(),"-Djava.awt.headless=true","-Xms128m","-Xmx512m","-cp",cp,ManagedNativeRun.class.getName(),home.toString(),output.toString(),origin,review.sha256(),Integer.toString(timeout),Boolean.toString(trace),data!=null?data.parsed().sha():"").directory(output.toFile()).redirectErrorStream(true).redirectOutput(output.resolve("native.log").toFile()).start();
-        current=new Run(UUID.randomUUID().toString(),output,proc,System.nanoTime()+TimeUnit.SECONDS.toNanos(timeout+35));
+        current=new Run(runId,output,proc,System.nanoTime()+TimeUnit.SECONDS.toNanos(timeout+35));
         Run run=current;
         Thread watchdog=new Thread(()->{try{if(!proc.waitFor(timeout+35L,TimeUnit.SECONDS)){proc.descendants().forEach(ProcessHandle::destroyForcibly);proc.destroyForcibly();}}catch(InterruptedException ignored){Thread.currentThread().interrupt();}},"mcp-run-watchdog");watchdog.setDaemon(true);watchdog.start();
         return status(Map.of("run_id",run.id));

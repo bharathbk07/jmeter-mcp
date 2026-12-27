@@ -68,7 +68,7 @@ def main():
         try:
             initial=wait_for('Start MCP');assert ('upstreamMenu=true' in initial)==bool(a.upstream),initial;print('Original Feather Wand menu visible:',bool(a.upstream),flush=True);assert 'running=false' in initial and 'state=Stopped' in initial and 'iconOnly=true' in initial;check_closed()
             print('Stock GUI startup: MCP menu and Start MCP toolbar button present, server OFF.',flush=True)
-            (root/'command.txt').write_text('start');ready=wait_for('state=Ready');assert 'local=true' in ready and '72 tools exposed' in ready and 'iconOnly=true' in ready and ready.split('size=')[1].splitlines()[0]==initial.split('size=')[1].splitlines()[0]
+            (root/'command.txt').write_text('start');ready=wait_for('state=Ready');assert 'local=true' in ready and '76 tools exposed' in ready and 'iconOnly=true' in ready and ready.split('size=')[1].splitlines()[0]==initial.split('size=')[1].splitlines()[0]
             assert not (home/'.jmeter-ai/mcp-token').exists(),'Manual mode should not generate a bearer token file'
             print('Actual native Start button started only loopback MCP; no bearer-token file created.',flush=True)
             assert request(rpc_method='tools/list')[0]==400
@@ -83,9 +83,9 @@ def main():
             assert json.loads(body)['result']['serverInfo']['name']=='jmeter-mcp'
             assert request(rpc_method='tools/list',session=sid)[0]==400
             assert request(rpc_method='notifications/initialized',session=sid,notification=True)[0]==202
-            code,_,body=request(rpc_method='tools/list',session=sid);assert code==200 and len(json.loads(body)['result']['tools'])==72
+            code,_,body=request(rpc_method='tools/list',session=sid);assert code==200 and len(json.loads(body)['result']['tools'])==76
             tools=json.loads(body)['result']['tools']
-            assert {x['name'] for x in tools}=={x['name'] for x in json.loads((BASE/'docs/tools-v0.14.json').read_text())}|{'validate_plan','diff_test_plans','preview_plan_patch','apply_plan_patch','checkpoint_plan','rollback_plan','trace_variable_dependencies','diagnose_replay_failure','validate_correlation_replay','validate_test_data','preview_population_plan','apply_population_plan'}
+            assert {x['name'] for x in tools}=={x['name'] for x in json.loads((BASE/'docs/tools-v0.14.json').read_text())}|{'validate_plan','diff_test_plans','preview_plan_patch','apply_plan_patch','checkpoint_plan','rollback_plan','trace_variable_dependencies','diagnose_replay_failure','validate_correlation_replay','validate_test_data','preview_population_plan','apply_population_plan','preflight_run','get_failed_samples','get_run_history','analyze_generator_health'}
             if a.schema_output:
                 with a.schema_output.open('x') as f:json.dump(sorted(tools,key=lambda t:t['name']),f,indent=2)
             info=json.loads(tool('get_runtime_info')['content'][0]['text']);assert info['ownerMode']=='embedded-gui' and info['guiManualLocalSessionMode'] and (home/'JMeter-MCP-Workspace').is_dir();assert {e['name'] for e in info['installedExtensions']}>={a.plugin_jar.name}|({a.upstream.name} if a.upstream else set())
@@ -114,7 +114,7 @@ def main():
             result=tool('add_element',{'parent_id':'Approved replacement fixture' ,'element_type':'ThreadGroup','name':'Session fixture group','expected_instance_id':before['instanceId'],'expected_revision':before['planRevision']})
             assert not result['isError'],result
             after=snapshot();assert 'Session fixture group' in after['tree'] and after['planRevision']>before['planRevision']
-            print('Allowed native session, negotiated ID, 72 tools, live bounded native edit and missing-version/session negatives.',flush=True)
+            print('Allowed native session, negotiated ID, 76 tools, live bounded native edit and missing-version/session negatives.',flush=True)
             if a.screenshot:
                 if a.screenshot.exists():raise FileExistsError(a.screenshot)
                 # Render the actual owned Swing content pane in its fixture JVM, not the desktop.
@@ -127,7 +127,7 @@ def main():
             old_sid=sid;(root/'command.txt').write_text('stop');assert 'running=false' in wait_for('Start MCP')
             check_closed();assert proc.poll() is None
             print('Actual Stop button closed the port while JMeter remained open.',flush=True)
-            (root/'command.txt').write_text('start');ready=wait_for('state=Ready');assert 'local=true' in ready and '72 tools exposed' in ready and 'iconOnly=true' in ready and ready.split('size=')[1].splitlines()[0]==initial.split('size=')[1].splitlines()[0]
+            (root/'command.txt').write_text('start');ready=wait_for('state=Ready');assert 'local=true' in ready and '76 tools exposed' in ready and 'iconOnly=true' in ready and ready.split('size=')[1].splitlines()[0]==initial.split('size=')[1].splitlines()[0]
             assert request(rpc_method='tools/list',session=old_sid)[0]==404
             code,hdr,_=pair('allow');assert code==200;sid=hdr['Mcp-Session-Id'];assert sid!=old_sid
             assert request(rpc_method='notifications/initialized',session=sid,notification=True)[0]==202
