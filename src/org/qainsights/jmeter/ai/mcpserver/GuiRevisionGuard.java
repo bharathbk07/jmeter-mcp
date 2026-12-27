@@ -1,6 +1,7 @@
 package org.qainsights.jmeter.ai.mcpserver;
 
 import java.util.*;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.concurrent.atomic.AtomicReference;
 import java.security.MessageDigest;
 import org.apache.jmeter.gui.GuiPackage;
@@ -43,7 +44,8 @@ final class GuiRevisionGuard {
         ToolRegistry output=new ToolRegistry();
         for(Tool t:input.getAll()){
             String name=t.getSpec().getName();
-            if(GUARDED.contains(name))output.register(guard(t));
+            if(name.equals("get_tree_state"))output.register(snapshot(t));
+            else if(GUARDED.contains(name))output.register(guard(t));
             else if(name.equals("apply_correlation"))output.register(new Tool(){
                 public ToolSpec getSpec(){return ToolSpec.builder(name).description("GUI apply is disabled until the native correlation scan is session-bound. Use the reviewable multi-session HAR analyzer or guarded standalone mode.").build();}
                 public ToolResult execute(Map<String,Object> args){return ToolResult.error("unsupported_gui_apply","GUI correlation apply is not qualified; no change made.");}
@@ -51,6 +53,50 @@ final class GuiRevisionGuard {
             else output.register(t);
         }
         return output;
+    }
+    /** Atomically bind the visible tree paths to the revision used to authorize the next edit. */
+    private Tool snapshot(Tool nativeTool){
+        ToolSpec original=nativeTool.getSpec();
+        var builder=ToolSpec.builder(original.getName()).description(original.getDescription()
+                +" Set include_revision=true in embedded GUI mode for a JSON snapshot containing tree, instanceId, planRevision, planDirty and associatedFile from the same EDT turn.");
+        original.getParameters().forEach(builder::addParameter);
+        original.getPreconditions().forEach(builder::addPrecondition);
+        builder.addParameter(ToolParameter.builder("include_revision",ParamType.BOOLEAN)
+                .description("Return atomic GUI tree and revision as JSON (default false: original text tree).").required(false).build());
+        ToolSpec spec=builder.build();
+        return new Tool(){
+            public ToolSpec getSpec(){return spec;}
+            public ToolResult execute(Map<String,Object> args){
+                Object requested=args.get("include_revision");
+                var cleaned=new HashMap<>(args); cleaned.remove("include_revision");
+                if(requested!=null&&!(requested instanceof Boolean))
+                    return ToolResult.error("invalid_arguments","include_revision must be boolean.");
+                if(!Boolean.TRUE.equals(requested))return nativeTool.execute(cleaned);
+                AtomicReference<ToolResult> out=new AtomicReference<>();
+                edt.run(()->{
+                    try{
+                        RuntimeInfoTool.PlanState before=capture();
+                        if(before==null){out.set(ToolResult.error("gui_unavailable","No live GUI plan available."));return;}
+                        ToolResult tree=nativeTool.execute(cleaned);
+                        if(!tree.isSuccess()){out.set(tree);return;}
+                        RuntimeInfoTool.PlanState after=capture();
+                        if(after==null||after.revision()!=before.revision()){
+                            out.set(ToolResult.error("snapshot_changed","GUI changed during snapshot. Refresh before editing."));return;
+                        }
+                        var json=new ObjectMapper().createObjectNode();
+                        json.put("instanceId",after.instanceId());
+                        json.put("planRevision",after.revision());
+                        json.put("planDirty",after.dirty());
+                        json.put("associatedFile",after.associatedFile());
+                        json.put("tree",tree.getData());
+                        out.set(ToolResult.ok(json.toString()));
+                    }catch(Exception e){
+                        out.set(ToolResult.error("gui_state_unavailable","GUI tree and revision could not be verified."));
+                    }
+                });
+                return out.get()==null?ToolResult.error("gui_state_unavailable","GUI snapshot unavailable."):out.get();
+            }
+        };
     }
     private Tool guard(Tool nativeTool){
         ToolSpec original=nativeTool.getSpec();boolean conditional=original.getName().equals("parameterize_values");

@@ -9,7 +9,7 @@
 | Tool | Required GUI-schema fields | Purpose |
 | --- | --- | --- |
 | `get_runtime_info` | None advertised; see conditional requirements | Read JMeter runtime version, Java version, bridge version, instance ID, mode and tool capabilities |
-| `get_tree_state` | None advertised; see conditional requirements | Returns a compact, depth-limited snapshot of the test plan tree with element ids. |
+| `get_tree_state` | None advertised; optional `include_revision=true` (embedded GUI only) | Returns the tree; optional atomic GUI JSON with element ids, revision, owner instance and dirty state. |
 | `get_element_config` | `element_id` | Returns the properties of the element identified by element_id. |
 | `get_element_children` | `element_id` | Returns the direct children of the element identified by element_id. |
 | `get_element_schema` | `element_type` | Returns valid parents and common property keys for a catalogued JMeter element type. |

@@ -22,7 +22,7 @@ A companion to the original JMeter GUI and CLI, not a new load-testing engine. C
 
 | Area | Capability |
 | --- | --- |
-| Native GUI + standalone | Authenticated MCP, runtime discovery, revision-checked native tree rename/save; standalone guarded editing |
+| Native GUI + standalone | Authenticated MCP, atomic live GUI tree/revision snapshot, revision-checked native transaction authoring and save; standalone guarded editing |
 | Script authoring | HAR/OpenAPI/Postman → native JMX, named parent transactions, response and business assertions |
 | Correlation | Two/three fresh sessions, JSON, boundary, header, cookie evidence; native extractors and fresh replay |
 | Browser recording | Disposable isolated Playwright browser, recording ID, reconnect and HAR flush; no OS-wide proxy change |
@@ -32,7 +32,7 @@ A companion to the original JMeter GUI and CLI, not a new load-testing engine. C
 | Distributed | Two actual local TLS RMI workers, reviewed bounded execution, per-worker counts and shard reconciliation |
 | Observability | Trace-linked backend evidence, optional bounded Dynatrace read adapter (mock-tested) |
 
-**Verified:** Apache JMeter 5.6.3, Java 21, Feather Wand 4.1.1 on Apple Silicon macOS; 60 tools, latest native API/engineering tests passed, original GUI opened generated plan. Remaining: independent remote workers, actual Dynatrace tenant, wider version compatibility, GUI mutation coverage and normal menu Quit. Experimental source and desktop builds; not production qualification.
+**Verified:** Apache JMeter 5.6.3, Java 21, Feather Wand 4.1.1 on Apple Silicon macOS; 60 tools, latest native API/engineering tests passed, original GUI opened generated plan. Remaining: independent remote workers, actual Dynatrace tenant, wider version compatibility, destructive GUI edit coverage, automatic GUI correlation apply and normal menu Quit. Experimental source and desktop builds; not production qualification.
 
 ## Quick start
 
@@ -67,7 +67,7 @@ Native post-processors execute before assertions regardless of visual sibling or
 
 ## Guides
 
-- [API authoring](docs/API_AUTHORING.md) · [Advanced HAR correlation](docs/ADVANCED_CORRELATION.md)
+- [Live GUI authoring](docs/GUI_AUTHORING.md) · [API authoring](docs/API_AUTHORING.md) · [Advanced HAR correlation](docs/ADVANCED_CORRELATION.md)
 - [Managed execution](docs/MANAGED_EXECUTION.md) · [CSV data staging](docs/MANAGED_CSV_DATA.md)
 - [Distributed tests / Dynatrace](docs/DISTRIBUTED_AND_DYNATRACE.md) · [Trace investigation](docs/TRACE_INVESTIGATION.md)
 - [Engineering tools](docs/ENGINEERING_TOOLS.md) · [Roadmap](docs/ROADMAP.md) · [Qualification](docs/QUALIFICATION.md)

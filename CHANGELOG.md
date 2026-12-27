@@ -2,6 +2,8 @@
 
 ## 0.14.0 — native API definition authoring (2026-12-27)
 
+- GUI authoring source follow-up: optional atomic get_tree_state snapshot binds native paths to the owner instance, revision and dirty state. Live native parent controllers, HTTP requests, response/business assertions, boundary correlation, list/property edits, enable/disable and rename verified with concurrent/stale guards, native save/reopen and passing/failed business replay. No new tool count.
+
 - Installer candidate 1.14.1 separates Windows per-user program and data directories; adds hosted-runner actual EXE install/normal default GUI/uninstall data-retention gate. Previous EXEs are not recommended for installation until this lifecycle is qualified.
 
 - Desktop distribution follow-up: installer checksum verifier and five regression tests, exact tool manifest smoke check, CI uploads only after successful validation. Desktop-first quick start, platform checksum commands and troubleshooting; no change to core MCP bridge or installed binaries.

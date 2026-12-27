@@ -638,13 +638,17 @@
   },
   {
     "name": "get_tree_state",
-    "description": "Returns a compact, depth-limited snapshot of the test plan tree with element ids.",
+    "description": "Returns a compact, depth-limited snapshot of the test plan tree with element ids. Set include_revision=true in embedded GUI mode for a JSON snapshot containing tree, instanceId, planRevision, planDirty and associatedFile from the same EDT turn.",
     "inputSchema": {
       "type": "object",
       "properties": {
         "depth": {
           "type": "integer",
           "description": "Levels below root to include (default 2; negative = full)."
+        },
+        "include_revision": {
+          "type": "boolean",
+          "description": "Return atomic GUI tree and revision as JSON (default false: original text tree)."
         }
       }
     },

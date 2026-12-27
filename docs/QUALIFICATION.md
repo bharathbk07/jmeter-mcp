@@ -66,3 +66,9 @@ Five checksum verifier regression cases passed (valid, modified, wrong filename,
 ### Windows installer lifecycle candidate
 
 The previous native Windows app-image test did not cover default installation layout. OpenJDK's per-user default could overlap the application data directory. Installer metadata 1.14.1 fixes the install subdirectory and adds a hosted CI test for real EXE installation, normal default-location launch and uninstall preserving a synthetic workspace. Local source compilation and checksum tests passed. Native lifecycle result pending; not a qualification claim. Prior Windows EXEs should not be used for installation.
+
+## Native GUI authoring follow-up
+
+![Native JMeter GUI with the authored transactions, response assertion, boundary extractor and business assertion](media/v0.14/native-gui-live-authoring.png)
+
+Actual native JMeter 5.6.3 window, captured after reopening the saved JMX. Temporary title path and lower empty portion cropped. Both Transaction Controllers have Generate parent sample enabled, proved in the native XML. Fresh native replay: two actual loopback HTTP calls and two parent transaction rows passed; HTTP 200 stale-token negative control correctly failed the business assertion. Concurrent clients using the same atomic snapshot accepted exactly one write; stale and missing revision attempts left the tree unchanged. [Guide](GUI_AUTHORING.md) · [Measured evidence](../evidence/macos-gui-authoring-2026-12-27.md). Destructive GUI changes and automatic GUI correlation apply are not qualified by this test.
