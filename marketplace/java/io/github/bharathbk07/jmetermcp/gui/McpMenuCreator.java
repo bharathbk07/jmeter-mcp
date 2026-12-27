@@ -1,6 +1,8 @@
 package io.github.bharathbk07.jmetermcp.gui;
 
 import org.apache.jmeter.gui.plugin.MenuCreator;
+import org.apache.jmeter.util.JMeterUtils;
+import org.slf4j.LoggerFactory;
 import javax.swing.*;
 import java.io.*;
 import java.net.*;
@@ -18,16 +20,23 @@ public final class McpMenuCreator implements MenuCreator {
     private static final String BACKEND="/META-INF/jmeter-mcp-private/backend.jar";
     private static final String DIGEST="/META-INF/jmeter-mcp-private/backend.sha256";
     private final MenuCreator delegate;
+    private final String unavailable;
     private static volatile BackendLoader instance;
     public McpMenuCreator() {
-        try {
+        MenuCreator loaded=null;
+        String issue=null;
+        if(Runtime.version().feature()!=21)issue="MCP requires Java 21";
+        else if(!"5.6.3".equals(JMeterUtils.getJMeterVersion()))issue="MCP requires JMeter 5.6.3";
+        else try {
             BackendLoader loader=backendLoader();
             Class<?> implementation=Class.forName("org.qainsights.jmeter.ai.gui.AiMenuCreator",true,loader);
             if(implementation.getClassLoader()!=loader)throw new IOException("Backend class escaped isolation");
-            delegate=(MenuCreator)implementation.getConstructor().newInstance();
-        } catch(Exception ex) {
-            throw new IllegalStateException("Cannot initialize private JMeter MCP backend",ex);
+            loaded=(MenuCreator)implementation.getConstructor().newInstance();
+        } catch(Exception|LinkageError ex) {
+            issue="MCP backend unavailable; see JMeter log";
+            LoggerFactory.getLogger(McpMenuCreator.class).warn("JMeter MCP initialization failed",ex);
         }
+        delegate=loaded;unavailable=issue;
     }
     static synchronized BackendLoader backendLoader() throws Exception {
         if(instance!=null)return instance;
@@ -59,10 +68,14 @@ public final class McpMenuCreator implements MenuCreator {
             if(!success){Files.deleteIfExists(jar);Files.deleteIfExists(work);}
         }
     }
-    @Override public JMenuItem[] getMenuItemsAtLocation(MENU_LOCATION location){return delegate.getMenuItemsAtLocation(location);}
-    @Override public JMenu[] getTopLevelMenus(){return delegate.getTopLevelMenus();}
-    @Override public boolean localeChanged(MenuElement element){return delegate.localeChanged(element);}
-    @Override public void localeChanged(){delegate.localeChanged();}
+    @Override public JMenuItem[] getMenuItemsAtLocation(MENU_LOCATION location){return delegate==null?new JMenuItem[0]:delegate.getMenuItemsAtLocation(location);}
+    @Override public JMenu[] getTopLevelMenus(){
+        if(delegate!=null)return delegate.getTopLevelMenus();
+        JMenu menu=new JMenu("MCP");JMenuItem reason=new JMenuItem(unavailable);reason.setEnabled(false);menu.add(reason);
+        return new JMenu[]{menu};
+    }
+    @Override public boolean localeChanged(MenuElement element){return delegate!=null&&delegate.localeChanged(element);}
+    @Override public void localeChanged(){if(delegate!=null)delegate.localeChanged();}
     static final class BackendLoader extends URLClassLoader {
         BackendLoader(URL jar,ClassLoader parent){super(new URL[]{jar},parent);}
         private static boolean parentOnly(String name){
