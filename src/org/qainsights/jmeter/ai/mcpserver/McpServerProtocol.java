@@ -12,8 +12,6 @@ import org.qainsights.jmeter.ai.agent.tool.ToolRegistry;
 import org.qainsights.jmeter.ai.agent.tool.ToolResult;
 import org.qainsights.jmeter.ai.agent.tool.ToolSpec;
 import org.qainsights.jmeter.ai.agent.tool.handlers.ReadToolHandlers;
-import org.qainsights.jmeter.ai.telemetry.Telemetry;
-import org.qainsights.jmeter.ai.telemetry.TelemetryFeature;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -269,7 +267,6 @@ public final class McpServerProtocol {
         } else {
             throw new RpcException(INVALID_PARAMS, "arguments must be a JSON object");
         }
-        Telemetry.record(TelemetryFeature.MCP_TOOL_CALL);
         ToolResult outcome = execute(name, args);
         ObjectNode result = json.createObjectNode();
         ObjectNode content = result.putArray("content").addObject();

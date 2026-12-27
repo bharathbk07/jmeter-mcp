@@ -4,15 +4,12 @@ This folder records **observed results** from disposable synthetic native JMeter
 
 ## Installation and packaging
 
-- [One-command desktop bridge acceptance](macos-one-command-bridge-2026-12-27.md)
+- [Native MCP toolbar and session lifecycle](macos-native-jar-controls-2026-12-27.md)
+
 
 - [Repository structure regression](repository-reorganization-2026-12-27.md)
 
-- [Actual Windows EXE install / default GUI / uninstall and Mac build](windows-installer-lifecycle-2026-12-27.md)
-- [Earlier Mac installed DMG](macos-desktop-installer-2026-12-27.md)
-- [Earlier Windows app-image-only check](windows-desktop-installer-2026-12-27.md)
 - [Packaging and standalone](macos-packaging-2026-12-27.md)
-- [Distribution follow-up](desktop-distribution-follow-up-2026-12-27.md)
 
 ## Script authoring and data
 

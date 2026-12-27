@@ -8,4 +8,4 @@ The full manual/source setup guide is now [docs/setup/SOURCE_INSTALL.md](docs/se
 - [Embedded GUI](docs/setup/SOURCE_INSTALL.md#embedded-jmeter-gui-experimental-smoke-qualified-on-apple-silicon)
 - [Validation](docs/setup/SOURCE_INSTALL.md#validation)
 
-[Desktop setup](docs/setup/DESKTOP_INSTALLERS.md) · [Documentation home](docs/README.md)
+[Plugin setup](docs/setup/JAR_PLUGIN.md) · [Documentation home](docs/README.md)

@@ -2,7 +2,7 @@
 
 **When to use this:** a login, checkout or form submission works in the browser but a recorded script fails on its second run because a session token changed. Correlation extracts a fresh value from an earlier response and passes it to the later request.
 
-**What you need:** two or three independent captures of the same ordered user journey in your configured local workspace. If recording through the browser adapter, separately configure Node.js, Playwright and its browser path in desktop settings or the source launcher. Review the [setup guide](../setup/DESKTOP_INSTALLERS.md) first. Use a test account and avoid real sensitive HAR data.
+**What you need:** two or three independent captures of the same ordered user journey in your configured local workspace. If recording through the browser adapter, separately configure Node.js, Playwright and its browser path in desktop settings or the source launcher. Review the [setup guide](../setup/JAR_PLUGIN.md) first. Use a test account and avoid real sensitive HAR data.
 
 **What you get:** a candidate list without recorded values, then a reviewed native JMX draft with extractors. A third fresh replay with business assertions is what confirms correctness; a candidate is not proof.
 

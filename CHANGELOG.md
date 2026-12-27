@@ -1,5 +1,8 @@
 # Changelog
 
+## Native JAR workflow (experimental)
+- Retire desktop installers and bridge; manual native compact toolbar with readiness and dynamic tool count, loopback session pairing without pasted tokens.
+
 ## 0.14.0 — native API definition authoring (2026-12-27)
 
 - Installer 1.14.2 one-command desktop MCP bridge: standard stdio, automatically launch/attach to the same native GUI, private token reading, launch identity checks, no external interpreter or manual authentication, client EOF leaves GUI open. Local macOS acceptance; native Windows bridge CI pending.

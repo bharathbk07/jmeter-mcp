@@ -5,14 +5,14 @@ import org.qainsights.jmeter.ai.agent.JMeterAgent;
 import org.qainsights.jmeter.ai.agent.jmeter.SwingToolConfirmationGate;
 import org.qainsights.jmeter.ai.agent.tool.AgentToolRegistry;
 import org.qainsights.jmeter.ai.agent.tool.ToolConfirmationGate;
-import org.qainsights.jmeter.ai.telemetry.Telemetry;
-import org.qainsights.jmeter.ai.telemetry.TelemetryClient;
-import org.qainsights.jmeter.ai.telemetry.TelemetryFeature;
 import org.qainsights.jmeter.ai.utils.AiConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.nio.file.*;
+import java.nio.file.attribute.PosixFilePermissions;
 
 /** Starts and stops the one MCP server that runs inside the JMeter GUI. */
 public final class FeatherWandMcpServer {
@@ -24,7 +24,10 @@ public final class FeatherWandMcpServer {
     public static final int DEFAULT_PORT = 7397;
 
     private static McpHttpServer running;
+    private static LocalSessionMcpServer localRunning;
+    private static AtomicBoolean localLive;
     private static McpServerProtocol activeProtocol;
+    private static int readyToolCount;
 
     private FeatherWandMcpServer() {
     }
@@ -43,11 +46,12 @@ public final class FeatherWandMcpServer {
 
     /** Starts the server if it is not running and returns its URL. */
     public static synchronized String start() throws IOException {
+        if (localRunning != null) return url(localRunning.port());
         if (running == null) {
             String token = McpServerToken.loadOrCreate(McpServerToken.defaultPath());
             GuiRevisionGuard guard = new GuiRevisionGuard();
             McpServerProtocol protocol = new McpServerProtocol(guard.wrap(AgentToolRegistry.createDefault()),
-                    JMeterAgent.destructiveTools(), destructiveGate(), TelemetryClient.pluginVersion(), "embedded-gui", guard::state);
+                    JMeterAgent.destructiveTools(), destructiveGate(), "4.1.1", "embedded-gui", guard::state);
             try {
                 running = McpHttpServer.start(configuredPort(), token, protocol);
                 activeProtocol = protocol;
@@ -55,44 +59,60 @@ public final class FeatherWandMcpServer {
                 protocol.closeManagedResources();
                 throw ex;
             }
-            Telemetry.record(TelemetryFeature.MCP_SERVER_START);
             log.info("Feather Wand MCP server listening on {}", url(running.port()));
         }
         return url(running.port());
     }
 
-    /** Starts the server in response to an explicit user action and records manual-start engagement. */
+    /** Manual stock JMeter UI mode: native consent and negotiated sessions, no manually supplied token. */
     public static synchronized String startManually() throws IOException {
-        boolean wasRunning = running != null;
-        String liveUrl = start();
-        if (!wasRunning) {
-            Telemetry.record(TelemetryFeature.MCP_SERVER_MANUAL_START);
+        if(running!=null)return url(running.port());
+        if(localRunning!=null)return url(localRunning.port());
+        // Establish a local artifact workspace only on explicit Start if the operator did not configure one.
+        if(System.getProperty("jmeter.mcp.workspace","").isBlank()){
+            Path workspace=Path.of(System.getProperty("user.home"),"JMeter-MCP-Workspace");
+            if(Files.isSymbolicLink(workspace))throw new IOException("Default workspace cannot be a symbolic link.");
+            Files.createDirectories(workspace);
+            if(Files.getFileStore(workspace).supportsFileAttributeView("posix"))
+                Files.setPosixFilePermissions(workspace,PosixFilePermissions.fromString("rwx------"));
+            System.setProperty("jmeter.mcp.workspace",workspace.toRealPath().toString());
         }
-        return liveUrl;
-    }
-
-    public static synchronized void stop() {
-        if (running != null) {
-            running.close();
-            running = null;
-            if (activeProtocol != null) activeProtocol.closeManagedResources();
-            activeProtocol = null;
-            log.info("Feather Wand MCP server stopped");
+        GuiRevisionGuard guard=new GuiRevisionGuard();
+        AtomicBoolean live=new AtomicBoolean(true);
+        SwingToolConfirmationGate nativeGate=new SwingToolConfirmationGate(false);
+        ToolConfirmationGate gate=(name,args)->live.get()&&nativeGate.confirm(name,args,live::get)&&live.get();
+        McpServerProtocol protocol=new McpServerProtocol(guard.wrap(AgentToolRegistry.createDefault()),
+                JMeterAgent.destructiveTools(),gate,"4.1.1","embedded-gui",guard::state);
+        try{
+            localRunning=LocalSessionMcpServer.start(configuredPort(),protocol,live);
+            localLive=live;activeProtocol=protocol;
+            readyToolCount=localRunning.checkReadiness();
+        }catch(IOException|RuntimeException e){
+            live.set(false);if(localRunning!=null)localRunning.close();localRunning=null;localLive=null;activeProtocol=null;readyToolCount=0;
+            protocol.closeManagedResources();throw e;
         }
+        log.info("Manual local JMeter MCP running at {}",url(localRunning.port()));
+        return url(localRunning.port());
     }
 
-    public static synchronized boolean isRunning() {
-        return running != null;
+    public static void stop() {
+        McpServerProtocol protocol;
+        synchronized(FeatherWandMcpServer.class){
+            if(localLive!=null)localLive.set(false);
+            if(localRunning!=null){localRunning.close();localRunning=null;localLive=null;}
+            if(running!=null){running.close();running=null;}
+            protocol=activeProtocol;activeProtocol=null;readyToolCount=0;
+        }
+        if(protocol!=null)protocol.closeManagedResources();
     }
 
-    /** The URL clients connect to: the live port when running, otherwise the configured one. */
-    public static synchronized String url() {
-        return url(running != null ? running.port() : configuredPort());
-    }
-
-    /** The token clients must send: the live server's when running, otherwise the stored one. */
-    public static synchronized String token() throws IOException {
-        return running != null ? running.token() : McpServerToken.loadOrCreate(McpServerToken.defaultPath());
+    public static synchronized int readyToolCount(){return readyToolCount;}
+    public static synchronized boolean isRunning(){return running!=null||localRunning!=null;}
+    public static synchronized boolean isLocalSessionMode(){return localRunning!=null;}
+    public static synchronized String url(){return url(localRunning!=null?localRunning.port():running!=null?running.port():configuredPort());}
+    public static synchronized String token()throws IOException{
+        if(localRunning!=null)throw new IOException("Manual session mode does not use a pasted bearer token.");
+        return running!=null?running.token():McpServerToken.loadOrCreate(McpServerToken.defaultPath());
     }
 
     /** Whether destructive MCP tools need the existing confirmation dialog. */
@@ -105,6 +125,7 @@ public final class FeatherWandMcpServer {
      * in place; if the new token cannot be written, the old one and the listener stay as they were.
      */
     public static synchronized String regenerateToken() throws IOException {
+        if(localRunning!=null)throw new IOException("Stop and restart manual MCP to revoke all local sessions.");
         String token = McpServerToken.regenerate(McpServerToken.defaultPath());
         if (running != null) {
             running.setToken(token);

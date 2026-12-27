@@ -25,7 +25,7 @@ Original Apache JMeter 5.6.3 (GUI or standalone)
 
 | Component | Responsibility | Installation |
 | --- | --- | --- |
-| JMeter | Original GUI, test plan format and engine | Included in desktop installer; manual source setup uses clean 5.6.3 |
+| JMeter | Original GUI, test plan format and engine | Install stock Apache JMeter 5.6.3 separately |
 | Feather Wand | Existing plugin foundation and agent/MCP tooling | Exact v4.1.1 input to the overlay builder |
 | Our JMeter MCP overlay | Guards, runtime checks, advanced HAR/API authoring, bounded execution/results, data staging and observability | Locally built JAR or bundled package |
 | Java 21 | Runs JMeter and the Java plugin | Bundled with Mac/Windows packages; required for manual build |

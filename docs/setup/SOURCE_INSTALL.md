@@ -2,19 +2,18 @@
 
 **Development handoff:** scripts target the experimental v0.14 code and pinned upstream Feather Wand 4.1.1, Apache JMeter 5.6.3, JDK 21. A source-only checkout is not itself a runnable plugin. These instructions build a separate experimental JAR locally; no upstream executable or JMeter binary is included in the repository. Original JMeter remains the engine and GUI. This is not an official Apache release and a bounded native GUI smoke test passed on Apple Silicon macOS (see below).
 
-## Desktop setup
-
-For a simpler bundled-runtime macOS/Windows desktop package, see [desktop installers](DESKTOP_INSTALLERS.md). The native source build below remains supported. The desktop workflow now requires a successful native GUI smoke against the complete tool-name manifest and checksum validation before uploading artifacts. Run `python3 -m unittest discover -s tests/unit -p "test_*.py"` to reproduce the checksum regression tests.
+## Plugin setup
+For a prebuilt JAR, see [JAR setup](JAR_PLUGIN.md). This section is for source builds.
 
 ## 1. Download the prerequisites
 
-This path is for developers or experienced JMeter users. If you just want a desktop app, prefer the [desktop installer](DESKTOP_INSTALLERS.md).
+This path is for developers or experienced JMeter users. For a prebuilt plugin, use [JAR setup](JAR_PLUGIN.md).
 
 1. Install a **JDK 21** from a trusted vendor, such as [Amazon Corretto 21](https://aws.amazon.com/corretto/) or [Eclipse Temurin](https://adoptium.net/). Verify `java -version` and `javac -version` both report 21. Install Python 3.12 or later from a trusted distribution.
 2. Download stock [Apache JMeter 5.6.3](https://archive.apache.org/dist/jmeter/binaries/) (ZIP on Windows, TGZ on macOS/Linux); check Apache's official checksum. Extract to a new development folder. Do not replace a working JMeter installation.
 3. Download [Feather Wand 4.1.1](https://github.com/QAInsights/jmeter-ai/releases/tag/v4.1.1), file `jmeter-agent-4.1.1.jar`, from the official release. Keep it outside JMeter until the overlay build finishes. Expected SHA-256: `1ac86dd1259aec6a7d54c7981ae91ea1394fab38c3f2355406ddae08858227a3`. Learn [what Feather Wand does](../project/FEATHER_WAND.md).
 
-The build refuses a different upstream hash, JMeter version or non-JDK-21 compiler. The desktop installer builder downloads and verifies these pinned inputs automatically; the manual plugin build does not download anything.
+The build refuses a different upstream hash, JMeter version or non-JDK-21 compiler. The manual plugin build does not download anything.
 
 ## 2. Clone the repository and build the overlay
 
@@ -56,7 +55,7 @@ The expected artifact is `dist/jmeter-mcp-foundation-0.14.0-experimental.jar` pl
 
 ## Standalone mode (no JMeter GUI required)
 
-The current standalone helper uses POSIX ownership permissions; its native lifecycle is qualified on macOS, not Windows. For Windows use the desktop or manual embedded GUI path.
+The current standalone helper uses POSIX ownership permissions; its native lifecycle is qualified on macOS, not Windows. For Windows use the embedded GUI path.
 
 Use a separate clean JMeter distribution, an authorized local JMX and a private token directory. No token is printed by this launcher. The endpoint is local-only and the owner-only token file is removed on normal shutdown.
 
@@ -93,7 +92,7 @@ Copy-Item .\dist\jmeter-mcp-foundation-0.14.0-experimental.jar "$env:JMETER_HOME
  In that copy's `bin/user.properties` add these properties (avoid duplicating existing keys):
 
 ```properties
-jmeter.ai.mcp.server.enabled=true
+jmeter.ai.mcp.server.enabled=false
 jmeter.ai.mcp.server.port=7397
 jmeter.ai.telemetry.enabled=false
 jmeter.ai.embeddings.local.download=false
@@ -113,9 +112,9 @@ $env:FEATHER_WAND_TELEMETRY = "0"
 & "$env:JMETER_HOME\bin\jmeter.bat"
 ```
 
-Use [client setup](CLIENT_CONNECTION.md) to connect the exact loopback port. The manual GUI stores the token under the Java user's home; keep it private.  The upstream plugin discovery code starts the embedded authenticated loopback MCP server automatically with the GUI; no separately running standalone server is required. Select the correct endpoint rather than switching to a disk copy when the GUI owns unsaved edits. On macOS this has been tested using the normal launcher, actual live GUI-owned tree rename, explicit save and process-group shutdown/restart. v0.7 additionally qualifies a revision-checked rename and explicit save in the native GUI; native non-destructive transaction authoring, atomic tree/revision snapshots and correlated replay are now verified; destructive GUI editing, broader correlation profiles, menu Quit and wider compatibility remain unqualified. Actual native v0.14 GUI screenshot and 60-tool discovery are [documented](../project/QUALIFICATION.md). Avoid unattended GUI mutation. Compatibility checks alone do not verify the full lifecycle.
+Click the native MCP icon to start. Use [client setup](CLIENT_CONNECTION.md) to connect and approve the local negotiated session. Legacy advanced auto-start bearer mode is retained only with enabled=true; not the default. Select the correct endpoint rather than switching to a disk copy when the GUI owns unsaved edits. On macOS this has been tested using the normal launcher, actual live GUI-owned tree rename, explicit save and process-group shutdown/restart. v0.7 additionally qualifies a revision-checked rename and explicit save in the native GUI; native non-destructive transaction authoring, atomic tree/revision snapshots and correlated replay are now verified; destructive GUI editing, broader correlation profiles, menu Quit and wider compatibility remain unqualified. Actual native v0.14 GUI screenshot and 60-tool discovery are [documented](../project/QUALIFICATION.md). Avoid unattended GUI mutation. Compatibility checks alone do not verify the full lifecycle.
 
-**Rollback:** close JMeter, remove only the experimental JAR from the disposable copy, remove the three added user-property settings (or restore your backup copy), and restart stock JMeter. Do not overwrite an existing Feather Wand plugin or a personal JMeter installation. On an existing installed app, make a backup and ask before changing it. A GUI issue is distinct from standalone daemon status.
+**Rollback:** close JMeter, remove only the experimental JAR from the disposable copy, remove the added user-property settings (or restore your backup copy), and restart stock JMeter. Do not overwrite an existing Feather Wand plugin or a personal JMeter installation. On an existing installed app, make a backup and ask before changing it. A GUI issue is distinct from standalone daemon status.
 
 ## Validation
 

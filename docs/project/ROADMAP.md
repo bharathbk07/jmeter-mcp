@@ -19,7 +19,7 @@ Local GUI authoring, shared Test Fragment/Module Controller transaction, group a
 ## Acceptance rules
 
 - Validate each newly supported JMeter version through actual integration tests; a newer version number is not sufficient.
-- Prove the GUI auto-starts/stops its own MCP endpoint and external clients can inspect and edit live unsaved plans without process injection.
+- Prove the GUI starts/stops its own MCP endpoint with explicit toolbar action and external clients can inspect and edit live unsaved plans without process injection.
 - Keep test execution local and authorized; never execute an arbitrary production JMX or unreviewed Groovy script as a validation step.
 - Re-run successful and deliberately failing business scenarios, including an HTTP 200 business error.
 - Demonstrate safe proxy-isolated recording and disconnect recovery, cross-session correlation, CSV parameterization, and plugin availability in both modes.
@@ -30,3 +30,6 @@ The v0.8/v0.12 Dynatrace adapters support bounded trace-ID preview, approved exe
 v0.14 adds native API authoring from local OpenAPI JSON/YAML or Postman v2.1 JSON. Native replay of OpenAPI JSON and Postman, expected HTTP 404 and URL-encoded form cases verified. Complex auth, dynamic paths, scripts, unsupported body formats and broad compatibility remain pending.
 
 **Current v0.14 checkpoint:** [qualification, screenshots and measured results](QUALIFICATION.md).
+
+## Marketplace publication
+The existing Feather Wand catalogue marker conflicts with the current overlay. Independent namespace, dependency isolation, native lifecycle and Plugins Manager coexistence tests precede a permanent release and official catalogue PR. [Submission plan](../../marketplace/README.md).

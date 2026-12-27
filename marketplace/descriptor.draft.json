@@ -1,0 +1,22 @@
+{
+  "id": "bharathbk-jmeter-mcp",
+  "name": "JMeter MCP",
+  "description": "Connect an external MCP-compatible AI assistant to the native Apache JMeter GUI for reviewed test-plan authoring, correlation, parameterization, test execution and results analysis. Local endpoint starts only on explicit toolbar action. Requires qualified JMeter and Java versions. No bundled model service.",
+  "screenshotUrl": "https://raw.githubusercontent.com/bharathbk07/jmeter-mcp/main/docs/media/v0.14/native-mcp-toolbar.png",
+  "helpUrl": "https://github.com/bharathbk07/jmeter-mcp",
+  "vendor": "Bharath bK",
+  "markerClass": "io.github.bharathbk07.jmetermcp.gui.McpMenuCreator",
+  "componentClasses": [
+    "io.github.bharathbk07.jmetermcp.gui.McpMenuCreator"
+  ],
+  "versions": {
+    "0.15.0": {
+      "downloadUrl": "https://github.com/bharathbk07/jmeter-mcp/releases/download/v0.15.0/jmeter-mcp-0.15.0.jar",
+      "changes": "Planned independent plugin release; subject to coexistence and Plugins Manager qualification.",
+      "depends": [
+        "jmeter-core",
+        "jmeter-components"
+      ]
+    }
+  }
+}

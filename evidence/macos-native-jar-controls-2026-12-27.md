@@ -1,0 +1,4 @@
+# Native JAR toolbar qualification — 27 December 2026
+Exact JAR SHA-256: b947bccd24f70a346b5bd3fef2961cdda272415b8bc01ffd73950c94b26eb73b.
+Apple Silicon, stock JMeter 5.6.3, Corretto 21. The disposable real Swing GUI fixture verified initial OFF, an icon-only button with identical dimensions across start/stop, count of 60 from actual tools/list, readiness (ping/schema/listener/unauthorized rejection), rejected malformed/foreign requests, explicit fixture-native Allow/Deny, revision-guarded native edit, stop while JMeter remains open, restart preserving the unsaved tree and revoking old sessions, DELETE revocation. See tests/labs/gui_local_control_lab.py. No live customer target. Actual client pairing and Windows qualification remain pending.
+![Native ready icon](../docs/media/v0.14/native-mcp-toolbar.png)

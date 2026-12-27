@@ -21,7 +21,7 @@ flowchart LR
 
 | Mode | Owner and evidence |
 | --- | --- |
-| Embedded | Native JMeter GUI automatically owns MCP endpoint; atomic tree/revision and guarded live native authoring/save, owned process termination and restart verified; menu Quit pending. |
+| Embedded | Native JMeter GUI owns manually started MCP endpoint; atomic tree/revision and guarded live native authoring/save, owned process termination and restart verified; menu Quit pending. |
 | Standalone | Separate native JMeter JVM with selected plan, guarded edits/validation and clean stop. |
 | External client + GUI | Authenticated client checks instance, runtime, mode, tools and installed inventory. Version match alone is insufficient. |
 
@@ -41,8 +41,7 @@ Never silently fall back to a disk copy when GUI owns unsaved changes.
 
 ## Data and control boundary
 
-Loopback bearer authentication, revision and explicit approval are distinct controls. A draft never runs automatically. Isolated browser traffic does not route the MCP connection through a proxy. Generated JMX and data snapshots remain private; native JMeter results authoritative. Report distinct observed HTTP RPS and parent TPS. Separate managed child JVM and workers exist only for explicit execution. Local manifest does not attest external workers; real Dynatrace requires operator-configured exact host and owner-only token. [Security](SECURITY.md) · [Qualification](QUALIFICATION.md).
+Local negotiated-session authorization (legacy bearer in advanced modes), revision and explicit approval are distinct controls. A draft never runs automatically. Isolated browser traffic does not route the MCP connection through a proxy. Generated JMX and data snapshots remain private; native JMeter results authoritative. Report distinct observed HTTP RPS and parent TPS. Separate managed child JVM and workers exist only for explicit execution. Local manifest does not attest external workers; real Dynatrace requires operator-configured exact host and owner-only token. [Security](SECURITY.md) · [Qualification](QUALIFICATION.md).
 
-## Packaged one-command desktop transport (installer 1.14.2)
-
-The bundled console companion uses standard stdio JSON-RPC for the client, authenticated HTTP to the existing native JMeter server, and a private launch lock to serialize cold start. It pins the launch identity and refuses to attach a stale connection to a different GUI. It never starts the standalone daemon, sets a public bind address, changes system proxies, or automatically approves a tool. GUI ownership and native confirmation remain in JMeter. Client EOF closes only the bridge, not JMeter or the unsaved plan. [Setup](../setup/ONE_COMMAND_MCP.md).
+## Native manual MCP lifecycle
+Stock JMeter discovers the single plugin JAR. The native toolbar starts the local listener on explicit click, checks protocol ping, tool schema inventory and unpaired rejection, then shows green with the live count. Native consent authorizes each local client session; stopping invalidates sessions and keeps the user's plan. No separate launcher or custom installer.

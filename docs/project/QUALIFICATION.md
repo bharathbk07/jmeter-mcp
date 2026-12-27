@@ -55,17 +55,8 @@ python3 tests/labs/gui_lab.py --jmeter-home "$JMETER_HOME" --plugin-jar "$PLUGIN
 
 No production endpoint, independent worker or live tenant was contacted. No raw HAR, JTL, private test data, token file or credential is included.
 
-## Desktop installer qualification
-
-Native macOS ARM64 and Windows AMD64 builds and authenticated GUI app-image smoke tests passed on native GitHub runners. Actual locally mounted Mac DMG and installed app also verified on Apple Silicon. [Mac evidence](../../evidence/macos-desktop-installer-2026-12-27.md), [Windows evidence](../../evidence/windows-desktop-installer-2026-12-27.md), [download/setup](../setup/DESKTOP_INSTALLERS.md). The corrected Windows actual EXE lifecycle has since passed; trusted code signing remains pending. Unsigned experimental artifacts only.
-
-### Installer distribution follow-up
-
-Five checksum verifier regression cases passed (valid, modified, wrong filename, missing sidecar, multiple entries). Both downloaded installers matched their recorded hashes; a fresh launch of the installed Mac application returned the exact 60 names in the documented tool manifest. [Follow-up evidence](../../evidence/desktop-distribution-follow-up-2026-12-27.md). This does not alter the existing binaries or qualify Windows setup/uninstall.
-
-### Windows installer lifecycle — passed
-
-The original Windows app-image test did not validate install layout. The nested-path candidate failed WiX linking. The corrected separate `JMeter MCP Program` folder passed actual EXE install, normal default GUI authentication (60 tools), uninstall preserving workspace/settings, package digest and artifact upload on a disposable Windows 2025 runner. The separate Mac native job also passed. [Exact CI and digests](../../evidence/windows-installer-lifecycle-2026-12-27.md). This is not signing, notarization or physical customer PC qualification.
+## Native JAR distribution
+The old desktop installers are retired. See the current native toolbar test below.
 
 ## Native GUI authoring follow-up
 
@@ -85,6 +76,8 @@ One actual native Test Plan contains two concurrent Thread Groups, one shared pa
 
 Two actual fresh native loopback probes identified one changing JSON session ID. The native plan remained unchanged until reviewed selection; stale scans and revisions, denied scan/apply and cancellation were verified. After explicit save, two HTTP and two parent rows passed in a fresh native replay. The test uses a fixture-only confirmation gate, not production dialog automation. [Guide](../guides/GUI_CORRELATION.md) · [Evidence](../../evidence/macos-gui-correlation-2026-12-27.md).
 
-## One-command desktop bridge (installer 1.14.2)
+## Native MCP toolbar and local connection
 
-On Apple Silicon, the packaged console companion cold-started a real native JMeter window without contacting a deliberately stale endpoint. Two clients shared one instance and 60 tools; a native edit was visible from both; stale revision was refused; closing both clients preserved the unsaved GUI; a stopped GUI failed closed and a fresh client opened a new instance. Native app-image authentication and unit tests passed. Windows hosted bridge and independent workstation tests remain separate. [Guide](../setup/ONE_COMMAND_MCP.md) · [Evidence](../../evidence/macos-one-command-bridge-2026-12-27.md).
+![Native JMeter compact MCP icon](../media/v0.14/native-mcp-toolbar.png)
+
+Actual stock JMeter 5.6.3, Java 21 on Apple Silicon: icon size unchanged across states, green check after readiness checks, tooltip reports 60 tools, default off, local pairing allow/deny, origin/host rejection, native edit, stop/restart and session revocation passed. [Measured evidence](../../evidence/macos-native-jar-controls-2026-12-27.md). Independent Windows/native Plugins Manager qualification and actual Codex client pairing remain pending.

@@ -1,34 +1,15 @@
 # Getting started with JMeter MCP
 
-JMeter MCP brings structured AI assistance to **the real Apache JMeter**, rather than replacing JMeter. The desktop application contains JMeter, Java and our pinned Feather Wand overlay. [Learn how the three pieces fit together](../project/FEATHER_WAND.md).
+JMeter MCP works inside the original JMeter GUI.
 
-**Using desktop installer 1.14.2?** Start with [one-command connection](ONE_COMMAND_MCP.md). No bearer token setup or separate JMeter launch. Older installers and advanced modes use the manual HTTP connection below.
+## Step 1: Install the JAR
+Follow [JAR setup](JAR_PLUGIN.md). Copy one plugin into JMeter's lib/ext folder, then open stock JMeter with Java 21. No custom desktop installer.
 
-## Step 1: Choose the setup
+## Step 2: Start MCP
+Click the toolbar power icon; wait for its green check and hover for the current count.
 
-| If you want… | Use |
-| --- | --- |
-| The simplest way to start on an Apple Silicon Mac or Windows x64 | [Desktop installer](DESKTOP_INSTALLERS.md) |
-| MCP inside a separate stock JMeter installation | [Manual/source installation](SOURCE_INSTALL.md) |
-| No open GUI, for developer automation against a saved JMX | [Standalone source setup](SOURCE_INSTALL.md#standalone-mode-no-jmeter-gui-required) (POSIX/macOS qualified) |
-
-Use a disposable setup and a synthetic test plan first. This project is an experimental development checkpoint, not production-qualified software.
-
-## Step 2: Download and open JMeter
-
-For a supported desktop platform, download the verified installer artifact, extract the ZIP containing the installer and SHA-256 file, verify it, and install it as described in the [desktop guide](DESKTOP_INSTALLERS.md). Starting **JMeter MCP** opens the original JMeter GUI and its local MCP automatically. You do not need to download Java or Feather Wand separately for the desktop package.
-
-For a manual setup, follow the [source guide](SOURCE_INSTALL.md) to verify and build the overlay JAR, copy only that JAR into a clean JMeter 5.6.3 copy, enable the embedded MCP in its properties, and open it normally.
-
-## Step 3: Connect your AI assistant
-
-Find `connection.txt` in the data folder listed in the [client guide](CLIENT_CONNECTION.md), then set up a Streamable HTTP MCP server using the loopback URL and local private bearer token. A client that runs only in the cloud cannot directly reach the Mac or PC's loopback endpoint.
-
-Start with read-only inspection:
-
-> Show me the connected JMeter version, MCP tools, and current plan tree. Do not edit or run anything.
-
-Confirm `get_runtime_info` shows the intended owner mode and 60 tools; use its actual capability flags when choosing newer features. Never paste the bearer token into chat.
+## Step 3: Connect your local AI assistant
+Use [client configuration](CLIENT_CONNECTION.md) and approve the native pairing prompt. Ask it to run get_runtime_info and inspect the tree without editing. The server itself is local, but your chosen AI client may send data to its configured model. Use synthetic plans initially.
 
 ## Step 4: Create and review a small script
 

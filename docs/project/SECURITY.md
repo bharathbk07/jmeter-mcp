@@ -48,4 +48,4 @@ get_test_results and find_correlation_candidates execute the current plan, not p
 
 **Current v0.14 checkpoint:** [qualification, screenshots and measured results](QUALIFICATION.md).
 
-The packaged stdio bridge reads a private owner-scoped local token without placing it in client config or standard output, rejects non-127.0.0.1 endpoints and redirects, checks the native launch identity, and uses a direct no-proxy HTTP client. Responses and queues are bounded and a lost call is not retried. The bridge does not bypass JMeter's native confirmation gate. Local same-user access is the trust boundary; this is not a public server.
+Manual GUI mode binds only 127.0.0.1 and checks Host, Origin, JSON content type and session headers. New client pairing defaults to Deny, then generates an ephemeral session ID on approval. Stop revokes all sessions; the default workspace is local. The green icon checks listener and registry readiness, not client trust or optional service availability. Legacy standalone bearer mode remains an advanced mode.
