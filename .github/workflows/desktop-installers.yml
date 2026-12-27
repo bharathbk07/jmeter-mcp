@@ -50,7 +50,10 @@ jobs:
         run: python installer/smoke_installer.py --image "${{ matrix.image }}"
       - name: Verify installer checksum
         run: python installer/verify_package.py dist/desktop/packages/JMeter-MCP-0.14.0-${{ matrix.name }}.${{ matrix.extension }}
-      - name: Upload qualified app-image build and checksum
+      - name: Actual Windows EXE install, default GUI, and uninstall
+        if: matrix.name == 'windows-x64'
+        run: python installer/windows_lifecycle.py dist/desktop/packages/JMeter-MCP-0.14.0-windows-x64.exe
+      - name: Upload qualified installer and checksum
         uses: actions/upload-artifact@v4
         with:
           name: JMeter-MCP-0.14.0-${{ matrix.name }}

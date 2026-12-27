@@ -4,12 +4,14 @@ The desktop package bundles the pinned Apache JMeter 5.6.3, the 0.14.0 MCP overl
 
 [Installer builds (GitHub Actions)](https://github.com/bharathbk07/jmeter-mcp/actions/workflows/desktop-installers.yml) · [Full qualification](QUALIFICATION.md)
 
-**Verified 2026-12-27 workflow artifacts:** [Mac ARM64 DMG](https://github.com/bharathbk07/jmeter-mcp/actions/runs/52105095476/artifacts/17975115164) · [Windows x64 EXE](https://github.com/bharathbk07/jmeter-mcp/actions/runs/52105095476/artifacts/17974632755). Both native builds and app-image GUI smoke checks passed. Sign in to GitHub to download the ZIP containing installer + SHA-256; these artifacts expire on 2027-01-10. [Windows evidence](../evidence/windows-desktop-installer-2026-12-27.md) · [macOS installed DMG evidence](../evidence/macos-desktop-installer-2026-12-27.md).
+**Verified native app-image builds, 2026-12-27:** [Workflow run](https://github.com/bharathbk07/jmeter-mcp/actions/runs/52122371827) · [Mac ARM64 DMG](https://github.com/bharathbk07/jmeter-mcp/actions/runs/52122371827/artifacts/17980958900). Both native builds passed five verifier tests, exact 60-tool GUI smoke, package checksum validation, and upload. See [Windows evidence](../evidence/windows-desktop-installer-2026-12-27.md) · [macOS installed DMG evidence](../evidence/macos-desktop-installer-2026-12-27.md). Sign in to GitHub to download the ZIP containing installer and SHA-256; workflow artifacts expire after 14 days.
+
+**Windows installer update:** the earlier jpackage per-user default installation directory could coincide with the runtime user data directory. Do not install earlier EXE candidates. The updated package fixes the install path to `%LOCALAPPDATA%\Programs\JMeter MCP`, keeps data separately at `%LOCALAPPDATA%\JMeter MCP`, and adds a disposable native Windows setup/uninstall test; the updated workflow must pass that test before an EXE is recommended. If you already installed an earlier EXE, back up your workspace and settings before uninstalling/upgrading; do not delete your data folder.
 
 ## Install and launch
 
 - **macOS Apple Silicon:** download the macOS ARM64 artifact, unzip, open the DMG and drag JMeter MCP.app into Applications (or your own Applications folder). Double click the app.
-- **Windows x64:** download the Windows x64 artifact, unzip, run its setup EXE and select a per-user installation. Start JMeter MCP from the Start menu or Desktop shortcut.
+- **Windows x64:** after the actual lifecycle gate passes, download the Windows x64 artifact, unzip, and run its per-user setup EXE. The program location is fixed and separate from user data. Start JMeter MCP from the Start menu or Desktop shortcut.
 - The installers are experimental and **not Developer ID notarized or Authenticode signed**. Verify the supplied SHA-256, inspect the workflow and source, and follow your OS and organization security policy. Do not disable Gatekeeper, SmartScreen or other security controls. If the OS blocks the package, use a signed/notarized distribution or the existing source-based setup rather than disabling safeguards.
 - A GitHub Actions artifact requires sign-in and is time-limited; check the native smoke step before installing. An artifact from a failed native smoke is a build candidate only, not a qualified release.
 
@@ -35,7 +37,7 @@ if ($actual -ine $expected) { throw "Installer checksum mismatch" }
 
 Source checkout alternative (Python 3.12+): `python installer/verify_package.py <installer-file>`. The verifier checks the exact platform filename and adjacent checksum and rejects modified files. Neither checksum method establishes publisher identity; the packages remain unsigned.
 
-The installer version metadata is 1.14.0 to satisfy platform package version rules; the actual MCP bridge remains 0.14.0. Previous personal JMeter installations and old project folders are not modified.
+The updated installer version metadata is 1.14.1 (earlier builds were 1.14.0) to satisfy platform package version rules; the actual MCP bridge remains 0.14.0. Previous personal JMeter installations and old project folders are not modified.
 
 ## Connect
 
@@ -46,7 +48,7 @@ After starting JMeter, open the per-user data folder and read connection.txt. It
 | macOS | ~/Library/Application Support/JMeter MCP |
 | Windows | %LOCALAPPDATA%\JMeter MCP |
 
-Default endpoint: http://127.0.0.1:7414/mcp. The token is created in private-home/.jmeter-ai/mcp-token; configure your MCP client's local bearer auth from that file. Use get_runtime_info to confirm embedded-gui, 0.14.0, JMeter 5.6.3, Java 21 and 60 tools. If another process already owns 7414, the launcher refuses instead of stopping it. Change port in settings.properties and restart. Logs and workspace are in the same per-user directory. Closing JMeter ends the local endpoint. Installer uninstall leaves your projects/data alone; remove your data only when you intend to delete it.
+Default endpoint: http://127.0.0.1:7414/mcp. The token is created in private-home/.jmeter-ai/mcp-token; configure your MCP client's local bearer auth from that file. Use get_runtime_info to confirm embedded-gui, 0.14.0, JMeter 5.6.3, Java 21 and 60 tools. If another process already owns 7414, the launcher refuses instead of stopping it. Change port in settings.properties and restart. Logs and workspace are in the same per-user directory. Closing JMeter ends the local endpoint. The updated Windows installation has separate program and data paths, and its lifecycle test verifies a synthetic workspace survives uninstall. Do not remove your data unless you intend to delete it.
 
 ### Troubleshooting
 
@@ -72,4 +74,4 @@ python3 installer/build_installer.py --output dist/desktop
 
 Windows PowerShell: python installer/build_installer.py --output dist/desktop. Use a new output path per build. Use --image-only to verify without package generation, then --package-existing-image to create a package from the image. The bundled launcher does not download anything at runtime. See [Oracle jpackage docs](https://docs.oracle.com/en/java/javase/21/jpackage/packaging-overview.html).
 
-The GitHub workflow builds on native Windows and macOS, checks the authenticated **app-image** GUI launch using a temporary workspace with spaces, then verifies the installer SHA-256 and uploads platform-specific packages with checksums only when all checks pass. The native smoke compares the full runtime tool-name set with the documented 60-tool manifest. A successful image launch does not prove OS installer/uninstaller behavior. The [macOS installed DMG launch](../evidence/macos-desktop-installer-2026-12-27.md) was separately verified on Apple Silicon. Windows install/uninstall and trusted signing are separate release gates. The macOS DMG is built directly from the native app image using hdiutil, rather than Finder automation.
+The GitHub workflow builds on native Windows and macOS, checks the authenticated **app-image** GUI launch using a temporary workspace with spaces, then verifies the installer SHA-256 and uploads platform-specific packages with checksums only when all checks pass. The native smoke compares the full runtime tool-name set with the documented 60-tool manifest. A successful image launch does not prove OS installer/uninstaller behavior. The [macOS installed DMG launch](../evidence/macos-desktop-installer-2026-12-27.md) was separately verified on Apple Silicon. The updated Windows job must additionally pass actual EXE installation, normal GUI launch with default local data, and uninstall with workspace retention before upload. The test is restricted to disposable GitHub-hosted Windows runners and follows [OpenJDK 21’s EXE test commands](https://github.com/openjdk/jdk21u/blob/master/test/jdk/tools/jpackage/helpers/jdk/jpackage/test/WindowsHelper.java#L134-L154). Trusted signing remains a separate release gate. The macOS DMG is built directly from the native app image using hdiutil, rather than Finder automation.

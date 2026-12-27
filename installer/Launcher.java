@@ -56,6 +56,13 @@ public final class Launcher {
             if (args.length != 2 || !args[0].equals("--smoke-data-dir")) throw new IOException("Unsupported launcher option");
             data = Path.of(args[1]).toAbsolutePath().normalize(); smoke = true;
         }
+        Path app = Path.of(Launcher.class.getProtectionDomain().getCodeSource().getLocation().toURI()).getParent();
+        // The application and mutable workspace must never share an install tree.
+        // In an older Windows EXE the default jpackage path could coincide with the data directory.
+        Path normalizedApp = app.toAbsolutePath().normalize();
+        Path normalizedData = data.toAbsolutePath().normalize();
+        if (normalizedApp.startsWith(normalizedData) || normalizedData.startsWith(normalizedApp))
+            throw new IOException("Application and data paths overlap. Back up your workspace and reinstall into the separate Programs directory.");
         privateDirectory(data);
         Path home = data.resolve("private-home"), workspace = data.resolve("workspace"), logs = data.resolve("logs");
         for (Path p : List.of(home, workspace, logs)) privateDirectory(p);
@@ -76,7 +83,6 @@ public final class Launcher {
             int port = Integer.parseInt(config(props,"port",Integer.toString(DEFAULT_PORT)));
             if (smoke) { try (ServerSocket socket = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"))) { port = socket.getLocalPort(); } }
             requireLoopbackPortFree(port);
-            Path app = Path.of(Launcher.class.getProtectionDomain().getCodeSource().getLocation().toURI()).getParent();
             Path jm = app.resolve("jmeter"), jar = jm.resolve("bin/ApacheJMeter.jar");
             Path java = Path.of(System.getProperty("java.home"),"bin",WINDOWS?"java.exe":"java");
             if (!Files.isRegularFile(jar) || !Files.isRegularFile(java)) throw new IOException("Bundled JMeter or Java runtime is missing; reinstall the package.");

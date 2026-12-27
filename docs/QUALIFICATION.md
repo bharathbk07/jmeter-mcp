@@ -62,3 +62,7 @@ Native macOS ARM64 and Windows AMD64 builds and authenticated GUI app-image smok
 ### Installer distribution follow-up
 
 Five checksum verifier regression cases passed (valid, modified, wrong filename, missing sidecar, multiple entries). Both downloaded installers matched their recorded hashes; a fresh launch of the installed Mac application returned the exact 60 names in the documented tool manifest. [Follow-up evidence](../evidence/desktop-distribution-follow-up-2026-12-27.md). This does not alter the existing binaries or qualify Windows setup/uninstall.
+
+### Windows installer lifecycle candidate
+
+The previous native Windows app-image test did not cover default installation layout. OpenJDK's per-user default could overlap the application data directory. Installer metadata 1.14.1 fixes the install subdirectory and adds a hosted CI test for real EXE installation, normal default-location launch and uninstall preserving a synthetic workspace. Local source compilation and checksum tests passed. Native lifecycle result pending; not a qualification claim. Prior Windows EXEs should not be used for installation.

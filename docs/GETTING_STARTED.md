@@ -7,7 +7,7 @@
 3. Open the per-user `connection.txt` described in the [desktop setup guide](DESKTOP_INSTALLERS.md#connect) and configure the MCP client using its loopback URL (default `http://127.0.0.1:7414/mcp`) and private bearer-token file. No cloud API key is needed for local MCP tools.
 4. Ask the client to run `get_runtime_info` and `get_tree_state`. Confirm embedded-gui, bridge 0.14.0 and 60 tools before making edits.
 
-The experimental installers are unsigned; the Mac installed app passed native validation, Windows app-image launch passed, but the Windows installer lifecycle is not yet qualified. Follow your OS/security policy.
+The experimental installers are unsigned; the Mac installed app passed native validation, Windows app-image launch passed; use only an updated Windows EXE that has passed the actual lifecycle gate. Earlier packages could place application and data files in the same directory. Follow your OS/security policy.
 
 ## Alternative: plugin or standalone source build
 

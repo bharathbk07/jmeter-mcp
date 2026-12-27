@@ -2,6 +2,8 @@
 
 ## 0.14.0 — native API definition authoring (2026-12-27)
 
+- Installer candidate 1.14.1 separates Windows per-user program and data directories; adds hosted-runner actual EXE install/normal default GUI/uninstall data-retention gate. Previous EXEs are not recommended for installation until this lifecycle is qualified.
+
 - Desktop distribution follow-up: installer checksum verifier and five regression tests, exact tool manifest smoke check, CI uploads only after successful validation. Desktop-first quick start, platform checksum commands and troubleshooting; no change to core MCP bridge or installed binaries.
 
 - Native desktop app-image/installer build scripts for macOS ARM64 DMG and Windows x64 per-user EXE, bundled Java/JMeter, automatic local MCP configuration and separate workspace. Native CI smoke checks; optional adapter requirements documented.
