@@ -2,6 +2,10 @@
 
 **Development handoff:** scripts target the experimental v0.14 code and pinned upstream Feather Wand 4.1.1, Apache JMeter 5.6.3, JDK 21. A source-only checkout is not itself a runnable plugin. These instructions build a separate experimental JAR locally; no upstream executable or JMeter binary is included in the repository. Original JMeter remains the engine and GUI. This is not an official Apache release and a bounded native GUI smoke test passed on Apple Silicon macOS (see below).
 
+## Desktop setup
+
+For a simpler bundled-runtime macOS/Windows desktop package, see [desktop installers](docs/DESKTOP_INSTALLERS.md). The native source build below remains supported.
+
 ## Build the artifact
 
 1. Obtain the unmodified Apache JMeter 5.6.3 distribution and verify Apache’s published SHA-512. Use a JDK 21 installation (`java -version` and `javac -version`).

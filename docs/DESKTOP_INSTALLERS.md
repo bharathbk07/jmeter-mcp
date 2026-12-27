@@ -1,0 +1,43 @@
+# Desktop installers — experimental 0.14.0
+
+The desktop package bundles the pinned Apache JMeter 5.6.3, the 0.14.0 MCP overlay and a Java 21 runtime. The original native JMeter GUI opens directly and its authenticated loopback MCP starts in the same process. No Java installation, Gradle, compiler, separate MCP daemon, global PATH change, admin rights, or manual plugin setup required for the core workflow.
+
+[Installer builds (GitHub Actions)](https://github.com/bharathbk07/jmeter-mcp/actions/workflows/desktop-installers.yml) · [Full qualification](QUALIFICATION.md)
+
+## Install and launch
+
+- **macOS Apple Silicon:** download the macOS ARM64 artifact, unzip, open the DMG and drag JMeter MCP.app into Applications (or your own Applications folder). Double click the app.
+- **Windows x64:** download the Windows x64 artifact, unzip, run its setup EXE and select a per-user installation. Start JMeter MCP from the Start menu or Desktop shortcut.
+- The installers are experimental and **not Developer ID notarized or Authenticode signed**. Verify the supplied SHA-256, inspect the workflow and source, and follow your OS and organization security policy. Do not disable Gatekeeper, SmartScreen or other security controls. If the OS blocks the package, use a signed/notarized distribution or the existing source-based setup rather than disabling safeguards.
+- A GitHub Actions artifact requires sign-in and is time-limited; check the native smoke step before installing. An artifact from a failed native smoke is a build candidate only, not a qualified release.
+
+The installer version metadata is 1.14.0 to satisfy platform package version rules; the actual MCP bridge remains 0.14.0. Previous personal JMeter installations and old project folders are not modified.
+
+## Connect
+
+After starting JMeter, open the per-user data folder and read connection.txt. It contains the URL and token file **path**, never the token value. No external AI API or tenant is contacted automatically.
+
+| Platform | Default data path |
+| --- | --- |
+| macOS | ~/Library/Application Support/JMeter MCP |
+| Windows | %LOCALAPPDATA%\JMeter MCP |
+
+Default endpoint: http://127.0.0.1:7414/mcp. The token is created in private-home/.jmeter-ai/mcp-token; configure your MCP client's local bearer auth from that file. Use get_runtime_info to confirm embedded-gui, 0.14.0, JMeter 5.6.3, Java 21 and 60 tools. If another process already owns 7414, the launcher refuses instead of stopping it. Change port in settings.properties and restart. Logs and workspace are in the same per-user directory. Closing JMeter ends the local endpoint. Installer uninstall leaves your projects/data alone; remove your data only when you intend to delete it.
+
+## Optional adapters
+
+The package exposes the same 60 tools; qualification differs across platforms. Core native plan editing, API/HAR draft, local managed profile, report/JTL and workload tools need only bundled Java. Managed runs additionally require an exact authorized loopback HTTP origin in settings.properties (run.origin=http://127.0.0.1:PORT). This is deliberately off until configured.
+
+Browser recording optionally requires Node.js, Playwright and a compatible browser, configured with absolute paths browser.node, browser.playwright and browser.executable. Local RMI worker automation on macOS requires an existing Python 3.12+ interpreter path distributed.python. The helper scripts and clean stock worker engine are bundled. Windows local worker automation is not yet qualified and the launcher intentionally refuses configuring its POSIX-specific worker helper. Live Dynatrace still requires separately scoped credentials/setup; no automatic live connections. See [browser/HAR](ADVANCED_CORRELATION.md), [distributed](DISTRIBUTED_AND_DYNATRACE.md) and [managed execution](MANAGED_EXECUTION.md).
+
+## Reproduce a native installer
+
+The source checkout is still source-only. Use Java 21, Python 3.12+, and a matching host OS (Windows WiX 3 installed). The build fetches pinned Apache archive and Feather Wand release, verifies exact SHA-512/SHA-256, builds the overlay, retains dependency license notices and packages a local Java runtime with jpackage:
+
+```sh
+python3 installer/build_installer.py --output dist/desktop
+```
+
+Windows PowerShell: python installer/build_installer.py --output dist/desktop. Use a new output path per build. Use --image-only to verify without package generation, then --package-existing-image to create a package from the image. The bundled launcher does not download anything at runtime. See [Oracle jpackage docs](https://docs.oracle.com/en/java/javase/21/jpackage/packaging-overview.html).
+
+The GitHub workflow builds on native Windows and macOS, checks the authenticated **app-image** GUI launch using a temporary workspace with spaces, then uploads platform-specific packages with checksums. A successful image launch does not prove OS installer/uninstaller behavior; installed-package testing and signing are separate release gates.

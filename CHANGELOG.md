@@ -2,6 +2,8 @@
 
 ## 0.14.0 — native API definition authoring (2026-12-27)
 
+- Native desktop app-image/installer build scripts for macOS ARM64 DMG and Windows x64 per-user EXE, bundled Java/JMeter, automatic local MCP configuration and separate workspace. Native CI smoke checks; optional adapter requirements documented.
+
 - Documentation refresh: actual 60-tool schemas, revised guides, actual native GUI/report screenshots and fresh API/engineering local evidence.
 
 - Added local OpenAPI JSON/YAML and Postman v2.1 JSON preview and reviewed native JMX generation.

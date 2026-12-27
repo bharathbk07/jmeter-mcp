@@ -36,6 +36,8 @@ A companion to the original JMeter GUI and CLI, not a new load-testing engine. C
 
 ## Quick start
 
+**New desktop setup:** [native Mac DMG and Windows EXE installers](docs/DESKTOP_INSTALLERS.md) include Java and JMeter. See [build artifacts](https://github.com/bharathbk07/jmeter-mcp/actions/workflows/desktop-installers.yml). Source build remains available below.
+
 Build with pinned dependencies and install into a disposable JMeter instance, not your normal installation:
 
 ```sh

@@ -1,0 +1,5 @@
+# Desktop installer app-image qualification — 2026-12-27
+
+The experimental 0.14.0 overlay is unchanged (Apache JMeter 5.6.3, Corretto JDK 21.0.13.1, Apple Silicon). Native jpackage app-image bundled JMeter and Java, and opened the authentic JMeter GUI from a temporary data path containing spaces. Authenticated get_runtime_info / tools/list returned bridge 0.14.0, JMeter 5.6.3, Java feature 21, ownerMode embedded-gui and 60 tools including API preview/conversion. Only the owned launcher/process group was stopped. No existing JMeter installation was changed. Installer package numbering 1.14.0 is separate from the bridge version because CFBundleVersion requires a positive first component.
+
+The Windows build uses a native GitHub-hosted Windows runner; track its actual result in [Desktop installer workflow](https://github.com/bharathbk07/jmeter-mcp/actions/workflows/desktop-installers.yml). Windows installation/uninstallation, independent worker automation and signing are distinct gates. No production application or tenant was contacted.
