@@ -9,4 +9,6 @@ Apple Silicon macOS, stock Apache JMeter 5.6.3 and Corretto 21, pinned Feather W
 - Exact source digest, explicit aggregate allocation and external approval required; denial, stale digest and wrong aggregate user count rejected before writing an output directory. Original JMX unchanged and reconnect retained the same MCP instance.
 - Cancellation was requalified after identifying a shell-wrapper lifecycle race. The harness now owns the actual controller and worker JVM PIDs and waits for them. Exact-ID stop while live results were arriving halted new HTTP request arrivals; in-flight responses may finish locally. The test fixture checks arrivals separately from completions.
 
+- Final native regression: 54 MCP tools discovered; prior generated TLS smoke/missing-worker rejection and exact cancel, native HAR managed replay, reporting, JTL, SLA/baseline, thread metrics and native GUI revision/rename/save/restart passed. Separate v0.10 native GUI launcher was started and authenticated with 54 tools, then only its owned test process was stopped.
+
 Only synthetic loopback targets were used. Independent machines, automatic file staging, CSV Data Set execution by the bounded distributed profile, arbitrary user plugins/scripts and live Dynatrace tenant remain pending. Prior v0.9 managed execution evidence remains historical.

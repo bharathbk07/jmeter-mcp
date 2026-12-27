@@ -1,4 +1,4 @@
-# v0.7–v0.9 engineering tools and qualification
+# v0.7–v0.10 engineering tools and qualification
 
 Experimental, local-first extension of stock Apache JMeter 5.6.3 and Feather Wand 4.1.1. All reported tests use synthetic loopback fixtures on Apple Silicon, Java 21. No production test or real observability tenant was contacted.
 
@@ -11,7 +11,7 @@ Experimental, local-first extension of stock Apache JMeter 5.6.3 and Feather Wan
 | Browser recording | Two isolated Chrome/Playwright journeys; MCP reconnect, exact recording ID stop and HAR flush verified; no system proxy change. Not native wildcard HTTP proxy recording. |
 | HTML dashboard | Native JMeter report generation from completed results verified. |
 | JTL result analysis | Native CSV parsing, per-label percentiles and errors; distinguish parent transaction and HTTP result populations. |
-| Distributed testing | Manifest consistency plus v0.8 actual two-worker local TLS RMI smoke, separate parent/HTTP rows, missing-worker fail-closed, approval/reconnect/stop. Real remote host deployment and arbitrary user plans remain pending. |
+| Distributed testing | Manifest consistency, v0.8 native TLS RMI smoke and v0.10 reviewed bounded JMX across two local TLS workers, live distinct per-worker parent/HTTP counts and final reconciliation. Independent remote machines, broader plan profiles and data transfer pending. |
 | Workload modelling | Closed-model minimum-cycle versus extra post-iteration delay; 61.45 seconds and 500 iterations/hour → 9 users. |
 | SLA validation | Minimum evidence and sample counts, p95/error/rate checks, failing and insufficient-data cases tested. |
 | Baseline comparison | Synthetic +600 ms latency delta verified; compare matched workloads. |
