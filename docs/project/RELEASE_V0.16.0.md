@@ -24,4 +24,4 @@
 
 Independent remote hosts, real tenant connectivity, arbitrary in-flight MCP cancellation, unrestricted GUI batch patching and broader managed multi-group execution are not qualified. Browser LCP/CLS and interaction timing are lab signals, not field Core Web Vitals or official INP. No capacity benchmark or production certification. Protected actions retain native consent. See [central guide](../guides/CENTRAL_CLUSTER_AND_INTEGRATIONS.md) and [security](SECURITY.md).
 
-The prior [v0.15.0 release](RELEASE_V0.15.0.md) and [marketplace PR #949](https://github.com/undera/jmeter-plugins/pull/949) remain separate and unchanged. This is an experimental GitHub prerelease, not a new marketplace listing.
+The prior [v0.15.0 release](RELEASE_V0.15.0.md) and [marketplace PR #949](https://github.com/undera/jmeter-plugins/pull/949) are historical separate artifacts. PR #949 was closed unmerged on 2026-12-28; this experimental GitHub prerelease remains directly downloadable, not a marketplace listing.

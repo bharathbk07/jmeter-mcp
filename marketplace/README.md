@@ -1,8 +1,8 @@
 # Publishing JMeter MCP to JMeter Plugins Manager
 
-**Status: v0.15.0 candidate qualified on macOS, Linux and Windows; [Official catalogue PR #949](https://github.com/undera/jmeter-plugins/pull/949) submitted and open; maintainer acceptance pending.** The v0.14.1 public JAR is a legacy overlay with shared global Feather Wand classes and must not be submitted as an independent plugin. The v0.15.0 candidate adds a unique native menu-service provider and checksum-verified private backend loader. Source remains in our separate repository and preserves the pinned MIT upstream notices.
+**Status: v0.15.0 candidate qualified on macOS, Linux and Windows; [Official catalogue PR #949](https://github.com/undera/jmeter-plugins/pull/949) closed unmerged on 2026-12-28. The maintainer declined a separate Feather Wand-derived build and recommended upstream contributions.** The v0.14.1 public JAR is a legacy overlay with shared global Feather Wand classes and must not be submitted as an independent plugin. The v0.15.0 candidate adds a unique native menu-service provider and checksum-verified private backend loader. Source remains in our separate repository and preserves the pinned MIT upstream notices.
 
-**Separate GitHub release:** [v0.16.0 experimental](../docs/project/RELEASE_V0.16.0.md) adds 25 tools. PR #949 and the v0.15.0 descriptor remain unchanged; the new version is not yet submitted to the catalogue.
+**Separate GitHub release:** [v0.16.0 experimental](../docs/project/RELEASE_V0.16.0.md) adds 25 tools. PR #949 is closed and the v0.15.0 descriptor is historical, not a live catalogue entry. The new version is distributed independently through [public GitHub releases](https://github.com/bharathbk07/jmeter-mcp/releases/tag/v0.16.0). [Direct JAR](https://github.com/bharathbk07/jmeter-mcp/releases/download/v0.16.0/jmeter-mcp-0.16.0.jar) and [manual installation](../README.md#quick-start-one-jar) remain available without catalogue approval.
 
 ## Official procedure
 

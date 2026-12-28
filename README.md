@@ -2,7 +2,7 @@
 
 **Local-first AI integration for Apache JMeter · v0.16.0 experimental release**
 
-**New in v0.16.0:** the native registry grows from 60 to 85 tools; [five-stage plan](docs/project/NEXT_FIVE_FEATURES.md), [actual live schemas](docs/reference/TOOLS_V0.16_DEVELOPMENT.md) and [central controller/worker architecture](docs/project/CENTRAL_DISTRIBUTED_CONTROL.md). [Previous qualified release v0.15.0](https://github.com/bharathbk07/jmeter-mcp/releases/tag/v0.15.0) remains available; official marketplace PR #949 still describes that version.
+**New in v0.16.0:** the native registry grows from 60 to 85 tools; [five-stage plan](docs/project/NEXT_FIVE_FEATURES.md), [actual live schemas](docs/reference/TOOLS_V0.16_DEVELOPMENT.md) and [central controller/worker architecture](docs/project/CENTRAL_DISTRIBUTED_CONTROL.md). [Previous qualified release v0.15.0](https://github.com/bharathbk07/jmeter-mcp/releases/tag/v0.15.0) remains available; the closed marketplace PR #949 described that version. The standalone GitHub JAR remains available.
 
 A companion to the original JMeter GUI and CLI, not a new load-testing engine. Connect an MCP-compatible assistant to JMeter to inspect, author, review, execute and analyze native test plans. The embedded endpoint starts only when you click the native MCP toolbar icon; standalone operation is optional.
 
@@ -98,7 +98,7 @@ Native post-processors execute before assertions regardless of visual sibling or
 
 ## JMeter Plugins Manager marketplace
 
-[Marketplace qualification and status](marketplace/README.md) — the independently detected v0.15.0 plugin passes actual manager install/update/uninstall and native coexistence with Feather Wand. [Official marketplace PR #949](https://github.com/undera/jmeter-plugins/pull/949) is submitted; catalogue availability depends on maintainer approval.
+[Marketplace qualification and status](marketplace/README.md) — the independently detected v0.15.0 plugin passes actual manager install/update/uninstall and native coexistence with Feather Wand. [Marketplace PR #949](https://github.com/undera/jmeter-plugins/pull/949) was closed unmerged on 2026-12-28 because Feather Wand is already listed. We respect the catalogue decision and are pursuing targeted upstream contributions. **Independent manual installation remains available:** [download the public v0.16.0 JAR directly](https://github.com/bharathbk07/jmeter-mcp/releases/download/v0.16.0/jmeter-mcp-0.16.0.jar) ([SHA-256](https://github.com/bharathbk07/jmeter-mcp/releases/download/v0.16.0/jmeter-mcp-0.16.0.jar.sha256)); no GitHub sign-in or Plugins Manager listing is required. Use the installation steps above.
 
 ## Acknowledgements and license
 
